@@ -178,20 +178,21 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 
 ### H02 — First privacy policy draft
 
-- State: HUMAN_REVIEW; policy approval remains with Rohan and Amir.
+- State: HUMAN_REVIEW; Rohan approved policy v1.0 on November 11, 2026 through a user instruction in ChatGPT. Amir's separate co-approval and human merge remain pending.
 - Owner: Rohan with Amir; draft publication agent `/root`.
 - Updated: 2026-11-11T11:56:07-05:00 (America/Toronto).
 - Branch: `task/h02-privacy-policy-draft`.
 - Worktree: `/Users/amirbahadorrostami/.codex/worktrees/h02-privacy-policy-draft/privacy-redaction-tool`.
 - Base revision: `44b88b433683c84c7f88f81de7b7b6589219c0ec` (`origin/main`).
 - PR: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/5 (ready for Rohan and Amir’s policy review after final bookkeeping verification).
-- Scope: save the chat draft as [privacy-policy.md](privacy-policy.md), link it from README and track H02 review. No approved policy/configuration or runtime behavior introduced.
+- Scope: publish [privacy-policy.md](privacy-policy.md), incorporate Rohan's accepted H02 decisions and clarifications, and track remaining co-approval. No runtime behavior introduced.
 - Dependencies: current design/implementation plan and Amir’s explicit request to publish the draft for Rohan and Amir to review.
-- Proposed version: `privacy-policy-v0.1-draft`; public names, partial residential addresses and task-essential private identifiers remain explicit proposed choices.
+- Policy version: `privacy-policy-v1.0`; Rohan approved the public-reference exception with contextual qualification, partial residential address redaction, and privacy priority over task necessity. Added public-contact evidence, safe-span boundaries and placeholder numbering rules.
 - Verification: `uv sync --locked` and `uv run --locked pytest -q` passed (19 tests, no skips); all 17 local document links resolve, all 44 task IDs preserved and nine draft sections present. Markdown hard-break whitespace was replaced with blank lines for clean diff checks. Initial section-count audit matched subheadings too; corrected the audit to count level-two headings only. Documentation-only; no behavioral RED/GREEN applies.
 - Reviewer identity and reviewed commit: `/root/review_h02_draft`; substantive head `214ff82df1c46a15f2b2cb133f6f52facd6d5ea4`; separate branch `review/h02-214ff82`, worktree `/Users/amirbahadorrostami/.codex/worktrees/review-h02-draft/privacy-redaction-tool`. Independent documentation consistency review passed with no outstanding findings. Agent review does not approve the privacy policy.
 - Independent verification: locked sync and full existing suite passed (19 tests, no skips); 17 local links, nine numbered draft sections, all 44 task IDs/order and preservation of unrelated backlog rows/activity verified. Whitespace checks passed; reviewer tree clean. Corrected the owner’s link-count bookkeeping from 19 to the actual 17; no policy content changed during review.
 - Review handoff: final bookkeeping-only delta is independently verified and recorded in PR #5 conversation before marking ready. No policy decision or H02 acceptance is claimed.
-- Unresolved findings: human decisions in section 9 remain open; H02 is not accepted and A02’s H02 dependency remains unmet.
-- Next action: Rohan and Amir review the draft, resolve or revise section 9 choices, and explicitly approve the policy version and remaining pilot cases. Human final review and merge required.
+- Unresolved findings: Amir's co-approval is not recorded. The previously reviewed draft commit does not cover the substantive v1.0 edits; a fresh independent review of the updated diff is required before final human merge. H02 remains HUMAN_REVIEW and A02's H02 dependency is not yet fully satisfied.
+- Next action: independent reviewer rechecks the revised policy commit, Amir records co-approval and any pilot cases, and a human reviews and merges PR #5. Follow AGENTS.md closeout after confirmed merge.
+- Policy revision evidence: Rohan-directed update committed as `0ea884d92269e46260f1787c67011a91c2812fe9`; source reviewed in ChatGPT against the prior PR draft. Existing 19-test result applies to the previous commit only; no fresh runtime suite or independent agent verification of v1.0 is claimed. GitHub connector editing does not create an isolated worktree or fresh agent review.
 - Merge revision and cleanup: pending review and merge; retain task working copy/branch.

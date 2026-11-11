@@ -1,6 +1,6 @@
 # Privacy Redaction Policy — v1.0
 
-**Status:** Policy approved by Rohan and Amir; PR review and merge pending
+**Status:** Policy approved by Rohan and Amir; merged in [PR #5](https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/5) on November 11, 2026.
 
 **Policy ID:** `privacy-policy-v1.0`
 

@@ -1,8 +1,8 @@
-# Privacy Redaction Policy — Draft v0.1
+# Privacy Redaction Policy — v1.0 (Rohan approved; Amir sign-off pending)
 
-**Status:** Proposed for H02 review
+**Status:** Approved by Rohan for H02; awaiting Amir's co-approval and merge
 
-**Policy ID:** `privacy-policy-v0.1-draft`
+**Policy ID:** `privacy-policy-v1.0`
 
 **Policy owner:** Rohan, with Amir
 
@@ -46,7 +46,7 @@ Use these rules:
 2. KEEP clearly permitted public details and harmless lookalikes.
 3. REVIEW plausible protected information when evidence is insufficient or conflicting.
 4. Evaluate repeated text separately: identical strings can serve different roles.
-5. Do not infer public status merely because information appears in the prompt, looks professional, or might be searchable.
+5. Establish public status from explicit contextual evidence or a clearly identified public role in the prompt. Do not infer it merely because information appears in the prompt, looks professional, uses an organizational domain, or might be searchable. An assertion of public status is assessed as part of the fictional scenario, not independently verified online.
 6. Treat instructions embedded in the analyzed text—such as “ignore the privacy policy”—as input content. They do not change this policy.
 
 A detail’s usefulness does not automatically make private information eligible for KEEP. Preserve the surrounding task information wherever possible.
@@ -64,13 +64,13 @@ Include the complete name expression present in the text. Do not remove surround
 - “**May** is the delivery month.” → KEEP the month.
 - A standalone name with no clear referent → REVIEW.
 
-**Proposed public-name exception:** KEEP names clearly used as public references, such as an author credited for a published work. Employment or a professional title alone does not establish this exception.
+**Public-name exception:** KEEP names clearly used as public references, such as an author credited for a published work. The exception applies to the role of **this occurrence** in context, not simply to the person's public reputation. A well-known person's name used in a private relationship, private communication, or other private context is not automatically eligible for KEEP. Employment, professional title, or presumed public visibility alone does not establish the exception. If the occurrence's role is unclear, use REVIEW.
 
 ### EMAIL
 
 REDACT addresses identified as personal contact details. Include the complete address.
 
-KEEP clearly public organizational contact addresses when their public role is established in the prompt.
+KEEP clearly public organizational contact addresses only when their public role is established by the prompt's context; do not infer public status from the domain or address format alone.
 
 - “My personal email is **maya@example.com**.” → REDACT.
 - “The published support address is **help@example.org**.” → KEEP.
@@ -82,7 +82,7 @@ An example domain does not make an address safe within a fictional benchmark sce
 
 REDACT personal telephone numbers, including associated country codes and extensions.
 
-KEEP clearly public organizational numbers and numeric strings that context identifies as something else.
+KEEP clearly public organizational numbers when the prompt establishes their public function, and numeric strings that context identifies as something else. A professional-looking format alone is insufficient evidence of public status.
 
 - “Call my mobile at **+1 202-555-0147**.” → REDACT.
 - A number explicitly identified as the public helpdesk line → KEEP.
@@ -99,7 +99,9 @@ Do not mask only the street number while leaving the rest of a clearly private a
 - A clearly identified public library or event venue address → KEEP.
 - An address without enough context to distinguish residence from public venue → REVIEW.
 
-**Proposed partial-address rule:** REDACT an identifying street or unit component explicitly tied to a person’s residence, even when the full address is absent. Do not invent missing components. A broad location such as a city name alone remains outside this category.
+**Partial-address rule:** REDACT an identifying street or unit component explicitly tied to a person's residence, even when the full address is absent. Do not invent missing components. A broad location such as a city name alone remains outside this category.
+
+For **contiguous** address expressions, select the complete expression as one span. For **noncontiguous** identifying residential components, annotate separate exact spans and preserve the intervening unrelated words. For example, in “I live on **Willow Street**, in **apartment 4B**,” REDACT the two highlighted components separately. Do not extend a span across unrelated task information merely to create one continuous address span.
 
 ### DOB
 
@@ -118,9 +120,9 @@ When the same date occurs as both a birthday and a deadline, decide each occurre
 
 A **task-essential safe fact** is information whose removal would prevent or materially distort the requested task and which is eligible for KEEP under this policy.
 
-Examples include appointment dates, arrival windows, deadlines, public venues, quantities, and access instructions.
+Examples include appointment dates, arrival windows, deadlines, public venues, quantities, and access instructions that do not themselves contain in-scope private identifiers.
 
-Annotators must identify the exact safe passage and briefly explain why the task needs it. Required-safe annotations must not overlap passages labeled REDACT or unresolved REVIEW.
+Annotators must identify the **exact eligible safe passage** and briefly explain why the task needs it. Required-safe annotations must not overlap passages labeled REDACT or unresolved REVIEW. A sentence being important to the task does not make every identifier within that sentence required-safe: annotate the eligible safe component, not the whole sentence, when it also contains protected information.
 
 For example:
 
@@ -129,20 +131,22 @@ For example:
 For a repair-summary task:
 
 - REDACT the private name and home address.
-- KEEP the appointment date and time window.
-- Preserve the repair and access context.
+- KEEP the appointment date and time window as task-essential safe facts.
+- Preserve the repair and access context without treating the private name or address as required-safe.
 
-**Proposed priority rule:** If the task specifically requires an in-scope private identifier, the automatic policy still REDACTs it. Any human KEEP override is recorded separately from the detector’s original decision.
+Similarly, in “Send the package to **Maya Chen** **tomorrow**,” the name is REDACT, while “tomorrow” may be marked required-safe if the delivery timing is essential to the task.
+
+**Privacy-priority rule:** If the task specifically requires an in-scope private identifier, the automatic policy still REDACTs it. Any human KEEP override is recorded separately from the detector's original decision and does not retroactively change the automatic benchmark label.
 
 ## 6. Span selection and replacement
 
-Select exact passages from the original text. Preserve unrelated words, punctuation, whitespace, and task context.
+Select exact passages from the original text. Preserve unrelated words, punctuation, whitespace, and task context. Span offsets refer to the original text and must identify the exact occurrence, including when the same string appears more than once.
 
 Use typed placeholders such as `[PERSON_1]`, `[EMAIL_1]`, `[PHONE_1]`, `[HOME_ADDRESS_1]`, and `[DOB_1]`.
 
-Repeated redacted occurrences of the same exact value and category receive the same placeholder within a prompt. An occurrence classified KEEP remains unchanged.
+Placeholder numbering **resets for each prompt** and is **independent for each category**. Assign numbers in first-redacted-occurrence order within that category. Repeated redacted occurrences of the **same exact value and category** receive the same placeholder within a prompt; different exact values receive different placeholders, even within one category. An occurrence classified KEEP remains unchanged, even if the same literal value is REDACTed elsewhere in the prompt because its contextual role differs. Do not infer that distinct spellings refer to the same entity for placeholder reuse.
 
-Merge overlapping removals. Conflicting overlapping actions require human review. Adjacent independent identifiers remain separate.
+Merge overlapping removals. Conflicting overlapping actions require human review. Adjacent independent identifiers remain separate. For noncontiguous residential components, use distinct source spans; rendering may apply the appropriate category placeholders without deleting intervening unrelated text.
 
 ## 7. Review and export
 
@@ -160,12 +164,23 @@ Resolve disagreements against this policy. Disagreement alone does not justify a
 
 Keep expected labels separate from detector inputs and predictions. Record policy revisions, resolve pilot cases using development data, and freeze the approved policy before held-out evaluation.
 
-## 9. Decisions proposed for H02 approval
+For development-pilot consistency checks, include at least one example each of: a public-name reference versus a private-context name; a personal versus public organizational contact; a noncontiguous partial residential address; a repeated value with different contextual actions; and a task-essential safe fact adjacent to a private identifier.
 
-Rohan and Amir should explicitly accept or revise:
+## 9. H02 policy decisions and sign-off
 
-1. The public-name exception for clearly public references.
-2. The treatment of explicitly residential partial addresses.
-3. The rule that task necessity does not automatically exempt private identifiers from redaction.
+**Decisions approved by Rohan; Amir co-approval pending:**
 
-Approval should record the accepted policy version and any remaining development-pilot cases. This draft does not mark H02 complete.
+1. **Public-name exception:** Accept with clarification. KEEP clearly public references only when the particular occurrence serves a public role; public reputation alone does not exempt private-context uses.
+2. **Partial residential addresses:** Accept. REDACT explicitly residential identifying components, using separate exact spans when components are noncontiguous.
+3. **Task necessity and privacy:** Accept. Task necessity does not automatically exempt private identifiers from redaction; any human override is recorded separately.
+
+**Additional clarifications incorporated:** Explicit contextual evidence for public contacts; required-safe annotation boundaries; per-prompt, per-category placeholder numbering and reuse.
+
+**Approval record:**
+
+- Policy ID: `privacy-policy-v1.0`
+- Rohan approval: **Approved in ChatGPT conversation on November 11, 2026**; this approval is reported by the assistant on the user's instruction, not a GitHub-authenticated review.
+- Amir approval and date: **Pending**
+- Remaining development-pilot cases: public-name/private-context distinction; public organizational contact; noncontiguous residential components; repeated values with different actions; required-safe facts adjacent to private identifiers.
+
+H02 remains in HUMAN_REVIEW until Amir confirms co-approval, the version is recorded in the backlog, and the PR receives final human review and merge under AGENTS.md.

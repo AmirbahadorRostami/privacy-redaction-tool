@@ -65,7 +65,7 @@ The critical paths converge at H10. Runtime runs from H04 through A06–A12 and 
 | State | ID | Task and accountable owner | Needs | Acceptance evidence |
 | --- | --- | --- | --- | --- |
 | DONE | **H01** | **Confirm roles, deadlines and Mac access.** All three, Amir coordinates | Start | Agree on review assignments, annotation availability, local run windows and official course submission requirements. Reserve a separate window for any optional training. |
-| MERGED | **H02** | **Approve the first privacy policy.** Rohan with Amir | Start | Resolve the five categories, explicit REDACT/KEEP/REVIEW rules and what makes a detail task-essential. Record the policy version and cases to resolve in the development pilot. |
+| DONE | **H02** | **Approve the first privacy policy.** Rohan with Amir | Start | Resolve the five categories, explicit REDACT/KEEP/REVIEW rules and what makes a detail task-essential. Record the policy version and cases to resolve in the development pilot. |
 | TODO | **H03** | **Approve a usable source sample.** Rohan | H02 policy draft | Inspect a pinned Nemotron-PII sample for usable text, licensing, annotation quality and coverage. If unsuitable, check Gretel within the same schedule. Record the choice, observed counts and what must be relabeled or written from scratch. |
 | TODO | **H04** | **Verify the actual local runtimes.** Amir | A03, H02 | Have Rohan approve the fictional smoke labels before inspecting predictions. Probe general English Laya and Qwen3-4B Q4_K_M GGUF on the M2 Max. Confirm typed choices and constrained findings, tokenizer budgets, real response shape, backend, asset hashes and basic time/memory. Repeat after offline restart. Share sanitized evidence with A07/A08. Document any CPU fallback or blocker. |
 | TODO | **H05** | **Approve scenario groups and benchmark allocation.** Rohan, verified by Amerta | A04, A05, H03 | Approve 60 families of five fictional prompts with four strata. Allocate five families per stratum to development and ten to test, for 100/200 prompts. Reserve separate groups for optional training. Resolve any cross-split similarity flags and check representation of all five categories. |
@@ -178,9 +178,9 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 
 ### H02 — First privacy policy draft
 
-- State: MERGED; policy v1.0 approved by Rohan and Amir, independently reviewed and confirmed merged; task cleanup pending.
+- State: DONE; policy v1.0 approved by Rohan and Amir, independently reviewed, merged and task cleanup verified.
 - Owner: Rohan with Amir; publication/approval-record agent `/root`.
-- Updated: 2026-11-11T16:14:33-05:00 (America/Toronto).
+- Updated: 2026-11-11T16:15:31-05:00 (America/Toronto).
 - Branch: `task/h02-privacy-policy-draft`.
 - Worktree: `/Users/amirbahadorrostami/.codex/worktrees/h02-privacy-policy-draft/privacy-redaction-tool`.
 - Base revision: `44b88b433683c84c7f88f81de7b7b6589219c0ec` (`origin/main`).
@@ -195,11 +195,12 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Current reviewer and reviewed commit: `/root/review_h02_v1`, substantive head `bdfe8c7ecc5a51bfc0968edf5ac3564f8ae59c34`; separate branch `review/h02-v1-bdfe8c7`, worktree `/Users/amirbahadorrostami/.codex/worktrees/review-h02-v1/privacy-redaction-tool`. No outstanding change requests. Agent consistency review does not substitute for human approval.
 - Independent v1.0 verification: 19 tests passed without skips on arm64 CPython 3.11.15; 17 local links, nine policy sections, all 44 task IDs/order and preservation of unrelated records verified. Approved policy sections 1–8 match fetched `1ee6be9` exactly. Full scope limited to README, policy and H02 backlog; whitespace checks passed. Reviewer confirmed consistency of revised rules and separation of policy approval from PR merge. No model/UI extras, weights or held-out labels used; reviewer checkout clean.
 - Final handoff verification: reviewer confirms the final bookkeeping-only delta and exact head in PR #5 conversation before marking ready.
-- Unresolved findings: none in independent consistency review; no pending human policy choices. Policy v1.0 is on main; cleanup/closeout remain.
-- Next action: archive original H02 publication/reviewer workspaces, remove merged task/reviewer branches and obtain review of the status-only closeout. A02, A03 and H03 can use the merged policy subject to their other dependencies.
+- Unresolved findings: none; policy v1.0 and both approvals are on main. Only human review/merge of this status-only closeout remains.
+- Next action: independent review and human final review/merge of closeout PR #6. A02, A03 and H03 can use the merged policy subject to their other dependencies.
 - Merge revision: `054bca3fd6b33ea10655f3d317c051fc98cd4af9`; GitHub PR #5 reports merged at 2026-11-11T21:13:20Z (16:13:20 America/Toronto). Integrated tree exactly matches reviewed final head `d2531c0932f7a4cd4b2a67d3c4b0bffda9cf3a6a`.
 - Integrated verification: fresh closeout checkout at merge revision passed `uv sync --locked`, `uv run --locked pytest -q` (19 passed, no skips), `uv lock --check` and whitespace checks. Approved policy ID `privacy-policy-v1.0` and both human approval records retained.
 - Cleanup inventory: original H02 publication, draft-review and v1.0-review checkouts have no tracked/untracked changes or unique commits beyond merge. Ignored contents are only reproducible virtual environments and pytest/bytecode caches; no unique needed ignored data or build outputs to preserve.
 - Closeout branch/worktree: `chore/h02-closeout`, `/Users/amirbahadorrostami/.codex/worktrees/h02-closeout/privacy-redaction-tool`.
-- Cleanup results: pending managed archival and merged branch deletion.
-- Closeout PR/review: pending initial publication; no new product task or recursive closeout required.
+- Cleanup results: publication, draft-review and v1.0-review workspaces archived through the app; all three original paths absent and excluded from `git worktree list`. Local `task/h02-privacy-policy-draft`, `review/h02-214ff82` and `review/h02-v1-bdfe8c7` deleted using safe `git branch -d`. Remote publication branch deleted and absence confirmed using `git ls-remote --heads`. No unrelated workspace/branch changed and no unique data discarded.
+- Closeout PR: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/6 (status-only; pending independent review and human approval).
+- Closeout review: pending independent review of the final cleanup record. Closeout administrative workspace/branch cleanup is recorded in PR #6 conversation after its own merge; no recursive closeout PR.

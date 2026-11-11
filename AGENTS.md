@@ -60,7 +60,7 @@ For each new behavior or bug fix, write a focused pytest test first and run it. 
 - Model assets and network access must not be required by the rules-only unit suite. Distinguish stub tests from actual local-model verification.
 - Before review, run the full available suite as well as targeted tests. Report existing failures and skipped checks explicitly. A suite with no collected tests is not a passing application suite.
 - Documentation-only, file-renaming, and repository-configuration changes use appropriate validation such as link checks, ignore-rule checks, and diff inspection; do not invent product tests for prose. Any executable behavior introduced in such a task still requires TDD.
-- Until A01 supplies the Python scaffold and test configuration, no application test suite exists. Do not present planned commands as currently runnable.
+- The A01 scaffold acceptance suite runs with `uv run --locked pytest`. Follow README.md for Python 3.11 setup. Schema tests do not establish detector correctness or real-model compatibility; run the relevant behavior tests as later tasks add them.
 
 ## Independent reviewer workflow
 

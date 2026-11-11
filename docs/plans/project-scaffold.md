@@ -14,11 +14,11 @@
 
 ## Steps
 
-- [ ] Establish pyproject.toml, .python-version, empty package namespaces and directory guidance. This is configuration-only; verify install/build directly rather than invent behavioral RED evidence.
-- [ ] Write asset schema acceptance tests first, run and record missing-schema RED, then add schema and empty asset manifest. Reject absent revision/license/hash and malformed SHA-256.
-- [ ] Generate uv.lock, sync the minimal dev environment on arm64 Python 3.11 and run pytest.
-- [ ] Build wheel/sdist; install wheel into a separate base-only environment; check imports from outside the checkout, no runtime dependencies and no model assets required.
-- [ ] Document exact setup, optional extras, lock regeneration and offline boundaries; record confirmed roles and H01 evidence.
+- [x] Establish pyproject.toml, .python-version, empty package namespaces and directory guidance. This is configuration-only; verify install/build directly rather than invent behavioral RED evidence.
+- [x] Write asset schema acceptance tests first, run and record missing-schema RED, then add schema and empty asset manifest. Reject absent revision/license/hash and malformed SHA-256.
+- [x] Generate uv.lock, sync the minimal dev environment on arm64 Python 3.11 and run pytest.
+- [x] Build wheel/sdist; install wheel into a separate base-only environment; check imports from outside the checkout, no runtime dependencies and no model assets required.
+- [x] Document exact setup, optional extras, lock regeneration and offline boundaries; record confirmed roles and H01 evidence.
 - [ ] Verify full suite, lock consistency, links and diff; publish evidence, independent review and final human-review handoff.
 
 ## Review focus
@@ -32,3 +32,7 @@
 ## Progress
 
 - Pre-flight: no application suite exists; H01 accepted; A01 not claimed elsewhere. Shared interface is the src/redact package and documented asset schema.
+
+- Configuration acceptance RED: missing `assets.schema.json` produced one expected failed assertion before the schema was added. No production functions were introduced; packaging is configuration-only.
+
+- Verification: 19 schema tests passed; locked base/dev syncs and source/wheel builds passed; isolated wheel import on arm64 CPython 3.11.15 succeeded without model/UI packages. No implementation-plan deviations or deferred findings. Independent review pending.

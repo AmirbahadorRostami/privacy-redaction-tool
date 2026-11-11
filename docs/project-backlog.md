@@ -65,7 +65,7 @@ The critical paths converge at H10. Runtime runs from H04 through A06–A12 and 
 | State | ID | Task and accountable owner | Needs | Acceptance evidence |
 | --- | --- | --- | --- | --- |
 | DONE | **H01** | **Confirm roles, deadlines and Mac access.** All three, Amir coordinates | Start | Agree on review assignments, annotation availability, local run windows and official course submission requirements. Reserve a separate window for any optional training. |
-| HUMAN_REVIEW | **H02** | **Approve the first privacy policy.** Rohan with Amir | Start | Resolve the five categories, explicit REDACT/KEEP/REVIEW rules and what makes a detail task-essential. Record the policy version and cases to resolve in the development pilot. |
+| AGENT_REVIEW | **H02** | **Approve the first privacy policy.** Rohan with Amir | Start | Resolve the five categories, explicit REDACT/KEEP/REVIEW rules and what makes a detail task-essential. Record the policy version and cases to resolve in the development pilot. |
 | TODO | **H03** | **Approve a usable source sample.** Rohan | H02 policy draft | Inspect a pinned Nemotron-PII sample for usable text, licensing, annotation quality and coverage. If unsuitable, check Gretel within the same schedule. Record the choice, observed counts and what must be relabeled or written from scratch. |
 | TODO | **H04** | **Verify the actual local runtimes.** Amir | A03, H02 | Have Rohan approve the fictional smoke labels before inspecting predictions. Probe general English Laya and Qwen3-4B Q4_K_M GGUF on the M2 Max. Confirm typed choices and constrained findings, tokenizer budgets, real response shape, backend, asset hashes and basic time/memory. Repeat after offline restart. Share sanitized evidence with A07/A08. Document any CPU fallback or blocker. |
 | TODO | **H05** | **Approve scenario groups and benchmark allocation.** Rohan, verified by Amerta | A04, A05, H03 | Approve 60 families of five fictional prompts with four strata. Allocate five families per stratum to development and ten to test, for 100/200 prompts. Reserve separate groups for optional training. Resolve any cross-split similarity flags and check representation of all five categories. |
@@ -178,21 +178,21 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 
 ### H02 — First privacy policy draft
 
-- State: HUMAN_REVIEW; Rohan approved policy v1.0 on November 11, 2026 through a user instruction in ChatGPT. Amir's separate co-approval and human merge remain pending.
-- Owner: Rohan with Amir; draft publication agent `/root`.
-- Updated: 2026-11-11T11:56:07-05:00 (America/Toronto).
+- State: AGENT_REVIEW; policy v1.0 content approved by Rohan and Amir, revised-document review and human merge remain pending.
+- Owner: Rohan with Amir; publication/approval-record agent `/root`.
+- Updated: 2026-11-11T16:07:49-05:00 (America/Toronto).
 - Branch: `task/h02-privacy-policy-draft`.
 - Worktree: `/Users/amirbahadorrostami/.codex/worktrees/h02-privacy-policy-draft/privacy-redaction-tool`.
 - Base revision: `44b88b433683c84c7f88f81de7b7b6589219c0ec` (`origin/main`).
-- PR: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/5 (ready for Rohan and Amir’s policy review after final bookkeeping verification).
-- Scope: publish [privacy-policy.md](privacy-policy.md), incorporate Rohan's accepted H02 decisions and clarifications, and track remaining co-approval. No runtime behavior introduced.
-- Dependencies: current design/implementation plan and Amir’s explicit request to publish the draft for Rohan and Amir to review.
-- Policy version: `privacy-policy-v1.0`; Rohan approved the public-reference exception with contextual qualification, partial residential address redaction, and privacy priority over task necessity. Added public-contact evidence, safe-span boundaries and placeholder numbering rules.
-- Verification: `uv sync --locked` and `uv run --locked pytest -q` passed (19 tests, no skips); all 17 local document links resolve, all 44 task IDs preserved and nine draft sections present. Markdown hard-break whitespace was replaced with blank lines for clean diff checks. Initial section-count audit matched subheadings too; corrected the audit to count level-two headings only. Documentation-only; no behavioral RED/GREEN applies.
-- Reviewer identity and reviewed commit: `/root/review_h02_draft`; substantive head `214ff82df1c46a15f2b2cb133f6f52facd6d5ea4`; separate branch `review/h02-214ff82`, worktree `/Users/amirbahadorrostami/.codex/worktrees/review-h02-draft/privacy-redaction-tool`. Independent documentation consistency review passed with no outstanding findings. Agent review does not approve the privacy policy.
-- Independent verification: locked sync and full existing suite passed (19 tests, no skips); 17 local links, nine numbered draft sections, all 44 task IDs/order and preservation of unrelated backlog rows/activity verified. Whitespace checks passed; reviewer tree clean. Corrected the owner’s link-count bookkeeping from 19 to the actual 17; no policy content changed during review.
-- Review handoff: final bookkeeping-only delta is independently verified and recorded in PR #5 conversation before marking ready. No policy decision or H02 acceptance is claimed.
-- Unresolved findings: Amir's co-approval is not recorded. The previously reviewed draft commit does not cover the substantive v1.0 edits; a fresh independent review of the updated diff is required before final human merge. H02 remains HUMAN_REVIEW and A02's H02 dependency is not yet fully satisfied.
-- Next action: independent reviewer rechecks the revised policy commit, Amir records co-approval and any pilot cases, and a human reviews and merges PR #5. Follow AGENTS.md closeout after confirmed merge.
-- Policy revision evidence: Rohan-directed update committed as `0ea884d92269e46260f1787c67011a91c2812fe9`; source reviewed in ChatGPT against the prior PR draft. Existing 19-test result applies to the previous commit only; no fresh runtime suite or independent agent verification of v1.0 is claimed. GitHub connector editing does not create an isolated worktree or fresh agent review.
+- PR: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/5 (revised v1.0 review pending).
+- Scope: [privacy-policy.md](privacy-policy.md), README link and H02 activity/approval record. No runtime behavior or machine-readable policy configuration introduced.
+- Policy version: `privacy-policy-v1.0`. Accepted decisions: occurrence-specific public-reference exception, separate exact spans for noncontiguous residential components, privacy priority over task necessity, explicit public-contact evidence, required-safe boundaries and per-prompt/per-category placeholder reuse.
+- Rohan approval evidence: newest pushed policy/backlog records his approval in ChatGPT on November 11, 2026. Substantive revision `0ea884d92269e46260f1787c67011a91c2812fe9`, approval bookkeeping `1ee6be996c186814f3e083c783908115985b63be`; reported approval is not a GitHub-authenticated review.
+- Amir approval evidence: explicitly approved the newest revised policy in this Codex chat on November 11, 2026. Fetched and fast-forwarded cleanly to `1ee6be996c186814f3e083c783908115985b63be` before recording co-approval. No agent merge authorization inferred.
+- Development-pilot cases retained: public-name/private-context distinction; public organizational contacts; noncontiguous residential components; repeated values with different actions; required-safe facts adjacent to private identifiers. These are planned checks, not pending policy choices.
+- Prior draft review: `/root/review_h02_draft` reviewed `214ff82df1c46a15f2b2cb133f6f52facd6d5ea4` and final bookkeeping `006e692354c46f723056f2a013cc29e40ee2b886`; 19 tests, 17 links, nine sections and all 44 task IDs passed. This evidence predates the substantive v1.0 revisions and is not claimed as their review.
+- Current verification: `uv run --locked pytest -q` passed (19 tests, no skips); 17 local document links resolve, all 44 task IDs/order preserved, and `git diff --check` passed. Compared policy sections 1–8 byte-for-byte with fetched `1ee6be9`: approved rules unchanged while approval/status records updated. Independent revised-document review pending. Documentation-only; no behavioral RED/GREEN applicable.
+- Current reviewer and reviewed commit: pending fresh independent review; agent review checks consistency and cannot supply human policy approval.
+- Unresolved findings: no pending human policy choices; independent revised-document review and human PR merge/cleanup remain. A02 must branch from main after this dependency is merged.
+- Next action: verify revised documents, obtain independent review, then hand PR #5 back for human final review and merge. Preserve existing human changes and approved policy rules.
 - Merge revision and cleanup: pending review and merge; retain task working copy/branch.

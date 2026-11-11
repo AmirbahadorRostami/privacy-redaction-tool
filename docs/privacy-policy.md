@@ -1,6 +1,6 @@
-# Privacy Redaction Policy — v1.0 (Rohan approved; Amir sign-off pending)
+# Privacy Redaction Policy — v1.0
 
-**Status:** Approved by Rohan for H02; awaiting Amir's co-approval and merge
+**Status:** Policy approved by Rohan and Amir; PR review and merge pending
 
 **Policy ID:** `privacy-policy-v1.0`
 
@@ -168,7 +168,7 @@ For development-pilot consistency checks, include at least one example each of: 
 
 ## 9. H02 policy decisions and sign-off
 
-**Decisions approved by Rohan; Amir co-approval pending:**
+**Decisions approved by Rohan and Amir:**
 
 1. **Public-name exception:** Accept with clarification. KEEP clearly public references only when the particular occurrence serves a public role; public reputation alone does not exempt private-context uses.
 2. **Partial residential addresses:** Accept. REDACT explicitly residential identifying components, using separate exact spans when components are noncontiguous.
@@ -180,7 +180,7 @@ For development-pilot consistency checks, include at least one example each of: 
 
 - Policy ID: `privacy-policy-v1.0`
 - Rohan approval: **Approved in ChatGPT conversation on November 11, 2026**; this approval is reported by the assistant on the user's instruction, not a GitHub-authenticated review.
-- Amir approval and date: **Pending**
+- Amir approval: **Approved in this Codex chat on November 11, 2026**, explicitly approving the newest revised policy fetched at `1ee6be996c186814f3e083c783908115985b63be` (substantive policy revision `0ea884d92269e46260f1787c67011a91c2812fe9`). This records policy-content approval, not a GitHub merge or authorization for an agent to merge.
 - Remaining development-pilot cases: public-name/private-context distinction; public organizational contact; noncontiguous residential components; repeated values with different actions; required-safe facts adjacent to private identifiers.
 
-H02 remains in HUMAN_REVIEW until Amir confirms co-approval, the version is recorded in the backlog, and the PR receives final human review and merge under AGENTS.md.
+Policy-content approval is recorded for `privacy-policy-v1.0`. H02 remains open until the revised policy passes independent consistency review, the PR receives final human review and merge, and required cleanup is verified under AGENTS.md. The listed development-pilot cases remain planned validation work, not unresolved policy decisions.

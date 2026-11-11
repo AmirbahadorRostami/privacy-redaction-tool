@@ -65,7 +65,7 @@ The critical paths converge at H10. Runtime runs from H04 through A06–A12 and 
 | State | ID | Task and accountable owner | Needs | Acceptance evidence |
 | --- | --- | --- | --- | --- |
 | DONE | **H01** | **Confirm roles, deadlines and Mac access.** All three, Amir coordinates | Start | Agree on review assignments, annotation availability, local run windows and official course submission requirements. Reserve a separate window for any optional training. |
-| TODO | **H02** | **Approve the first privacy policy.** Rohan with Amir | Start | Resolve the five categories, explicit REDACT/KEEP/REVIEW rules and what makes a detail task-essential. Record the policy version and cases to resolve in the development pilot. |
+| IN_PROGRESS | **H02** | **Approve the first privacy policy.** Rohan with Amir | Start | Resolve the five categories, explicit REDACT/KEEP/REVIEW rules and what makes a detail task-essential. Record the policy version and cases to resolve in the development pilot. |
 | TODO | **H03** | **Approve a usable source sample.** Rohan | H02 policy draft | Inspect a pinned Nemotron-PII sample for usable text, licensing, annotation quality and coverage. If unsuitable, check Gretel within the same schedule. Record the choice, observed counts and what must be relabeled or written from scratch. |
 | TODO | **H04** | **Verify the actual local runtimes.** Amir | A03, H02 | Have Rohan approve the fictional smoke labels before inspecting predictions. Probe general English Laya and Qwen3-4B Q4_K_M GGUF on the M2 Max. Confirm typed choices and constrained findings, tokenizer budgets, real response shape, backend, asset hashes and basic time/memory. Repeat after offline restart. Share sanitized evidence with A07/A08. Document any CPU fallback or blocker. |
 | TODO | **H05** | **Approve scenario groups and benchmark allocation.** Rohan, verified by Amerta | A04, A05, H03 | Approve 60 families of five fictional prompts with four strata. Allocate five families per stratum to development and ten to test, for 100/200 prompts. Reserve separate groups for optional training. Resolve any cross-split similarity flags and check representation of all five categories. |
@@ -174,3 +174,22 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Closeout PR: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/4 (status-only; independent review passed, awaiting human final review and merge). Closeout workspace administration is separate from completed A01 implementation cleanup and will be recorded in this PR conversation after its own merge.
 - Closeout review: `/root/review_a01_closeout`, separate branch `review/a01-closeout-63c4ed2` and worktree `/Users/amirbahadorrostami/.codex/worktrees/review-a01-closeout/privacy-redaction-tool`; reviewed `63c4ed2d4ff38a5d32d2dc48b49ff8cad671ff4c` with no outstanding change requests. Independently verified GitHub merge metadata and identical trees, native archive snapshots, original worktree/branch absence, four preserved build files, all 44 task IDs and 23 links. Reproduced locked sync, 19 tests without skips, lock check, sdist/wheel builds and whitespace checks. Review workspace has no tracked/untracked changes; no model/UI extras or weights installed.
 - Closeout handoff: independent review passed; final bookkeeping-only delta is verified in PR #4 conversation before marking ready. Human final review/merge remains required. Administrative cleanup after PR #4 merge is recorded in that conversation, with no recursive closeout.
+
+
+### H02 — First privacy policy draft
+
+- State: IN_PROGRESS; policy approval remains with Rohan and Amir.
+- Owner: Rohan with Amir; draft publication agent `/root`.
+- Updated: 2026-11-11T11:52:26-05:00 (America/Toronto).
+- Branch: `task/h02-privacy-policy-draft`.
+- Worktree: `/Users/amirbahadorrostami/.codex/worktrees/h02-privacy-policy-draft/privacy-redaction-tool`.
+- Base revision: `44b88b433683c84c7f88f81de7b7b6589219c0ec` (`origin/main`).
+- PR: pending initial publication.
+- Scope: save the chat draft as [privacy-policy.md](privacy-policy.md), link it from README and track H02 review. No approved policy/configuration or runtime behavior introduced.
+- Dependencies: current design/implementation plan and Amir’s explicit request to publish the draft for Rohan and Amir to review.
+- Proposed version: `privacy-policy-v0.1-draft`; public names, partial residential addresses and task-essential private identifiers remain explicit proposed choices.
+- Verification: pending document-link, diff and existing-suite checks. Documentation-only change; no behavioral RED/GREEN applies.
+- Reviewer identity and reviewed commit: pending independent documentation review; agent review cannot approve the privacy policy.
+- Unresolved findings: human decisions in section 9 remain open; H02 is not accepted and A02’s H02 dependency remains unmet.
+- Next action: verify and obtain independent consistency review, then Rohan and Amir review and decide the policy.
+- Merge revision and cleanup: pending review and merge; retain task working copy/branch.

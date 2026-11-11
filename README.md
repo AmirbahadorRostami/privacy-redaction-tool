@@ -8,6 +8,7 @@ A local Python tool for comparing three privacy detectors while preserving usefu
 - [High-level design](docs/high-level-design.md): detector contracts, privacy controls, rendering, and evaluation.
 - [Implementation plan](docs/implementation-plan.md): milestones, planned package layout, and acceptance checks.
 - [Project backlog](docs/project-backlog.md): task dependencies, ownership, progress, and evidence.
+- [Privacy policy draft](docs/privacy-policy.md): proposed detector and annotation rules awaiting Rohan and Amir’s H02 approval.
 - [Dataset research](docs/dataset-research.md): source selection, annotations, split integrity, and optional training.
 
 Documents use descriptive filenames without numeric prefixes.

@@ -1,8 +1,11 @@
 # Privacy Redaction Policy — Draft v0.1
 
-**Status:** Proposed for H02 review  
-**Policy ID:** `privacy-policy-v0.1-draft`  
-**Policy owner:** Rohan, with Amir  
+**Status:** Proposed for H02 review
+
+**Policy ID:** `privacy-policy-v0.1-draft`
+
+**Policy owner:** Rohan, with Amir
+
 **Applies to:** Rules, base Laya, Qwen, and benchmark annotation
 
 Sources: [High-level design](high-level-design.md) and [implementation plan](implementation-plan.md).

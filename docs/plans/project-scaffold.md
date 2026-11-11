@@ -19,7 +19,7 @@
 - [x] Generate uv.lock, sync the minimal dev environment on arm64 Python 3.11 and run pytest.
 - [x] Build wheel/sdist; install wheel into a separate base-only environment; check imports from outside the checkout, no runtime dependencies and no model assets required.
 - [x] Document exact setup, optional extras, lock regeneration and offline boundaries; record confirmed roles and H01 evidence.
-- [ ] Verify full suite, lock consistency, links and diff; publish evidence, independent review and final human-review handoff.
+- [x] Verify full suite, lock consistency, links and diff; publish evidence, independent review and final human-review handoff.
 
 ## Review focus
 
@@ -35,4 +35,6 @@
 
 - Configuration acceptance RED: missing `assets.schema.json` produced one expected failed assertion before the schema was added. No production functions were introduced; packaging is configuration-only.
 
-- Verification: 19 schema tests passed; locked base/dev syncs and source/wheel builds passed; isolated wheel import on arm64 CPython 3.11.15 succeeded without model/UI packages. No implementation-plan deviations or deferred findings. Independent review pending.
+- Verification: 19 schema tests passed; locked base/dev syncs and source/wheel builds passed; isolated wheel import on arm64 CPython 3.11.15 succeeded without model/UI packages. No implementation-plan deviations or deferred findings. Independent review passed with no outstanding findings at `4a15d06`; final bookkeeping verification is recorded in the PR conversation.
+
+- Independent review: no requested fixes, deferred minors or plan deviations. Implementation is ready for human review; A01 remains HUMAN_REVIEW until merge and verified cleanup.

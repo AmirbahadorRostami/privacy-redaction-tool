@@ -42,7 +42,7 @@ The critical paths converge at H10. Runtime runs from H04 through A06–A12 and 
 
 | State | ID | Task and accountable owner | Needs | Acceptance evidence |
 | --- | --- | --- | --- | --- |
-| AGENT_REVIEW | **A01** | **Scaffold the Python project.** Amir | H01 | The arm64 Python 3.11 project has the planned package, tests, config and run directories. Model dependencies are optional for the rules path. Provide setup instructions, a lockfile workflow and asset manifest fields for revision, license and SHA-256. |
+| HUMAN_REVIEW | **A01** | **Scaffold the Python project.** Amir | H01 | The arm64 Python 3.11 project has the planned package, tests, config and run directories. Model dependencies are optional for the rules path. Provide setup instructions, a lockfile workflow and asset manifest fields for revision, license and SHA-256. |
 | TODO | **A02** | **Build the shared contracts and versioned policy loader.** Amir | A01, H02 | Define detection, finding, preview and run records, original-text Unicode offsets, three actions, five categories, configuration IDs and input revisions. Reject malformed offsets, categories, statuses and stale revisions. Include emoji and repeated-occurrence fixtures. |
 | TODO | **A03** | **Prepare local smoke probes and fictional fixtures.** Amir | H02 | Provide a 20-prompt development fixture and commands for probing each real model independently of the UI. Cover all five types, clean text, same-looking dates with different roles, a partial address and embedded instructions. Expected labels are stored apart from model outputs. |
 | TODO | **A04** | **Build dataset ingestion and provenance tooling.** Rohan | A02, H03 | Import the selected source, validate original spans or repeated entity occurrences and recalculate offsets after adding task instructions. Save revision, hash, license, upstream split, row ID, source group and transformations. Flag ambiguous or invalid evidence for review. |
@@ -145,13 +145,13 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 
 ### A01 — Python project scaffold
 
-- State: AGENT_REVIEW.
+- State: HUMAN_REVIEW.
 - Owner: Amir; implementation agent `/root`.
-- Updated: 2026-11-11T11:04:18-05:00 (America/Toronto).
+- Updated: 2026-11-11T11:09:23-05:00 (America/Toronto).
 - Branch: `task/a01-project-scaffold`.
 - Worktree: `/Users/amirbahadorrostami/.codex/worktrees/a01-project-scaffold/privacy-redaction-tool`.
 - Base revision: `48cc05c` (`origin/main`).
-- PR: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/3 (draft).
+- PR: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/3 (independent review passed; ready for human final review after final bookkeeping verification).
 - Scope: Python 3.11 package, optional UI/model extras, tests, config/data/run directories, asset manifest schema, setup and lock workflow. No redaction implementation or model downloads.
 - Dependencies: H01 accepted by Amir in this chat.
 - Verification environment: arm64 macOS, CPython 3.11.15, uv 0.11.11. Initial baseline had no application suite. All optional extras were resolved; no model packages or weights were installed.
@@ -160,7 +160,10 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Packaging: `uv run --locked python -m build` built sdist and wheel; wheel built from sdist. A fresh temporary base-only Python 3.11 environment installed the wheel and imported both namespaces from outside the checkout using isolated Python mode. Zero unconditional runtime dependencies; torch, laya, llama_cpp and streamlit absent. Checked source archive includes lockfile, schema and tests.
 - Minimal documented workflow: `uv sync --locked --no-default-groups` and base import passed with pytest and model/UI packages absent; restored development environment with `uv sync --locked`.
 - Lock and hygiene: `uv lock --check`, local Markdown reference checks and `git diff --check` passed. Source assets, environments and build output are ignored. Optional resolved versions: Laya 0.4.31, llama-cpp-python 0.3.36, Streamlit 1.67.0; runtime suitability is unverified and remains H04.
-- Reviewer and reviewed commit: pending independent review.
+- Reviewer and reviewed commit: `/root/review_a01`; separate branch `review/a01-4a15d06`, worktree `/Users/amirbahadorrostami/.codex/worktrees/review-a01/privacy-redaction-tool`; substantive head `4a15d0689f8546c87a5f29e55a4ba75255cca4c1`.
+- Independent review: no outstanding change requests. Reproduced 19 tests without skips, locked dev/base syncs, lock check, sdist/wheel build, isolated wheel imports and extracted-source tests. Audited all 96 lock packages, 23 local Markdown references, 21 ignore/keep cases and preservation of all 44 task IDs. Confirmed only A01/H01 task state changes, zero unconditional runtime dependencies and no installed model/UI packages in the base environment. Reviewer worktree clean.
+- Review evidence: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/3#issuecomment-6800855503 (owner relayed independent reviewer evidence; agent verification, not human approval). Reviewer confirms final bookkeeping-only delta in the PR conversation before handoff.
+- Review publication: reviewer's detailed-comment attempt was rejected by automatic approval review due to destination/payload authorization and local metadata disclosure concerns in its context. Owner successfully published a concise review summary without local paths. No publication blocker remains.
 - Unresolved findings: none; local model compatibility remains H04.
-- Next action: independent reviewer checks the exact substantive head in a separate worktree, then human final review and merge.
+- Next action: human final review and merge after final bookkeeping verification in the PR conversation. Retain both task worktrees and branches until confirmed merge and closeout.
 - Merge revision and cleanup: pending human final review and merge.

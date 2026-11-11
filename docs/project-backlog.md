@@ -42,7 +42,7 @@ The critical paths converge at H10. Runtime runs from H04 through A06–A12 and 
 
 | State | ID | Task and accountable owner | Needs | Acceptance evidence |
 | --- | --- | --- | --- | --- |
-| MERGED | **A01** | **Scaffold the Python project.** Amir | H01 | The arm64 Python 3.11 project has the planned package, tests, config and run directories. Model dependencies are optional for the rules path. Provide setup instructions, a lockfile workflow and asset manifest fields for revision, license and SHA-256. |
+| DONE | **A01** | **Scaffold the Python project.** Amir | H01 | The arm64 Python 3.11 project has the planned package, tests, config and run directories. Model dependencies are optional for the rules path. Provide setup instructions, a lockfile workflow and asset manifest fields for revision, license and SHA-256. |
 | TODO | **A02** | **Build the shared contracts and versioned policy loader.** Amir | A01, H02 | Define detection, finding, preview and run records, original-text Unicode offsets, three actions, five categories, configuration IDs and input revisions. Reject malformed offsets, categories, statuses and stale revisions. Include emoji and repeated-occurrence fixtures. |
 | TODO | **A03** | **Prepare local smoke probes and fictional fixtures.** Amir | H02 | Provide a 20-prompt development fixture and commands for probing each real model independently of the UI. Cover all five types, clean text, same-looking dates with different roles, a partial address and embedded instructions. Expected labels are stored apart from model outputs. |
 | TODO | **A04** | **Build dataset ingestion and provenance tooling.** Rohan | A02, H03 | Import the selected source, validate original spans or repeated entity occurrences and recalculate offsets after adding task instructions. Save revision, hash, license, upstream split, row ID, source group and transformations. Flag ambiguous or invalid evidence for review. |
@@ -145,9 +145,9 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 
 ### A01 — Python project scaffold
 
-- State: MERGED.
+- State: DONE.
 - Owner: Amir; implementation agent `/root`.
-- Updated: 2026-11-11T11:22:39-05:00 (America/Toronto).
+- Updated: 2026-11-11T11:23:44-05:00 (America/Toronto).
 - Branch: `task/a01-project-scaffold`.
 - Worktree: `/Users/amirbahadorrostami/.codex/worktrees/a01-project-scaffold/privacy-redaction-tool`.
 - Base revision: `48cc05c` (`origin/main`).
@@ -165,9 +165,11 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Review evidence: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/3#issuecomment-6800855503 (owner relayed independent reviewer evidence; agent verification, not human approval). Reviewer confirms final bookkeeping-only delta in the PR conversation before handoff.
 - Review publication: reviewer's detailed-comment attempt was rejected by automatic approval review due to destination/payload authorization and local metadata disclosure concerns in its context. Owner successfully published a concise review summary without local paths. No publication blocker remains.
 - Unresolved findings: none; local model compatibility remains H04.
-- Next action: archive original implementation/reviewer working copies and remove their merged branches; publish independently reviewed status-only closeout.
+- Next action: independent review and human approval of the status-only closeout PR #4. A02 remains dependent on H02 policy approval.
 - Merge revision: `6b5caad9741486bf6b070798464dab137ebce0a4`; GitHub PR #3 reports merged at 2026-11-11T16:21:10Z (11:21:10 America/Toronto). Reviewed PR head `a7c0cfb774ae1d5854eec8b878e72e59de279a2e` and merge tree are identical.
 - Integrated verification: fresh closeout working copy at the merge revision passed `uv sync --locked`, `uv run --locked pytest -q` (19 passed), `uv lock --check`, source/wheel builds and `git diff --check`.
 - Cleanup inventory: original implementation and reviewer trees have no tracked/untracked changes or unique unmerged commits. Ignored content consists only of generated virtual environments, pytest/bytecode caches and build distributions. Original distributions preserved in temporary storage before archival; environments/caches are reproducible and expendable.
 - Closeout branch/worktree: `chore/a01-closeout`, `/Users/amirbahadorrostami/.codex/worktrees/a01-closeout/privacy-redaction-tool`.
-- Cleanup results: pending managed archival and merged branch deletion.
+- Cleanup results: managed archive requests completed for the original implementation and reviewer worktrees; `git worktree list` confirms both removed. Local `task/a01-project-scaffold` and `review/a01-4a15d06` deleted with safe `git branch -d`; remote task branch deleted and absence verified using `git ls-remote --heads`. No unrelated worktree or branch changed. Generated original distributions were preserved temporarily; no unique user data or edits were discarded.
+- Closeout PR: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/4 (status-only; pending independent review and human approval). Closeout workspace administration is separate from completed A01 implementation cleanup and will be recorded in this PR conversation after its own merge.
+- Closeout review: pending independent reviewer at the final cleanup-record commit.

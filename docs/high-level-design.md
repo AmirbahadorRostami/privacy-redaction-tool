@@ -3,7 +3,7 @@
 
 **Audience**  Implementers and technical reviewers. **Deployment target**  Single-user Python application on an Apple M2 Max with 32 GB unified memory.
 
-This design implements the [proposal before paraphrasing](01-proposal.docx) and [product requirements](02-product-requirements.md). The [implementation plan](04-implementation-plan.md) orders the work. The [dataset research note](05-dataset-research.md) records source selection and conversion guidance.
+This design implements the [proposal](proposal.docx). The [implementation plan](implementation-plan.md) orders the work. The [dataset research note](dataset-research.md) records source selection and conversion guidance.
 
 ### System boundary and data flow
 
@@ -93,7 +93,7 @@ Use Nemotron-PII first and Gretel PII Masking English v1 as a fallback. Pair sui
 
 **Training contract.** Target 1,000–3,000 curated decisions. Each decision has a training ID, source group ID, prompt, exact candidate span and expected action. Export the inference serializer's state, the fixed three-option choice question and the separate target action. Strip source entity tags, annotator notes and gold actions from the model input. Include realistic scanner false positives and contextually unclear cases. REVIEW is an explicit policy label. Disable the trainer's automatic candidate-level calibration split and verify the setting during the pilot. Use the explicit choice for actions and export.
 
-**Feasibility and freeze.** The November 17 decision requires three core detectors working through validation and preview, independent confirmation of at least 90 of 100 proposed training labels covering all three actions, correction of detected errors, a locally trained checkpoint that saves, reloads and returns valid actions, and no more than 30 additional person-hours of pre-freeze work. Record device, elapsed time and peak memory from the pilot. Record NO-GO if any condition fails. Once approved, use one supervised recipe and three prespecified seeds. Record dataset and base hashes, scanner, policy, input serializer, package versions, device, parameters, checkpoints, skipped items and per-run outcome. Freeze eligible checkpoints by November 24. An extension unfinished at the freeze is documented as incomplete and excluded from comparative claims. See the [training interface](https://nandhakishorm.github.io/laya/finetune/) and [dataset research note](05-dataset-research.md).
+**Feasibility and freeze.** The November 17 decision requires three core detectors working through validation and preview, independent confirmation of at least 90 of 100 proposed training labels covering all three actions, correction of detected errors, a locally trained checkpoint that saves, reloads and returns valid actions, and no more than 30 additional person-hours of pre-freeze work. Record device, elapsed time and peak memory from the pilot. Record NO-GO if any condition fails. Once approved, use one supervised recipe and three prespecified seeds. Record dataset and base hashes, scanner, policy, input serializer, package versions, device, parameters, checkpoints, skipped items and per-run outcome. Freeze eligible checkpoints by November 24. An extension unfinished at the freeze is documented as incomplete and excluded from comparative claims. See the [training interface](https://nandhakishorm.github.io/laya/finetune/) and [dataset research note](dataset-research.md).
 
 ### Evaluation architecture and metrics
 

@@ -7,7 +7,7 @@
 
 **Tech stack**  Python on an Apple M2 Max with 32 GB unified memory, Streamlit, pytest, general English Laya and Qwen3-4B Q4_K_M GGUF via llama-cpp-python.
 
-**Spec**  [Proposal before paraphrasing](01-proposal.docx), [PRD](02-product-requirements.md) and [HLD](03-high-level-design.md). Use the [dataset research note](05-dataset-research.md) for source selection, reuse terms and conversion.
+**Spec**  [Proposal](proposal.docx) and [high-level design](high-level-design.md). Use the [dataset research note](dataset-research.md) for source selection, reuse terms and conversion.
 
 ### Schedule and ownership
 

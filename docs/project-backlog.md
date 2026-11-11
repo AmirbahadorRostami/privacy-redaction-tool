@@ -12,7 +12,7 @@ States: TODO, IN_PROGRESS, BLOCKED, AGENT_REVIEW, CHANGES_REQUESTED, HUMAN_REVIE
 
 | State | ID | Task | Acceptance evidence |
 | --- | --- | --- | --- |
-| HUMAN_REVIEW | **DEV01** | **Prepare the repository for agent development.** Coordinator | Unnumbered document names and valid references; repository-wide agent instructions; ignore rules and PR template; task states and activity records; an independently reviewed PR awaiting human merge. |
+| DONE | **DEV01** | **Prepare the repository for agent development.** Coordinator | Unnumbered document names and valid references; repository-wide agent instructions; ignore rules and PR template; task states and activity records; an independently reviewed PR awaiting human merge. |
 
 ## Team and handoffs
 
@@ -112,13 +112,13 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 
 ### DEV01 — Repository development setup
 
-- State: HUMAN_REVIEW.
+- State: DONE (merged setup and task cleanup verified; this status-only closeout record awaits human approval).
 - Owner: coordinating implementation agent (`/root`).
-- Updated: 2026-11-10T22:19:52-05:00 (America/Toronto).
+- Updated: 2026-11-11T10:15:04-05:00 (America/Toronto).
 - Branch: `chore/dev-workflow-setup`.
 - Worktree: `/Users/amirbahadorrostami/.codex/worktrees/dev-workflow-setup/privacy-redaction-tool`.
 - Base revision: `a1c6660` (`main`).
-- PR: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/1 (agent review passed; awaiting human final review and merge).
+- PR: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/1 (human merged November 11, 2026).
 - Scope: repository guidance, ignore rules, PR template, document naming/references, and backlog state tracking. Application scaffolding remains A01.
 - Dependencies: user's workflow and naming decisions; no project task has been marked complete by this setup.
 - Progress: created an isolated managed worktree and named branch; copied the two existing untracked source documents under descriptive names, preserving the originals.
@@ -126,5 +126,12 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Independent reviewer and reviewed commit: `/root/review_dev01`; worktree `/Users/amirbahadorrostami/.codex/worktrees/review-dev01/privacy-redaction-tool`; branch `review/dev01-b21532e`; substantive head `b21532e460525f3231169f12efbfea0ce0494d9d`.
 - Independent verification: `python3 /private/tmp/review_dev01_independent.py` passed 18 local Markdown references, document naming and stale-reference checks, two byte-identical source documents, DOCX ZIP/text inspection, preservation of all 43 original task rows, and 52 ignore/keep cases (34 ignored, 18 kept). `git diff --check a1c6660aeaabe653803ca08f12d57a1a23f2a1a4 b21532e460525f3231169f12efbfea0ce0494d9d` passed. Reviewer worktree clean. No application suite exists; no runtime/model claims were made.
 - Findings/blockers: independent review has no outstanding change requests. GitHub enforcement settings have not been changed or verified.
-- Next action: reviewer verifies that the final commit contains only this agreed backlog bookkeeping and publishes a labeled agent-review comment; then a human performs final review and merge. Retain both task worktrees and branches until merge.
-- Merge revision and cleanup: pending human review and merge; retain task worktrees and branches.
+- Next action: a human approves and merges status-only closeout PR #2. After that merge, clean up only the closeout workspaces/branches and record that administrative cleanup in its PR conversation; no recursive closeout PR.
+- Merge revision: `959d8ba0462b6970198b8ef83a378e016827ddb0`; GitHub confirms PR #1 merged November 11, 2026 at 08:57:58 America/Toronto.
+- Integrated verification: fetched `origin/main`; `git diff --exit-code 013b353757d5661d1a0abc901271f5182b80e5ae 959d8ba0462b6970198b8ef83a378e016827ddb0` confirmed identical trees. Both task/review heads are ancestors of the merge. Re-ran the setup audit on the merged tree: 18 local links, unnumbered filenames, two unchanged source documents, 32 ignore/keep cases, all 43 original task IDs, PR template, and whitespace checks passed. No application suite exists yet.
+- Cleanup inventory: before archiving, both task worktrees had no uncommitted or untracked changes; the only ignored file was a disposable `.DS_Store`. No needed ignored assets or unpushed task work were found.
+- Cleanup results: platform archive completed for the implementation and independent-review worktrees (recoverable archived attachments retained). `git worktree list` confirms both active worktrees are removed. `git branch -d chore/dev-workflow-setup review/dev01-b21532e` deleted both merged local branches. `git push origin --delete chore/dev-workflow-setup` deleted the remote implementation branch; `git ls-remote --heads origin chore/dev-workflow-setup` confirms absence. The review-only branch was never published.
+- Main checkout: Desktop `main` fast-forwarded to `959d8ba0462b6970198b8ef83a378e016827ddb0` with `git merge --ff-only origin/main`. The two pre-existing untracked numbered source documents remain untouched; the tracked documents have descriptive names.
+- Closeout: coordinator branch `chore/dev01-closeout`, worktree `/Users/amirbahadorrostami/.codex/worktrees/dev01-closeout/privacy-redaction-tool`, based on the verified merge revision. Status-only PR https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/2; independent agent review passed with no outstanding requests; awaiting human approval and merge. It does not create another task or recursive closeout.
+- Closeout review state: HUMAN_REVIEW; independent review has no outstanding requests; awaiting human approval and merge. Retain the closeout implementation/reviewer worktrees and branches until merge.
+- Closeout-review: `/root/review_dev01_closeout`, reviewed `8873e0266de37c37a52e965976a58d7543017abd` at 2026-11-11T10:14:22-05:00 (America/Toronto), in `/Users/amirbahadorrostami/.codex/worktrees/review-dev01-closeout/privacy-redaction-tool` on `review/dev01-closeout-8873e02`. No outstanding change requests. Independently confirmed GitHub PR #1 merge metadata, identical PR-head/integrated trees, both recoverable worktree archives and preserved snapshot heads, local/remote task-branch absence, Desktop main and preserved source documents, DEV01-only scope with all 43 unrelated TODO tasks unchanged, 18 local Markdown links, descriptive filenames, valid DOCX ZIP, 40 ignore/keep cases (29 ignored, 11 retained), PR template, whitespace, and clean reviewer worktree. No application suite exists; no runtime/model or GitHub-enforcement verification claimed.

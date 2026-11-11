@@ -12,7 +12,7 @@ States: TODO, IN_PROGRESS, BLOCKED, AGENT_REVIEW, CHANGES_REQUESTED, HUMAN_REVIE
 
 | State | ID | Task | Acceptance evidence |
 | --- | --- | --- | --- |
-| IN_PROGRESS | **DEV01** | **Prepare the repository for agent development.** Coordinator | Unnumbered document names and valid references; repository-wide agent instructions; ignore rules and PR template; task states and activity records; an independently reviewed PR awaiting human merge. |
+| AGENT_REVIEW | **DEV01** | **Prepare the repository for agent development.** Coordinator | Unnumbered document names and valid references; repository-wide agent instructions; ignore rules and PR template; task states and activity records; an independently reviewed PR awaiting human merge. |
 
 ## Team and handoffs
 
@@ -112,18 +112,18 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 
 ### DEV01 — Repository development setup
 
-- State: IN_PROGRESS.
+- State: AGENT_REVIEW.
 - Owner: coordinating implementation agent (`/root`).
-- Updated: 2026-11-10T22:15:25-05:00 (America/Toronto).
+- Updated: 2026-11-10T22:17:01-05:00 (America/Toronto).
 - Branch: `chore/dev-workflow-setup`.
 - Worktree: `/Users/amirbahadorrostami/.codex/worktrees/dev-workflow-setup/privacy-redaction-tool`.
 - Base revision: `a1c6660` (`main`).
-- PR: pending publication.
+- PR: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/1 (draft).
 - Scope: repository guidance, ignore rules, PR template, document naming/references, and backlog state tracking. Application scaffolding remains A01.
 - Dependencies: user's workflow and naming decisions; no project task has been marked complete by this setup.
 - Progress: created an isolated managed worktree and named branch; copied the two existing untracked source documents under descriptive names, preserving the originals.
 - Verification: passed 18 local Markdown links, unnumbered filenames, byte-for-byte integrity of both imported source documents, 32 ignore/keep cases, preservation of all 43 original task IDs, PR-template presence, and `git diff --check`. No production behavior changed; no application suite exists yet.
 - Independent reviewer and reviewed commit: pending.
 - Findings/blockers: none recorded yet. GitHub enforcement settings have not been changed.
-- Next action: verify the setup, publish the PR, and request independent agent review.
+- Next action: independent reviewer verifies the exact PR head in its own worktree and reports any change requests before human handoff.
 - Merge revision and cleanup: pending human review and merge; retain task worktrees and branches.

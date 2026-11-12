@@ -25,17 +25,17 @@ Unknown fields or invalid occurrences must be rejected; repeated/emoji spans mus
 
 Files: data/smoke/inputs.json, data/smoke/proposed-labels.json, src/redact/smoke.py, tests/test_smoke.py.
 
-- [ ] Write tests for20 unique fictional inputs; five categories/three actions and required case coverage in separate proposed labels; reject malformed/extra fields, duplicates, bad original spans and unencodable text.
-- [ ] Observe behavioral RED using minimal declared interfaces, then implement `load_inputs(path)` and label validation against those inputs. Labels never enter payload builders.
-- [ ] Test `laya_payload(prompt,candidate,policy)` marks only the selected occurrence and fixes three options; `qwen_messages(prompt,policy)` passes text as quoted data with constrained-findings instructions and no candidate/expected-action hints.
-- [ ] Verify targeted GREEN and commit.
+- [x] Write tests for20 unique fictional inputs; five categories/three actions and required case coverage in separate proposed labels; reject malformed/extra fields, duplicates, bad original spans and unencodable text.
+- [x] Observe behavioral RED using minimal declared interfaces, then implement `load_inputs(path)` and label validation against those inputs. Labels never enter payload builders.
+- [x] Test `laya_payload(prompt,candidate,policy)` marks only the selected occurrence and fixes three options; `qwen_messages(prompt,policy)` passes text as quoted data with constrained-findings instructions and no candidate/expected-action hints.
+- [x] Verify targeted GREEN and commit.
 
 ### Step 2: Standalone local probes and handoff
 
 Files: src/redact/smoke_probe.py, tests/test_smoke_probe.py, docs/smoke-probes.md, README.md, backlog.
 
-- [ ] Test approval/hash validation, local asset verification, model-free validation CLI, lazy loading, real-boundary call arguments using controlled fakes, typed-choice and JSON response validation, truncation/errors and exclusive output creation.
-- [ ] Observe RED before implementing runtime/CLI behavior; implement minimal probe commands for Laya and Qwen separately with explicit CPU/MPS or GPU-layer settings, no automatic downloads/fallback and fictional-only raw output.
-- [ ] Capture package versions, settings, source/policy/assets hashes, raw responses, initial load/warm timings and token diagnostics; disclose limitations. Do not score against proposed labels or approve them.
-- [ ] Run targeted/full suite, lock/whitespace/link checks and model-free CLI. Document real runs as not performed pending human approval/assets.
+- [x] Test approval/hash validation, local asset verification, model-free validation CLI, lazy loading, real-boundary call arguments using controlled fakes, typed-choice and JSON response validation, truncation/errors and exclusive output creation.
+- [x] Observe RED before implementing runtime/CLI behavior; implement minimal probe commands for Laya and Qwen separately with explicit CPU/MPS or GPU-layer settings, no automatic downloads/fallback and fictional-only raw output.
+- [x] Capture package versions, settings, source/policy/assets hashes, raw responses, initial load/warm timings and token diagnostics; disclose limitations. Do not score against proposed labels or approve them.
+- [x] Run targeted/full suite, lock/whitespace/link checks and model-free CLI. Document real runs as not performed pending human approval/assets.
 - [ ] Commit/push, fresh agent review, fix findings with RED/GREEN, then HUMAN_REVIEW and ready PR. Human merges.

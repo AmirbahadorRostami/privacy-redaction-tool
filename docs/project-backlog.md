@@ -261,7 +261,7 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Updated: 2026-11-12T15:34:56-05:00 (America/Toronto).
 - Branch/worktree: `task/a03-smoke-probes`, `/tmp/privacy-redaction-tool-a02-source/.worktrees/a03-smoke-probes`.
 - Base revision: `9007e92f1f9b0659d2a78f20b5f5a5b349054c0e` (fetched origin/main).
-- PR: early draft publication pending.
+- PR: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/9 (draft).
 - Scope/dependencies: H02 approved and A02 merged; prepare 20 fictional development inputs, separate proposed labels and local standalone Laya/Qwen probes. Model loading/probing is H04 after Rohan approval; adapters/UI remain later tasks.
 - Baseline: fresh locked sync and `UV_CACHE_DIR=/tmp/a03-uv-cache uv run --locked pytest -q` — 89 passed/no skips on arm64 CPython 3.11.15.
 - Implementation choices: standard-library fixture/CLI code with lazy optional imports; explicit local pinned assets, no runtime downloads; probe evidence kept separate from draft labels. Inspect pinned Laya 0.4.31 source in isolated temporary target without dependencies/model imports.
@@ -269,3 +269,7 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Unresolved findings: none yet; no human smoke-label approval or model-runtime acceptance claimed.
 - Next action: write bounded implementation plan, test first, verify and request independent review.
 - Merge/cleanup: pending human review/merge; retain worktree.
+
+- Fixtures/payload RED: minimal loader/payload interfaces accepted invalid fixtures/labels and omitted neutral payload boundaries; 16 tests failed/2 passed before validation. GREEN: all 18 fixture/payload tests passed. Corrected one hand-counted repeated-date expectation to [51,57); changed a too-broad word-level label-leak assertion (approved policy legitimately mentions expected labels) to exact payload-key assertions. No policy text was removed.
+- Probe RED: initial no-op interfaces produced 29 failing boundary/CLI tests. GREEN: all 29 passed after local approval/assets, strict response validation and CLI implementation. Follow-up RED: unserializable SDK values produced zero attempt records; fixed to retain INVALID_RESPONSE/null raw data. Interrupt test confirms INCOMPLETE/exit130.
+- Current full suite: `UV_CACHE_DIR=/tmp/a03-uv-cache uv run --locked pytest -q` — 138 passed/no skips. Model-free CLI validates20 prompts and reports DRAFT label status without loading models. Real model assets/inference not run; H04 requires Rohan approval and actual local probes.

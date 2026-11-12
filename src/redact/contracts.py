@@ -26,6 +26,23 @@ def _hash(value, field):
     _require(type(value) is str and re.fullmatch(r"[0-9a-f]{64}", value) is not None, field)
 
 
+def _finite_number(value):
+    if type(value) not in (int, float):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def _utf8(value, field):
+    _require(type(value) is str, field)
+    try:
+        return value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ContractError(f"Invalid {field} encoding") from None
+
+
 def _identity(record):
     _require(type(record.config) is DetectorConfig, "config")
     _label(record.input_revision, "input_revision")
@@ -38,7 +55,7 @@ def _current(text, record, input_revision, config):
     _require(type(config) is DetectorConfig, "config")
     _require(record.input_revision == input_revision, "stale input revision")
     _require(record.config == config, "stale configuration")
-    _require(record.input_sha256 == sha256(text.encode("utf-8")).hexdigest(), "stale source")
+    _require(record.input_sha256 == sha256(_utf8(text, "text")).hexdigest(), "stale source")
 
 
 def _error_status(record):
@@ -80,7 +97,7 @@ class Finding:
         _require(type(self.category) is str and self.category in CATEGORIES, "category")
         _require(type(self.action) is str and self.action in ACTIONS, "action")
         if self.score is not None:
-            _require(type(self.score) in (int, float) and math.isfinite(self.score) and 0 <= self.score <= 1, "score")
+            _require(_finite_number(self.score) and 0 <= self.score <= 1, "score")
 
 
 @dataclass(frozen=True)
@@ -106,7 +123,7 @@ class Detection:
         _error_status(self)
         _require(self.status != "ERROR" or not self.findings, "error findings")
         if self.timing_ms is not None:
-            _require(type(self.timing_ms) in (int, float) and math.isfinite(self.timing_ms) and self.timing_ms >= 0, "timing_ms")
+            _require(_finite_number(self.timing_ms) and self.timing_ms >= 0, "timing_ms")
 
 
 @dataclass(frozen=True)

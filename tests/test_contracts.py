@@ -154,3 +154,20 @@ def test_policy_configuration_change_invalidates_a_preview():
     with pytest.raises(ValueError):
         c.validate_preview('😀 Born May 12. Due May 12.',preview(),
                            input_revision='input-1',config=changed)
+
+
+@pytest.mark.parametrize('field', ['score', 'timing_ms'])
+def test_oversized_numeric_values_raise_sanitized_contract_errors(field):
+    c=api()
+    with pytest.raises(c.ContractError):
+        if field=='score':
+            replace(detection().findings[0],score=10**400)
+        else:
+            replace(detection(),timing_ms=10**400)
+
+
+def test_unencodable_source_is_rejected_without_leaking_content():
+    c=api()
+    with pytest.raises(c.ContractError) as exc:
+        c.validate('fictional sentinel\ud800',detection(),input_revision='input-1',config=config())
+    assert 'fictional sentinel' not in str(exc.value)

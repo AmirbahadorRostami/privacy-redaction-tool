@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 import re
 
-from .contracts import ACTIONS, CATEGORIES, ContractError, DetectorConfig, _require
+from .contracts import ACTIONS, CATEGORIES, ContractError, DetectorConfig, _require, _utf8
 
 
 @dataclass(frozen=True)
@@ -60,6 +60,7 @@ def load_policy(path: str | Path, *, expected_policy_id: str | None = None,
     _require(document["actions"] == list(ACTIONS), "policy actions")
     instructions = document["instruction_text"]
     _require(type(instructions) is str and bool(instructions.strip()), "policy instructions")
+    _utf8(instructions, "policy instructions")
     revision = sha256(raw).hexdigest()
     if expected_policy_id is not None:
         _require(expected_policy_id == policy_id, "stale policy ID")

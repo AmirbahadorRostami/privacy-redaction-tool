@@ -66,3 +66,12 @@ def test_missing_policy_is_sanitized(tmp_path):
     with pytest.raises(ValueError) as exc:
         loader()(tmp_path/'fictional-secret.json')
     assert 'fictional-secret' not in str(exc.value)
+
+
+def test_unencodable_instructions_are_rejected(tmp_path):
+    payload=json.loads(POLICY.read_text())
+    payload['instruction_text']='fictional sentinel\ud800'
+    path=tmp_path/'policy.json';path.write_text(json.dumps(payload))
+    with pytest.raises(c.ContractError) as exc:
+        loader()(path)
+    assert 'fictional sentinel' not in str(exc.value)

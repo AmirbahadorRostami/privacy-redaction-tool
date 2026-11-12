@@ -43,7 +43,7 @@ The critical paths converge at H10. Runtime runs from H04 through A06–A12 and 
 | State | ID | Task and accountable owner | Needs | Acceptance evidence |
 | --- | --- | --- | --- | --- |
 | DONE | **A01** | **Scaffold the Python project.** Amir | H01 | The arm64 Python 3.11 project has the planned package, tests, config and run directories. Model dependencies are optional for the rules path. Provide setup instructions, a lockfile workflow and asset manifest fields for revision, license and SHA-256. |
-| HUMAN_REVIEW | **A02** | **Build the shared contracts and versioned policy loader.** Amir | A01, H02 | Define detection, finding, preview and run records, original-text Unicode offsets, three actions, five categories, configuration IDs and input revisions. Reject malformed offsets, categories, statuses and stale revisions. Include emoji and repeated-occurrence fixtures. |
+| MERGED | **A02** | **Build the shared contracts and versioned policy loader.** Amir | A01, H02 | Define detection, finding, preview and run records, original-text Unicode offsets, three actions, five categories, configuration IDs and input revisions. Reject malformed offsets, categories, statuses and stale revisions. Include emoji and repeated-occurrence fixtures. |
 | TODO | **A03** | **Prepare local smoke probes and fictional fixtures.** Amir | H02 | Provide a 20-prompt development fixture and commands for probing each real model independently of the UI. Cover all five types, clean text, same-looking dates with different roles, a partial address and embedded instructions. Expected labels are stored apart from model outputs. |
 | TODO | **A04** | **Build dataset ingestion and provenance tooling.** Rohan | A02, H03 | Import the selected source, validate original spans or repeated entity occurrences and recalculate offsets after adding task instructions. Save revision, hash, license, upstream split, row ID, source group and transformations. Flag ambiguous or invalid evidence for review. |
 | TODO | **A05** | **Build split validation and annotation tools.** Rohan | A04 | Group related documents, templates, near-duplicates and variants before partitioning. Validate unique IDs, bounds and group separation across dev, test and optional training. Export inputs separately from independent labels, adjudicated labels and safe-detail rationales. Report counts by family, split, stratum and category. |
@@ -209,19 +209,19 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 
 ### A02 — Shared contracts and versioned policy loader
 
-- State: HUMAN_REVIEW.
+- State: MERGED; integrated verification passed, cleanup underway.
 - Owner: Amir; implementation agent `/root`.
-- Updated: 2026-11-12T14:36:50-05:00 (America/Toronto).
+- Updated: 2026-11-12T15:08:23-05:00 (America/Toronto).
 - Branch: `task/a02-contracts-policy`.
 - Worktree: `/tmp/privacy-redaction-tool-a02-source/.worktrees/a02-contracts-policy`.
 - Base revision: `e67d88b1b98653c361ce71e094c7cc40a5c2aafe` (latest GitHub main verified through connector).
-- PR: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/7 (independent review passed; human final review and merge required).
+- PR: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/7 (confirmed merged on November 12, 2026).
 - Scope/dependencies: A01 and H02 merged; implement shared contracts, validation, revision identity, run records and policy loader only. Rendering/session/model work remains in later tasks.
 - Baseline: `UV_CACHE_DIR=/tmp/a02-uv-cache uv run --locked --no-sync pytest -q` — 19 passed, no skips, arm64 CPython 3.11.15; reused installed locked dev environment without network.
 - Environment: shell GitHub DNS unavailable; native worktree service failed. Local clone recovered from existing checkout objects, manual isolated worktree created at exact latest main. Publish via GitHub connector; retain explicit local/remote commit correspondence.
 - Reviewer/reviewed commit: `/root/review_a02`, separate branch `review/a02-c10bb0e`, worktree `/tmp/privacy-redaction-tool-a02-source/.worktrees/review-a02-c10bb0e`; first reviewed head `c10bb0ea253791a24e350522be8cc346c26a918d`; final substantive re-review details below.
 - Unresolved findings: none; both numeric and UTF-8 review requests resolved and independently verified.
-- Next action: human final review and merge of PR #7; retain implementation and reviewer branches/worktrees for feedback.
+- Next action: finish A02 cleanup and independently review this status-only closeout PR.
 - Merge/cleanup: pending human approval and merge; retain worktree.
 
 - Implementation verification: `PYTHONPATH=src UV_CACHE_DIR=/tmp/a02-uv-cache uv run --locked --no-sync pytest -q` — 85 passed, no skips. `uv lock --check --offline` and `git diff --check` passed. PYTHONPATH selects this checkout because the copied preinstalled environment retains its prior editable path; no dependency changes were made.
@@ -241,3 +241,8 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Independent verification: `PYTHONPATH=src UV_CACHE_DIR=/tmp/a02-review-uv-cache UV_PROJECT_ENVIRONMENT=/tmp/privacy-redaction-tool-a02-source/.worktrees/a02-contracts-policy/.venv uv run --locked --no-sync python -m pytest -q` — 89 passed/no skips on arm64 CPython 3.11.15; offline lock and base-to-head whitespace checks passed. Extra probes covered oversized positive/negative integers, NaN/infinity, bool/wrong numeric types; lone surrogates at detection/preview validation and policy loader boundaries; empty/emoji/combining/repeated text, exact end bounds and changed text with reused revision.
 - Review scope checks: approved policy sections 1–8 match base verbatim; all 44 task IDs/order, 43 unrelated rows/activity and changed-doc links preserved. Reviewer worktree clean; no product edits, model assets or held-out labels used. Historical RED/GREEN cycles reviewed as author-recorded evidence. Runtime/model, rendering and export correctness remain later tasks.
 - Final handoff: reviewer verifies the final bookkeeping-only delta and exact head in PR #7 conversation before the PR is marked ready. This is agent verification, not human approval. Worktrees and branches retained; no merge or cleanup claimed.
+
+- Merge confirmed: PR #7 reports merged at 2026-11-12T19:45:17Z (14:45:17 America/Toronto), merge revision `b16a09ebc8e3440ee77611df980fdcb36b85675e`. Merge tree `4677326a3e379f8b5b3be246ba335f678e629e94` exactly equals reviewed final PR head `2f13e2fbed136f321d856978b29f112dd598965c`.
+- Integrated verification: fetched origin and created a fresh isolated checkout at the merge. `UV_CACHE_DIR=/tmp/a02-uv-cache uv sync --locked`, `uv run --locked pytest -q` (89 passed/no skips), `uv lock --check` and `git diff --check` passed on arm64 CPython 3.11.15. Fresh installation now verified; earlier shell-network limitation resolved. No model/UI packages or assets installed.
+- Cleanup inventory: original implementation and reviewer worktrees have no tracked/untracked changes; all task and review commits are ancestors of the confirmed merge. Ignored content is only reproducible virtual environment, pytest and bytecode caches. Local API-transport evidence refs are retained in the source repository to preserve pre-publication commit metadata. No unique user data to discard.
+- Closeout branch/worktree: `chore/a02-closeout`, `/tmp/privacy-redaction-tool-a02-source/.worktrees/a02-closeout`.

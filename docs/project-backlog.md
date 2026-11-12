@@ -43,7 +43,7 @@ The critical paths converge at H10. Runtime runs from H04 through A06–A12 and 
 | State | ID | Task and accountable owner | Needs | Acceptance evidence |
 | --- | --- | --- | --- | --- |
 | DONE | **A01** | **Scaffold the Python project.** Amir | H01 | The arm64 Python 3.11 project has the planned package, tests, config and run directories. Model dependencies are optional for the rules path. Provide setup instructions, a lockfile workflow and asset manifest fields for revision, license and SHA-256. |
-| TODO | **A02** | **Build the shared contracts and versioned policy loader.** Amir | A01, H02 | Define detection, finding, preview and run records, original-text Unicode offsets, three actions, five categories, configuration IDs and input revisions. Reject malformed offsets, categories, statuses and stale revisions. Include emoji and repeated-occurrence fixtures. |
+| IN_PROGRESS | **A02** | **Build the shared contracts and versioned policy loader.** Amir | A01, H02 | Define detection, finding, preview and run records, original-text Unicode offsets, three actions, five categories, configuration IDs and input revisions. Reject malformed offsets, categories, statuses and stale revisions. Include emoji and repeated-occurrence fixtures. |
 | TODO | **A03** | **Prepare local smoke probes and fictional fixtures.** Amir | H02 | Provide a 20-prompt development fixture and commands for probing each real model independently of the UI. Cover all five types, clean text, same-looking dates with different roles, a partial address and embedded instructions. Expected labels are stored apart from model outputs. |
 | TODO | **A04** | **Build dataset ingestion and provenance tooling.** Rohan | A02, H03 | Import the selected source, validate original spans or repeated entity occurrences and recalculate offsets after adding task instructions. Save revision, hash, license, upstream split, row ID, source group and transformations. Flag ambiguous or invalid evidence for review. |
 | TODO | **A05** | **Build split validation and annotation tools.** Rohan | A04 | Group related documents, templates, near-duplicates and variants before partitioning. Validate unique IDs, bounds and group separation across dev, test and optional training. Export inputs separately from independent labels, adjudicated labels and safe-detail rationales. Report counts by family, split, stratum and category. |
@@ -205,3 +205,21 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Closeout PR: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/6 (status-only; independent review passed, awaiting human final review and merge). Scope includes H02 backlog plus README/policy status metadata correcting obsolete merge-pending wording. Approved policy rules and approval records are unchanged.
 - Closeout review: `/root/review_h02_closeout`, branch `review/h02-closeout-95d2ab5`, managed worktree `/Users/amirbahadorrostami/.codex/worktrees/review-h02-closeout/privacy-redaction-tool`; exact reviewed head `803a17e9230e65ab7a7ab613d2e90e9184ba62c0`. No outstanding change requests. Independently confirmed GitHub merge metadata, reviewed/merged tree identity, native archived snapshots and ancestry, original worktree/local/remote branch absence, status-only scope and unchanged policy rules/approvals. All 44 IDs/order, 43 unrelated rows and other task records preserved; 24 local README/docs links and nine policy sections verified. Fresh locked sync, lock check and full suite passed (19 tests/no skips) on arm64 CPython 3.11.15; whitespace checks passed and reviewer checkout clean. No model/UI packages, weights or held-out data used. Pre-archive ignored-content inventory is the owner's recorded observation; reviewer independently confirmed recoverable snapshots and current absence.
 - Closeout handoff: final backlog-only review-record delta is verified in PR #6 conversation before marking ready. Administrative workspace/branch cleanup after this PR’s own merge is recorded in that conversation; no recursive closeout PR.
+
+
+### A02 — Shared contracts and versioned policy loader
+
+- State: IN_PROGRESS.
+- Owner: Amir; implementation agent `/root`.
+- Updated: 2026-11-12T14:22:53-05:00 (America/Toronto).
+- Branch: `task/a02-contracts-policy`.
+- Worktree: `/tmp/privacy-redaction-tool-a02-source/.worktrees/a02-contracts-policy`.
+- Base revision: `e67d88b1b98653c361ce71e094c7cc40a5c2aafe` (latest GitHub main verified through connector).
+- PR: pending early publication.
+- Scope/dependencies: A01 and H02 merged; implement shared contracts, validation, revision identity, run records and policy loader only. Rendering/session/model work remains in later tasks.
+- Baseline: `UV_CACHE_DIR=/tmp/a02-uv-cache uv run --locked --no-sync pytest -q` — 19 passed, no skips, arm64 CPython 3.11.15; reused installed locked dev environment without network.
+- Environment: shell GitHub DNS unavailable; native worktree service failed. Local clone recovered from existing checkout objects, manual isolated worktree created at exact latest main. Publish via GitHub connector; retain explicit local/remote commit correspondence.
+- Reviewer/reviewed commit: pending.
+- Unresolved findings: none yet; implementation pending.
+- Next action: publish claim/draft PR, develop tests first, verify full suite and request independent review.
+- Merge/cleanup: pending human approval and merge; retain worktree.

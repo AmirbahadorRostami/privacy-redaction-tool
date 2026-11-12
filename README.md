@@ -80,3 +80,7 @@ Keep model weights, real private data, secrets, and local run output outside ver
 The workflow is repository guidance. GitHub branch protection and required human reviews must also be configured in repository settings to enforce them server-side.
 
 See [shared contracts](docs/shared-contracts.md) for record fields, validation APIs and policy revision pinning. The loader and contracts require no third-party runtime packages.
+
+### Development smoke probes
+
+A03 supplies 20 fictional prompts, separate proposed labels and standalone local Laya/Qwen probe commands. Validate without models using `uv run --locked python -m redact.smoke_probe validate`. Follow [smoke probe instructions](docs/smoke-probes.md) for Rohan label review, local asset inventory and H04 runtime checks. Model compatibility and human label approval are not established by agent tests.

@@ -44,7 +44,7 @@ The critical paths converge at H10. Runtime runs from H04 through A06–A12 and 
 | --- | --- | --- | --- | --- |
 | DONE | **A01** | **Scaffold the Python project.** Amir | H01 | The arm64 Python 3.11 project has the planned package, tests, config and run directories. Model dependencies are optional for the rules path. Provide setup instructions, a lockfile workflow and asset manifest fields for revision, license and SHA-256. |
 | DONE | **A02** | **Build the shared contracts and versioned policy loader.** Amir | A01, H02 | Define detection, finding, preview and run records, original-text Unicode offsets, three actions, five categories, configuration IDs and input revisions. Reject malformed offsets, categories, statuses and stale revisions. Include emoji and repeated-occurrence fixtures. |
-| BLOCKED | **A03** | **Prepare local smoke probes and fictional fixtures.** Amir | H02 | Provide a 20-prompt development fixture and commands for probing each real model independently of the UI. Cover all five types, clean text, same-looking dates with different roles, a partial address and embedded instructions. Expected labels are stored apart from model outputs. |
+| AGENT_REVIEW | **A03** | **Prepare local smoke probes and fictional fixtures.** Amir | H02 | Provide a 20-prompt development fixture and commands for probing each real model independently of the UI. Cover all five types, clean text, same-looking dates with different roles, a partial address and embedded instructions. Expected labels are stored apart from model outputs. |
 | TODO | **A04** | **Build dataset ingestion and provenance tooling.** Rohan | A02, H03 | Import the selected source, validate original spans or repeated entity occurrences and recalculate offsets after adding task instructions. Save revision, hash, license, upstream split, row ID, source group and transformations. Flag ambiguous or invalid evidence for review. |
 | TODO | **A05** | **Build split validation and annotation tools.** Rohan | A04 | Group related documents, templates, near-duplicates and variants before partitioning. Validate unique IDs, bounds and group separation across dev, test and optional training. Export inputs separately from independent labels, adjudicated labels and safe-detail rationales. Report counts by family, split, stratum and category. |
 | TODO | **A06** | **Implement scanner and rules baseline.** Amir | A02 | The scanner proposes bounded candidates and reports origin/rule IDs. The rules adapter resolves REDACT, KEEP and REVIEW. Verify personal/public contacts, birthday/deadline, full address including unit and unsupported formats. Verify rules run with model assets absent. |
@@ -256,9 +256,9 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 
 ### A03 — Local smoke probes and fictional fixtures
 
-- State: BLOCKED; previous state AGENT_REVIEW; local execution environment unavailable.
+- State: AGENT_REVIEW; execution environment reconnected, independent verification restarted.
 - Owner: Amir; implementation agent `/root`.
-- Updated: 2026-11-12T15:48:48-05:00 (America/Toronto).
+- Updated: 2026-11-12T16:35:05-05:00 (America/Toronto).
 - Branch/worktree: `task/a03-smoke-probes`, `/tmp/privacy-redaction-tool-a02-source/.worktrees/a03-smoke-probes`.
 - Base revision: `9007e92f1f9b0659d2a78f20b5f5a5b349054c0e` (fetched origin/main).
 - PR: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/9 (draft).
@@ -266,8 +266,8 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Baseline: fresh locked sync and `UV_CACHE_DIR=/tmp/a03-uv-cache uv run --locked pytest -q` — 89 passed/no skips on arm64 CPython 3.11.15.
 - Implementation choices: standard-library fixture/CLI code with lazy optional imports; explicit local pinned assets, no runtime downloads; probe evidence kept separate from draft labels. Inspect pinned Laya 0.4.31 source in isolated temporary target without dependencies/model imports.
 - Reviewer/reviewed commit: `/root/review_a03`, separate branch `review/a03-8c4f2f8`, worktree `/tmp/privacy-redaction-tool-a02-source/.worktrees/review-a03`, reviewing substantive head `8c4f2f80aae901271f299e8f68ed19d122cababf`; review incomplete.
-- Unresolved findings: no actionable code finding identified so far; independent verification incomplete because host exec transport disconnected. No human smoke-label approval or model-runtime acceptance claimed.
-- Next action: when the execution environment reconnects, fetch this branch, finish the reviewer’s fresh locked sync/full suite and remaining source review, then resolve findings and hand off only after independent verification completes. Keep PR #9 draft.
+- Unresolved findings: no actionable code finding identified so far; independent verification restarted after environment recovery. No human smoke-label approval or model-runtime acceptance claimed.
+- Next action: complete the reviewer’s fresh locked sync/full suite and remaining source review, resolve findings, then hand off after independent verification completes. Keep PR #9 draft until review passes.
 - Merge/cleanup: pending human review/merge; retain worktree.
 
 - Fixtures/payload RED: minimal loader/payload interfaces accepted invalid fixtures/labels and omitted neutral payload boundaries; 16 tests failed/2 passed before validation. GREEN: all 18 fixture/payload tests passed. Corrected one hand-counted repeated-date expectation to [51,57); changed a too-broad word-level label-leak assertion (approved policy legitimately mentions expected labels) to exact payload-key assertions. No policy text was removed.
@@ -277,3 +277,5 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Follow-up lifecycle RED: Qwen close failure raised an unsanitized exception after a COMPLETE footer; fixed to sanitize CLOSE_ERROR, mark INCOMPLETE and return nonzero. Full suite: 139 passed/no skips. No optional runtime/weights were executed; API call signatures checked against inspected pinned Laya source and primary llama-cpp-python documentation.
 
 - Environment blocker: the host reports unavailable. Owner and reviewer commands fail with `exec-server transport disconnected` / recovery timeout. Owner’s last completed full suite at substantive head passed 139 tests/no skips; reviewer’s independent sync started but did not complete and no independent test pass is claimed. Existing worktrees/branches are preserved; all implementation commits are pushed. No further runtime acceptance or task completion claimed.
+
+- Verification restart: user explicitly requested independent verification restart after host recovery. Owner confirmed execution connectivity, fetched origin and fast-forwarded the clean task branch to blocker-record head `389452a52410cc2544b952c238e75fcc93c29e28`; no product changes. Prior blocked review evidence: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/9#issuecomment-6835548900 .

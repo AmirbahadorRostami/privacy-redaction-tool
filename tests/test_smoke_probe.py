@@ -213,3 +213,18 @@ def test_interrupt_records_incomplete_end_and_exit130(tmp_path,approval,monkeypa
                     '--approval',str(approval),'--output',str(out)])==130
     records=[json.loads(x) for x in out.read_text().splitlines()]
     assert records[-1]['status']=='INCOMPLETE'
+
+
+def test_close_failure_cannot_leave_a_complete_footer(tmp_path,approval,monkeypatch):
+    manifest,model=assets(tmp_path)
+    class CloseFailure:
+        def create_chat_completion(self,**kw):return qwen_raw()
+        def close(self):raise RuntimeError('fictional close sentinel')
+    monkeypatch.setattr(sp,'load_runtime',lambda *a,**kw:CloseFailure())
+    out=tmp_path/'probe.jsonl'
+    assert sp.main(['run','--detector','qwen','--model',str(model),'--assets',str(manifest),
+                    '--approval',str(approval),'--output',str(out)])!=0
+    text=out.read_text();records=[json.loads(x) for x in text.splitlines()]
+    assert records[-1]['status']=='INCOMPLETE'
+    assert any(r.get('error_code')=='CLOSE_ERROR' for r in records)
+    assert 'fictional close sentinel' not in text

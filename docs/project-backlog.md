@@ -44,7 +44,7 @@ The critical paths converge at H10. Runtime runs from H04 through A06–A12 and 
 | --- | --- | --- | --- | --- |
 | DONE | **A01** | **Scaffold the Python project.** Amir | H01 | The arm64 Python 3.11 project has the planned package, tests, config and run directories. Model dependencies are optional for the rules path. Provide setup instructions, a lockfile workflow and asset manifest fields for revision, license and SHA-256. |
 | DONE | **A02** | **Build the shared contracts and versioned policy loader.** Amir | A01, H02 | Define detection, finding, preview and run records, original-text Unicode offsets, three actions, five categories, configuration IDs and input revisions. Reject malformed offsets, categories, statuses and stale revisions. Include emoji and repeated-occurrence fixtures. |
-| IN_PROGRESS | **A03** | **Prepare local smoke probes and fictional fixtures.** Amir | H02 | Provide a 20-prompt development fixture and commands for probing each real model independently of the UI. Cover all five types, clean text, same-looking dates with different roles, a partial address and embedded instructions. Expected labels are stored apart from model outputs. |
+| AGENT_REVIEW | **A03** | **Prepare local smoke probes and fictional fixtures.** Amir | H02 | Provide a 20-prompt development fixture and commands for probing each real model independently of the UI. Cover all five types, clean text, same-looking dates with different roles, a partial address and embedded instructions. Expected labels are stored apart from model outputs. |
 | TODO | **A04** | **Build dataset ingestion and provenance tooling.** Rohan | A02, H03 | Import the selected source, validate original spans or repeated entity occurrences and recalculate offsets after adding task instructions. Save revision, hash, license, upstream split, row ID, source group and transformations. Flag ambiguous or invalid evidence for review. |
 | TODO | **A05** | **Build split validation and annotation tools.** Rohan | A04 | Group related documents, templates, near-duplicates and variants before partitioning. Validate unique IDs, bounds and group separation across dev, test and optional training. Export inputs separately from independent labels, adjudicated labels and safe-detail rationales. Report counts by family, split, stratum and category. |
 | TODO | **A06** | **Implement scanner and rules baseline.** Amir | A02 | The scanner proposes bounded candidates and reports origin/rule IDs. The rules adapter resolves REDACT, KEEP and REVIEW. Verify personal/public contacts, birthday/deadline, full address including unit and unsupported formats. Verify rules run with model assets absent. |
@@ -256,7 +256,7 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 
 ### A03 — Local smoke probes and fictional fixtures
 
-- State: IN_PROGRESS.
+- State: AGENT_REVIEW.
 - Owner: Amir; implementation agent `/root`.
 - Updated: 2026-11-12T15:34:56-05:00 (America/Toronto).
 - Branch/worktree: `task/a03-smoke-probes`, `/tmp/privacy-redaction-tool-a02-source/.worktrees/a03-smoke-probes`.
@@ -267,9 +267,11 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Implementation choices: standard-library fixture/CLI code with lazy optional imports; explicit local pinned assets, no runtime downloads; probe evidence kept separate from draft labels. Inspect pinned Laya 0.4.31 source in isolated temporary target without dependencies/model imports.
 - Reviewer/reviewed commit: pending.
 - Unresolved findings: none yet; no human smoke-label approval or model-runtime acceptance claimed.
-- Next action: write bounded implementation plan, test first, verify and request independent review.
+- Next action: independent agent review, address findings, then human final review.
 - Merge/cleanup: pending human review/merge; retain worktree.
 
 - Fixtures/payload RED: minimal loader/payload interfaces accepted invalid fixtures/labels and omitted neutral payload boundaries; 16 tests failed/2 passed before validation. GREEN: all 18 fixture/payload tests passed. Corrected one hand-counted repeated-date expectation to [51,57); changed a too-broad word-level label-leak assertion (approved policy legitimately mentions expected labels) to exact payload-key assertions. No policy text was removed.
 - Probe RED: initial no-op interfaces produced 29 failing boundary/CLI tests. GREEN: all 29 passed after local approval/assets, strict response validation and CLI implementation. Follow-up RED: unserializable SDK values produced zero attempt records; fixed to retain INVALID_RESPONSE/null raw data. Interrupt test confirms INCOMPLETE/exit130.
 - Current full suite: `UV_CACHE_DIR=/tmp/a03-uv-cache uv run --locked pytest -q` — 138 passed/no skips. Model-free CLI validates20 prompts and reports DRAFT label status without loading models. Real model assets/inference not run; H04 requires Rohan approval and actual local probes.
+
+- Follow-up lifecycle RED: Qwen close failure raised an unsanitized exception after a COMPLETE footer; fixed to sanitize CLOSE_ERROR, mark INCOMPLETE and return nonzero. Full suite: 139 passed/no skips. No optional runtime/weights were executed; API call signatures checked against inspected pinned Laya source and primary llama-cpp-python documentation.

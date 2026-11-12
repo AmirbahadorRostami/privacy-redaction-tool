@@ -130,7 +130,7 @@ def run_probe(args,prompts,policy,approval,assets):
                         'n_gpu_layers':args.n_gpu_layers,'temperature':0,'seed':0},
             'code_sha256':hashlib.sha256(Path(__file__).read_bytes()+Path(__file__).with_name('smoke.py').read_bytes()).hexdigest(),
             'purpose':'fictional-development-runtime-probe; not detector performance or H04 acceptance'}
-        emit(header);errors=0;attempts=0;runtime=None;start=time.perf_counter();load_seconds=None;status='INCOMPLETE'
+        emit(header);errors=0;attempts=0;runtime=None;start=time.perf_counter();load_seconds=None;status='INCOMPLETE';exit_code=0
         try:
             runtime=load_runtime(args.detector,args.model,device=args.device,n_ctx=args.n_ctx,n_gpu_layers=args.n_gpu_layers)
             load_seconds=time.perf_counter()-start
@@ -165,17 +165,21 @@ def run_probe(args,prompts,policy,approval,assets):
             verify_assets(args.assets,Path(args.model),args.detector)
             status='COMPLETE_WITH_ERRORS' if errors else 'COMPLETE'
         except KeyboardInterrupt:
-            emit({'record_type':'error','error_code':'INTERRUPTED'});return 130
+            emit({'record_type':'error','error_code':'INTERRUPTED'});exit_code=130
         except Exception:
-            emit({'record_type':'error','error_code':'LOAD_OR_RUN_ERROR'});return 1
+            emit({'record_type':'error','error_code':'LOAD_OR_RUN_ERROR'});exit_code=1
         finally:
+            if args.detector=='qwen' and runtime is not None:
+                try:runtime.close()
+                except Exception:
+                    emit({'record_type':'error','error_code':'CLOSE_ERROR'})
+                    status='INCOMPLETE';errors+=1
+                    if not exit_code:exit_code=1
             emit({'record_type':'end','status':status,'attempts':attempts,'errors':errors,
                   'load_seconds':load_seconds,'elapsed_seconds':time.perf_counter()-start,
                   'process_peak_rss':resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
                   'process_peak_rss_unit':'bytes' if sys.platform=='darwin' else 'KiB'})
-            if args.detector=='qwen' and runtime is not None:
-                runtime.close()
-        return int(errors>0)
+        return exit_code or int(errors>0)
 
 
 def main(argv=None):

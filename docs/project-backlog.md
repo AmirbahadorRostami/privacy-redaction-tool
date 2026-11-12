@@ -43,7 +43,7 @@ The critical paths converge at H10. Runtime runs from H04 through A06–A12 and 
 | State | ID | Task and accountable owner | Needs | Acceptance evidence |
 | --- | --- | --- | --- | --- |
 | DONE | **A01** | **Scaffold the Python project.** Amir | H01 | The arm64 Python 3.11 project has the planned package, tests, config and run directories. Model dependencies are optional for the rules path. Provide setup instructions, a lockfile workflow and asset manifest fields for revision, license and SHA-256. |
-| IN_PROGRESS | **A02** | **Build the shared contracts and versioned policy loader.** Amir | A01, H02 | Define detection, finding, preview and run records, original-text Unicode offsets, three actions, five categories, configuration IDs and input revisions. Reject malformed offsets, categories, statuses and stale revisions. Include emoji and repeated-occurrence fixtures. |
+| AGENT_REVIEW | **A02** | **Build the shared contracts and versioned policy loader.** Amir | A01, H02 | Define detection, finding, preview and run records, original-text Unicode offsets, three actions, five categories, configuration IDs and input revisions. Reject malformed offsets, categories, statuses and stale revisions. Include emoji and repeated-occurrence fixtures. |
 | TODO | **A03** | **Prepare local smoke probes and fictional fixtures.** Amir | H02 | Provide a 20-prompt development fixture and commands for probing each real model independently of the UI. Cover all five types, clean text, same-looking dates with different roles, a partial address and embedded instructions. Expected labels are stored apart from model outputs. |
 | TODO | **A04** | **Build dataset ingestion and provenance tooling.** Rohan | A02, H03 | Import the selected source, validate original spans or repeated entity occurrences and recalculate offsets after adding task instructions. Save revision, hash, license, upstream split, row ID, source group and transformations. Flag ambiguous or invalid evidence for review. |
 | TODO | **A05** | **Build split validation and annotation tools.** Rohan | A04 | Group related documents, templates, near-duplicates and variants before partitioning. Validate unique IDs, bounds and group separation across dev, test and optional training. Export inputs separately from independent labels, adjudicated labels and safe-detail rationales. Report counts by family, split, stratum and category. |
@@ -209,7 +209,7 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 
 ### A02 — Shared contracts and versioned policy loader
 
-- State: IN_PROGRESS.
+- State: AGENT_REVIEW.
 - Owner: Amir; implementation agent `/root`.
 - Updated: 2026-11-12T14:22:53-05:00 (America/Toronto).
 - Branch: `task/a02-contracts-policy`.
@@ -228,3 +228,5 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Contract RED: initial record declarations without validation accepted invalid values; targeted suite observed 29 failed/2 passed (DID NOT RAISE for malformed offsets, stale revisions and statuses). GREEN: 31 passed after validation. Two hand-counted boundary fixtures corrected from position 25 (final period) to 26 (out of range); no production change made to satisfy incorrect boundaries.
 - Policy RED: missing-config assertion failed; after supplying the approved JSON, minimal loader gave 12 failed/3 passed, including acceptance of malformed schema/unknown fields and stale pins. GREEN: all 15 policy tests passed with strict loader. Remaining approved-category/config checks extend existing behavior; they are not claimed as new RED cycles.
 - Review scope: contracts, loader, approved policy JSON, fictional tests, API guidance and task bookkeeping only. No model assets, runtime integrations or held-out labels accessed.
+
+- Review submission: GitHub substantive commit `a814adb13e3e27ac650af56229d5622e7b277b91` corresponds to local `e308ea738ff5412bebd51d925321022cb587eb59`; both have exact tree `5fa0eaf709fa45d424a28abdd47e40b81571fe1c`. API transport creates different commit metadata/history while identical Git tree SHA verifies every tracked byte.

@@ -1,6 +1,6 @@
 # Privacy redaction tool
 
-A local Python tool for comparing three privacy detectors while preserving useful prompt details: deterministic rules, a Laya decision model, and Qwen3-4B. The repository supplies the Python project foundation; detector and interface implementation follows in later backlog tasks.
+A local Python tool for comparing three privacy detectors while preserving useful prompt details: deterministic rules, a Laya decision model, and Qwen3-4B. The repository supplies the Python foundation, shared validated records and a versioned policy loader; detector and interface implementation follows in later backlog tasks.
 
 ## Project documents
 
@@ -30,7 +30,7 @@ uv run --locked python -c "import platform, sys; print(sys.version); print(platf
 uv run --locked pytest
 ```
 
-The interpreter must report Python 3.11 and `arm64` on the study Mac. `.python-version` selects the 3.11 series; record its exact patch version in study manifests. The dev group installs pytest, build and jsonschema. Tests currently check the asset inventory schema, including missing provenance and malformed hashes. No redaction command or UI exists yet; A02–A12 supply that behavior.
+The interpreter must report Python 3.11 and `arm64` on the study Mac. `.python-version` selects the 3.11 series; record its exact patch version in study manifests. The dev group installs pytest, build and jsonschema. Tests currently check the asset inventory schema, including missing provenance and malformed hashes. Shared record and policy-loader checks also cover Unicode offsets, repeated occurrences and stale revisions. No redaction command or UI exists yet; A06–A12 supply that behavior.
 
 ### Minimal installation and optional dependencies
 
@@ -68,7 +68,7 @@ Commit `pyproject.toml` and `uv.lock` together after intentional changes. To upd
 ### Layout and assets
 
 - `src/redact/`: importable base package; `detectors/` reserves the adapter namespace.
-- `config/`: tracked asset inventory and JSON schema; versioned policy arrives with A02.
+- `config/`: tracked asset inventory, JSON schema and approved versioned policy JSON.
 - `tests/`: pytest acceptance checks using fictional metadata.
 - `data/` and `data/training/`: documented benchmark and optional training boundaries.
 - `runs/`: ignored local run folders; `runs/archive/` allows reviewed synthetic evidence.
@@ -78,3 +78,5 @@ See [configuration guidance](config/README.md) for asset revision, license and S
 Keep model weights, real private data, secrets, and local run output outside version control. Reviewed fictional fixtures and curated synthetic evidence belong in Git. `.gitignore` permits intentionally archived synthetic results under `runs/archive/`.
 
 The workflow is repository guidance. GitHub branch protection and required human reviews must also be configured in repository settings to enforce them server-side.
+
+See [shared contracts](docs/shared-contracts.md) for record fields, validation APIs and policy revision pinning. The loader and contracts require no third-party runtime packages.

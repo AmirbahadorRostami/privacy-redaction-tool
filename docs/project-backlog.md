@@ -215,7 +215,7 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Branch: `task/a02-contracts-policy`.
 - Worktree: `/tmp/privacy-redaction-tool-a02-source/.worktrees/a02-contracts-policy`.
 - Base revision: `e67d88b1b98653c361ce71e094c7cc40a5c2aafe` (latest GitHub main verified through connector).
-- PR: pending early publication.
+- PR: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/7 (draft).
 - Scope/dependencies: A01 and H02 merged; implement shared contracts, validation, revision identity, run records and policy loader only. Rendering/session/model work remains in later tasks.
 - Baseline: `UV_CACHE_DIR=/tmp/a02-uv-cache uv run --locked --no-sync pytest -q` — 19 passed, no skips, arm64 CPython 3.11.15; reused installed locked dev environment without network.
 - Environment: shell GitHub DNS unavailable; native worktree service failed. Local clone recovered from existing checkout objects, manual isolated worktree created at exact latest main. Publish via GitHub connector; retain explicit local/remote commit correspondence.
@@ -223,3 +223,8 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Unresolved findings: none yet; implementation pending.
 - Next action: publish claim/draft PR, develop tests first, verify full suite and request independent review.
 - Merge/cleanup: pending human approval and merge; retain worktree.
+
+- Implementation verification: `PYTHONPATH=src UV_CACHE_DIR=/tmp/a02-uv-cache uv run --locked --no-sync pytest -q` — 85 passed, no skips. `uv lock --check --offline` and `git diff --check` passed. PYTHONPATH selects this checkout because the copied preinstalled environment retains its prior editable path; no dependency changes were made.
+- Contract RED: initial record declarations without validation accepted invalid values; targeted suite observed 29 failed/2 passed (DID NOT RAISE for malformed offsets, stale revisions and statuses). GREEN: 31 passed after validation. Two hand-counted boundary fixtures corrected from position 25 (final period) to 26 (out of range); no production change made to satisfy incorrect boundaries.
+- Policy RED: missing-config assertion failed; after supplying the approved JSON, minimal loader gave 12 failed/3 passed, including acceptance of malformed schema/unknown fields and stale pins. GREEN: all 15 policy tests passed with strict loader. Remaining approved-category/config checks extend existing behavior; they are not claimed as new RED cycles.
+- Review scope: contracts, loader, approved policy JSON, fictional tests, API guidance and task bookkeeping only. No model assets, runtime integrations or held-out labels accessed.

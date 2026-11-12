@@ -44,7 +44,7 @@ The critical paths converge at H10. Runtime runs from H04 through A06–A12 and 
 | --- | --- | --- | --- | --- |
 | DONE | **A01** | **Scaffold the Python project.** Amir | H01 | The arm64 Python 3.11 project has the planned package, tests, config and run directories. Model dependencies are optional for the rules path. Provide setup instructions, a lockfile workflow and asset manifest fields for revision, license and SHA-256. |
 | DONE | **A02** | **Build the shared contracts and versioned policy loader.** Amir | A01, H02 | Define detection, finding, preview and run records, original-text Unicode offsets, three actions, five categories, configuration IDs and input revisions. Reject malformed offsets, categories, statuses and stale revisions. Include emoji and repeated-occurrence fixtures. |
-| TODO | **A03** | **Prepare local smoke probes and fictional fixtures.** Amir | H02 | Provide a 20-prompt development fixture and commands for probing each real model independently of the UI. Cover all five types, clean text, same-looking dates with different roles, a partial address and embedded instructions. Expected labels are stored apart from model outputs. |
+| IN_PROGRESS | **A03** | **Prepare local smoke probes and fictional fixtures.** Amir | H02 | Provide a 20-prompt development fixture and commands for probing each real model independently of the UI. Cover all five types, clean text, same-looking dates with different roles, a partial address and embedded instructions. Expected labels are stored apart from model outputs. |
 | TODO | **A04** | **Build dataset ingestion and provenance tooling.** Rohan | A02, H03 | Import the selected source, validate original spans or repeated entity occurrences and recalculate offsets after adding task instructions. Save revision, hash, license, upstream split, row ID, source group and transformations. Flag ambiguous or invalid evidence for review. |
 | TODO | **A05** | **Build split validation and annotation tools.** Rohan | A04 | Group related documents, templates, near-duplicates and variants before partitioning. Validate unique IDs, bounds and group separation across dev, test and optional training. Export inputs separately from independent labels, adjudicated labels and safe-detail rationales. Report counts by family, split, stratum and category. |
 | TODO | **A06** | **Implement scanner and rules baseline.** Amir | A02 | The scanner proposes bounded candidates and reports origin/rule IDs. The rules adapter resolves REDACT, KEEP and REVIEW. Verify personal/public contacts, birthday/deadline, full address including unit and unsupported formats. Verify rules run with model assets absent. |
@@ -252,3 +252,20 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 
 - Independent closeout review: `/root/review_a02_closeout`, separate branch `review/a02-closeout-a6c1127`, worktree `/tmp/privacy-redaction-tool-a02-source/.worktrees/review-a02-closeout`, exact reviewed head `a6c112768066e465e46bf196043954e3165698a3` against merge/base `b16a09ebc8e3440ee77611df980fdcb36b85675e`. No outstanding change requests. Evidence: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/8#issuecomment-6834740943 . Product task remains DONE; closeout requires human approval and merge.
 - Independent closeout verification: fresh `UV_CACHE_DIR=/tmp/a02-review-closeout-uv-cache uv sync --locked`; `UV_CACHE_DIR=/tmp/a02-review-closeout-uv-cache uv run --locked pytest -q` — 89 passed/no skips on arm64 CPython 3.11.15; `UV_CACHE_DIR=/tmp/a02-review-closeout-uv-cache uv lock --check` and `git diff --check b16a09ebc8e3440ee77611df980fdcb36b85675e HEAD` passed. GitHub merge status/time/revision and exact reviewed/merge tree equality verified; original worktrees/local branches absent and remote task branch absent; historical API-transport refs retained. Only A02 row/activity changed, all 44 task IDs/order and all unrelated records preserved. Pre-removal ignored-file inventory/release is owner/original-reviewer evidence; deleted files cannot be re-inspected. No product/configuration changes, model assets or held-out labels accessed. Final bookkeeping-only head verification follows in PR #8 conversation; agent evidence is not human approval.
+
+
+### A03 — Local smoke probes and fictional fixtures
+
+- State: IN_PROGRESS.
+- Owner: Amir; implementation agent `/root`.
+- Updated: 2026-11-12T15:34:56-05:00 (America/Toronto).
+- Branch/worktree: `task/a03-smoke-probes`, `/tmp/privacy-redaction-tool-a02-source/.worktrees/a03-smoke-probes`.
+- Base revision: `9007e92f1f9b0659d2a78f20b5f5a5b349054c0e` (fetched origin/main).
+- PR: early draft publication pending.
+- Scope/dependencies: H02 approved and A02 merged; prepare 20 fictional development inputs, separate proposed labels and local standalone Laya/Qwen probes. Model loading/probing is H04 after Rohan approval; adapters/UI remain later tasks.
+- Baseline: fresh locked sync and `UV_CACHE_DIR=/tmp/a03-uv-cache uv run --locked pytest -q` — 89 passed/no skips on arm64 CPython 3.11.15.
+- Implementation choices: standard-library fixture/CLI code with lazy optional imports; explicit local pinned assets, no runtime downloads; probe evidence kept separate from draft labels. Inspect pinned Laya 0.4.31 source in isolated temporary target without dependencies/model imports.
+- Reviewer/reviewed commit: pending.
+- Unresolved findings: none yet; no human smoke-label approval or model-runtime acceptance claimed.
+- Next action: write bounded implementation plan, test first, verify and request independent review.
+- Merge/cleanup: pending human review/merge; retain worktree.

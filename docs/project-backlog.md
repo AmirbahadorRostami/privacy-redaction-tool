@@ -43,7 +43,7 @@ The critical paths converge at H10. Runtime runs from H04 through A06–A12 and 
 | State | ID | Task and accountable owner | Needs | Acceptance evidence |
 | --- | --- | --- | --- | --- |
 | DONE | **A01** | **Scaffold the Python project.** Amir | H01 | The arm64 Python 3.11 project has the planned package, tests, config and run directories. Model dependencies are optional for the rules path. Provide setup instructions, a lockfile workflow and asset manifest fields for revision, license and SHA-256. |
-| MERGED | **A02** | **Build the shared contracts and versioned policy loader.** Amir | A01, H02 | Define detection, finding, preview and run records, original-text Unicode offsets, three actions, five categories, configuration IDs and input revisions. Reject malformed offsets, categories, statuses and stale revisions. Include emoji and repeated-occurrence fixtures. |
+| DONE | **A02** | **Build the shared contracts and versioned policy loader.** Amir | A01, H02 | Define detection, finding, preview and run records, original-text Unicode offsets, three actions, five categories, configuration IDs and input revisions. Reject malformed offsets, categories, statuses and stale revisions. Include emoji and repeated-occurrence fixtures. |
 | TODO | **A03** | **Prepare local smoke probes and fictional fixtures.** Amir | H02 | Provide a 20-prompt development fixture and commands for probing each real model independently of the UI. Cover all five types, clean text, same-looking dates with different roles, a partial address and embedded instructions. Expected labels are stored apart from model outputs. |
 | TODO | **A04** | **Build dataset ingestion and provenance tooling.** Rohan | A02, H03 | Import the selected source, validate original spans or repeated entity occurrences and recalculate offsets after adding task instructions. Save revision, hash, license, upstream split, row ID, source group and transformations. Flag ambiguous or invalid evidence for review. |
 | TODO | **A05** | **Build split validation and annotation tools.** Rohan | A04 | Group related documents, templates, near-duplicates and variants before partitioning. Validate unique IDs, bounds and group separation across dev, test and optional training. Export inputs separately from independent labels, adjudicated labels and safe-detail rationales. Report counts by family, split, stratum and category. |
@@ -209,9 +209,9 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 
 ### A02 — Shared contracts and versioned policy loader
 
-- State: MERGED; integrated verification passed, cleanup underway.
+- State: DONE; product merged, integrated checks passed and task cleanup verified.
 - Owner: Amir; implementation agent `/root`.
-- Updated: 2026-11-12T15:08:23-05:00 (America/Toronto).
+- Updated: 2026-11-12T15:09:41-05:00 (America/Toronto).
 - Branch: `task/a02-contracts-policy`.
 - Worktree: `/tmp/privacy-redaction-tool-a02-source/.worktrees/a02-contracts-policy`.
 - Base revision: `e67d88b1b98653c361ce71e094c7cc40a5c2aafe` (latest GitHub main verified through connector).
@@ -221,8 +221,8 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Environment: shell GitHub DNS unavailable; native worktree service failed. Local clone recovered from existing checkout objects, manual isolated worktree created at exact latest main. Publish via GitHub connector; retain explicit local/remote commit correspondence.
 - Reviewer/reviewed commit: `/root/review_a02`, separate branch `review/a02-c10bb0e`, worktree `/tmp/privacy-redaction-tool-a02-source/.worktrees/review-a02-c10bb0e`; first reviewed head `c10bb0ea253791a24e350522be8cc346c26a918d`; final substantive re-review details below.
 - Unresolved findings: none; both numeric and UTF-8 review requests resolved and independently verified.
-- Next action: finish A02 cleanup and independently review this status-only closeout PR.
-- Merge/cleanup: pending human approval and merge; retain worktree.
+- Next action: independent review, then human final review and merge of status-only closeout PR #8.
+- Merge/cleanup: product PR #7 merged and original task/reviewer worktrees and branches removed; closeout administrative workspaces retained until PR #8 merges.
 
 - Implementation verification: `PYTHONPATH=src UV_CACHE_DIR=/tmp/a02-uv-cache uv run --locked --no-sync pytest -q` — 85 passed, no skips. `uv lock --check --offline` and `git diff --check` passed. PYTHONPATH selects this checkout because the copied preinstalled environment retains its prior editable path; no dependency changes were made.
 - Contract RED: initial record declarations without validation accepted invalid values; targeted suite observed 29 failed/2 passed (DID NOT RAISE for malformed offsets, stale revisions and statuses). GREEN: 31 passed after validation. Two hand-counted boundary fixtures corrected from position 25 (final period) to 26 (out of range); no production change made to satisfy incorrect boundaries.
@@ -246,3 +246,6 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Integrated verification: fetched origin and created a fresh isolated checkout at the merge. `UV_CACHE_DIR=/tmp/a02-uv-cache uv sync --locked`, `uv run --locked pytest -q` (89 passed/no skips), `uv lock --check` and `git diff --check` passed on arm64 CPython 3.11.15. Fresh installation now verified; earlier shell-network limitation resolved. No model/UI packages or assets installed.
 - Cleanup inventory: original implementation and reviewer worktrees have no tracked/untracked changes; all task and review commits are ancestors of the confirmed merge. Ignored content is only reproducible virtual environment, pytest and bytecode caches. Local API-transport evidence refs are retained in the source repository to preserve pre-publication commit metadata. No unique user data to discard.
 - Closeout branch/worktree: `chore/a02-closeout`, `/tmp/privacy-redaction-tool-a02-source/.worktrees/a02-closeout`.
+
+- Cleanup verified: original manual worktrees `a02-contracts-policy` and `review-a02-c10bb0e` removed using `git worktree remove` without force; original paths absent and excluded from `git worktree list`. Local `task/a02-contracts-policy`, `review/a02-c10bb0e` and `review/a02-cf34052` deleted with safe `git branch -d` after confirmed merge ancestry. Remote task branch deleted with `git push origin --delete` and absence verified with `git ls-remote --heads`. Reviewer independently released its clean worktree/branches. No unrelated workspaces or branches changed.
+- Closeout PR: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/8 (status-only; independent review pending, then human approval/merge required). This closeout records facts learned after PR #7 merged, and introduces no product changes or new task ID. Administrative cleanup after PR #8 merges will be recorded in that PR conversation without another closeout PR.

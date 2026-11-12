@@ -7,3 +7,7 @@ For each acquired file record `asset_id`, `kind` (`model` or `dataset`), `source
 The schema checks structure; it cannot establish licensing rights, revision immutability or agreement with actual file bytes. Local verification belongs to H03/H04 and the later manifest tooling. Policy loading is A02; no approved policy is invented here.
 
 Keep model bytes under ignored `model-assets/` or outside the repository. Keep machine-specific settings in ignored `config/local.*` files. Never put interactive text or credentials in tracked configuration.
+
+## Privacy policy
+
+`privacy-policy-v1.0.json` contains approved policy sections 1–8 and schema version 1. Load it from an explicit local path with `redact.policy.load_policy`; freeze the returned SHA-256 revision alongside the policy ID. See [shared contracts](../docs/shared-contracts.md).

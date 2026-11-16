@@ -304,10 +304,12 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Branch: `task/a06-scanner-rules`.
 - Worktree: `/Users/amirbahadorrostami/.codex/worktrees/a06-rules-baseline/privacy-redaction-tool`.
 - Base revision: `9a7f0c20655b38272e793380c7673152e2bcc6da` (latest main confirmed through GitHub connector; no existing A06 claim/open PR).
-- PR: pending initial publication.
+- PR: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/12 (draft).
 - Scope/dependencies: A02 merged; shared deterministic scanner and rules-only Detection adapter. Rendering, UI, runtime integrations and scoring remain separate tasks.
 - Baseline: fresh `UV_CACHE_DIR=/tmp/privacy-a06-uv-cache uv sync --locked`, `uv run --locked pytest -q` — 139 passed/no skips on arm64 Python 3.11.15. No model/UI extras or assets installed.
 - Reviewer/reviewed commit: pending fresh independent review.
 - Unresolved findings: none yet; deterministic heuristics have bounded format coverage, not a guarantee of detecting all private information.
 - Next action: publish draft ownership PR, execute scanner/rules plan using behavioral RED/GREEN cycles, verify full suite and request independent review.
 - Merge/cleanup: not merged; retain task workspace/branch.
+
+- Scanner behavioral RED: callable empty scanner produced 21 failed/5 passed in `uv run --locked pytest -q tests/test_scanner.py`; failures included missing complete spans, Unicode/repeated occurrences and missing source validation. GREEN: 26 passed after bounded discovery and validation. Initial partial-street pattern included preceding lowercase context; tightened to capitalized street components. Full suite: 165 passed/no skips.

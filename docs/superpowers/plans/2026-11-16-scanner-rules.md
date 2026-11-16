@@ -24,10 +24,10 @@
 ### Task 1: Shared deterministic scanner
 **Files:** src/redact/scanner.py; tests/test_scanner.py.
 **Interfaces:** scan(text: str) -> tuple[Candidate, ...]; frozen Candidate(candidate_id, start, end, category, rule_id); SCANNER_REVISION and MAX_INPUT_CHARS. Bounds, UTF-8 and input length are validated. Candidate discovery is independent of actions and labels.
-- [ ] Write tests for exact email/phone/date/name/address spans, country code and extension, complete unit/locality/postal address, partial/noncontiguous residential components, repeated values, emoji/combining marks and stable IDs.
-- [ ] Observe meaningful RED against callable no-op scanner; import errors alone do not establish RED.
-- [ ] Implement bounded patterns/lexicon, deterministic ordering and contained-duplicate filtering while preserving adjacent independent spans.
-- [ ] Verify unsupported/ambiguous boundaries, zero matches, maximum length, malformed text, no model dependencies; run targeted and full suite, then commit.
+- [x] Write tests for exact email/phone/date/name/address spans, country code and extension, complete unit/locality/postal address, partial/noncontiguous residential components, repeated values, emoji/combining marks and stable IDs.
+- [x] Observe meaningful RED against callable no-op scanner; import errors alone do not establish RED.
+- [x] Implement bounded patterns/lexicon, deterministic ordering and contained-duplicate filtering while preserving adjacent independent spans.
+- [x] Verify unsupported/ambiguous boundaries, zero matches, maximum length, malformed text, no model dependencies; run targeted and full suite, then commit.
 
 ### Task 2: Rules decisions and A02 adapter
 **Files:** src/redact/detectors/rules.py; tests/test_rules.py.

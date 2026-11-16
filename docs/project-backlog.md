@@ -209,7 +209,7 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 
 ### H03 — Dataset source approval and audit
 
-- State: IN_PROGRESS; Rohan accepted pinned NVIDIA Nemotron-PII as primary source **with limitations** on November 16, 2026 in ChatGPT. This accepts source suitability, not the individual source labels or project held-out annotations. PR publication and independent review pending.
+- State: IN_PROGRESS; Rohan accepted pinned NVIDIA Nemotron-PII as primary source **with limitations** on November 16, 2026 in ChatGPT. This accepts source suitability, not the individual source labels or project held-out annotations. PR #15 is published as a draft; independent agent review and human PR merge are pending.
 - Owner: Rohan (data); record publication assisted through connected GitHub workflow.
 - Updated: 2026-11-16 (America/Toronto; exact update time not independently captured).
 - Branch: `task/h03-nemotron-source-approval`.
@@ -221,7 +221,7 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Verification status: both dataset-file SHA-256 hashes independently checked against user-provided published metadata; local Python assertions passed for the two file hashes, source JSON audit arithmetic, nine test mismatch records, reported UID group structure, and zero exact/normalized cross-split overlap. Could not independently rerun Parquet queries or full repository pytest in this connector environment; no product-code change or TDD claim.
 - Reviewer: independent reviewer not yet assigned; no reviewed commit or independent acceptance evidence.
 - Unresolved findings: nine training annotation string mismatches not manually classified; single observed contextual `last_name` error in test sample; near-duplicate/template overlap unassessed; source decisions, safe-detail labels, family splitting and row-level exclusions remain for A04/A05.
-- Next action: publish report, request independent H03 documentation review, and obtain human final PR merge; post-merge cleanup and status-only closeout required before DONE.
+- Next action: independent reviewer agent checks the exact PR head from a separate worktree, resolves findings, and records review evidence; then human final review/merge, post-merge cleanup and status-only closeout required before DONE.
 
 ### A02 — Shared contracts and versioned policy loader
 

@@ -52,11 +52,11 @@ A09 provides automatic preview only. A12 will add revision-bound corrections and
 
 **Interfaces:** consumes Task 1 resolution and `Preview`; produces `preview(text, validated, *, input_revision, config) -> Preview`.
 
-- [ ] Write tests for exact output/removal union, all five categories, repeated values, skipped literal tokens, per-category numbering, right-to-left replacement, generic ENTITY, unchanged KEEP/REVIEW components and READY/REVIEW_REQUIRED.
-- [ ] Add a callable pass-through preview, run targeted tests and observe missing-rendering failures.
-- [ ] Implement local token allocation and original-position rendering; rerun targeted and full suites.
-- [ ] Add boundary tests before guards: stale revision/source/configuration, out-of-bounds wrapper, wrong wrapper type, ERROR clearing and empty source. Include an actual rules-to-validation-to-preview example and fresh-process no-model/no-output checks. Observe behavioral RED before each guard/fix.
-- [ ] Record exact RED/GREEN evidence and commit.
+- [x] Write tests for exact output/removal union, all five categories, repeated values, skipped literal tokens, per-category numbering, right-to-left replacement, generic ENTITY, unchanged KEEP/REVIEW components and READY/REVIEW_REQUIRED.
+- [x] Add a callable pass-through preview, run targeted tests and observe missing-rendering failures.
+- [x] Implement local token allocation and original-position rendering; rerun targeted and full suites.
+- [x] Add boundary tests before guards: stale revision/source/configuration, out-of-bounds wrapper, wrong wrapper type, ERROR clearing and empty source. Include an actual rules-to-validation-to-preview example and fresh-process no-model/no-output checks. Observe behavioral RED before each guard/fix.
+- [x] Record exact RED/GREEN evidence and commit.
 
 ### Task 3: Document, verify and hand off
 

@@ -1,7 +1,7 @@
 """Resolve detector spans and render automatic previews without model dependencies."""
 from dataclasses import dataclass
 
-from redact.contracts import (ContractError, DetectorConfig, ValidatedDetection, validate)
+from redact.contracts import (ContractError, DetectorConfig, Preview, ValidatedDetection, validate)
 
 
 @dataclass(frozen=True)
@@ -18,7 +18,11 @@ def resolve(text: str, validated: ValidatedDetection, *, input_revision: str,
     detection = _checked_detection(text, validated, input_revision=input_revision, config=config)
     if detection.status == "ERROR":
         raise ContractError("Invalid resolution status")
-    findings = sorted(detection.findings,
+    return _resolve_findings(detection.findings)
+
+
+def _resolve_findings(findings):
+    findings = sorted(findings,
                       key=lambda f: (f.start, f.end, f.finding_id))
     groups = []
     members = []
@@ -50,3 +54,40 @@ def _checked_detection(text, validated, *, input_revision, config):
         raise ContractError("Invalid validated detection")
     return validate(text, validated.detection, input_revision=input_revision,
                     config=config).detection
+
+
+def preview(text: str, validated: ValidatedDetection, *, input_revision: str,
+            config: DetectorConfig) -> Preview:
+    """Render an automatic preview; READY is not authorization to export."""
+    detection = _checked_detection(text, validated, input_revision=input_revision, config=config)
+    if detection.status == "ERROR":
+        return Preview(detection.config, detection.input_revision, detection.input_sha256,
+                       "", frozenset(), (), "ERROR", detection.error_code)
+
+    replacements = []
+    removed = set()
+    unresolved = []
+    tokens = {}
+    counters = {}
+    for group in _resolve_findings(detection.findings):
+        if group.action == "REVIEW":
+            unresolved.extend(group.finding_ids)
+        elif group.action == "REDACT":
+            key = (group.category, text[group.start:group.end])
+            if key not in tokens:
+                index = counters.get(group.category, 0) + 1
+                token = f"[{group.category}_{index}]"
+                while token in text:
+                    index += 1
+                    token = f"[{group.category}_{index}]"
+                counters[group.category] = index
+                tokens[key] = token
+            replacements.append((group.start, group.end, tokens[key]))
+            removed.update(range(group.start, group.end))
+
+    rendered_text = text
+    for start, end, token in reversed(replacements):
+        rendered_text = rendered_text[:start] + token + rendered_text[end:]
+    return Preview(detection.config, detection.input_revision, detection.input_sha256,
+                   rendered_text, frozenset(removed), tuple(unresolved),
+                   "REVIEW_REQUIRED" if unresolved else "READY")

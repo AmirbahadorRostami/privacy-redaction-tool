@@ -1,6 +1,6 @@
 # Privacy redaction tool
 
-A local Python tool for comparing three privacy detectors while preserving useful prompt details: deterministic rules, a Laya decision model, and Qwen3-4B. The repository supplies the Python foundation, shared validated records and a versioned policy loader; detector and interface implementation follows in later backlog tasks.
+A local Python tool for comparing three privacy detectors while preserving useful prompt details: deterministic rules, a Laya decision model, and Qwen3-4B. The repository supplies the Python foundation, shared validated records, a versioned policy loader and a deterministic scanner/rules baseline. Model adapters, rendering and interface implementation follow in later backlog tasks.
 
 ## Project documents
 
@@ -67,7 +67,7 @@ Commit `pyproject.toml` and `uv.lock` together after intentional changes. To upd
 
 ### Layout and assets
 
-- `src/redact/`: importable base package; `detectors/` reserves the adapter namespace.
+- `src/redact/`: shared records, policy loading, smoke probes and deterministic scanner; `detectors/rules.py` supplies the model-free baseline.
 - `config/`: tracked asset inventory, JSON schema and approved versioned policy JSON.
 - `tests/`: pytest acceptance checks using fictional metadata.
 - `data/` and `data/training/`: documented benchmark and optional training boundaries.
@@ -84,3 +84,7 @@ See [shared contracts](docs/shared-contracts.md) for record fields, validation A
 ### Development smoke probes
 
 A03 supplies 20 fictional prompts, separate proposed labels and standalone local Laya/Qwen probe commands. Validate without models using `uv run --locked python -m redact.smoke_probe validate`. Follow [smoke probe instructions](docs/smoke-probes.md) for Rohan label review, local asset inventory and H04 runtime checks. Model compatibility and human label approval are not established by agent tests.
+
+### Scanner and rules baseline
+
+See [scanner and rules API](docs/scanner-rules.md) for candidate discovery, occurrence-specific decisions, supported formats, exact policy/configuration pins and error boundaries. Run `uv run --locked pytest -q tests/test_scanner.py tests/test_rules.py` for its fictional behavior checks. The rules path needs no model assets or optional dependencies. It produces findings; rendering and export remain separate backlog tasks.

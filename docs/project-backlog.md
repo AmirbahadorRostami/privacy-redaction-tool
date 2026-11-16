@@ -47,7 +47,7 @@ The critical paths converge at H10. Runtime runs from H04 through A06–A12 and 
 | DONE | **A03** | **Prepare local smoke probes and fictional fixtures.** Amir | H02 | Provide a 20-prompt development fixture and commands for probing each real model independently of the UI. Cover all five types, clean text, same-looking dates with different roles, a partial address and embedded instructions. Expected labels are stored apart from model outputs. |
 | TODO | **A04** | **Build dataset ingestion and provenance tooling.** Rohan | A02, H03 | Import the selected source, validate original spans or repeated entity occurrences and recalculate offsets after adding task instructions. Save revision, hash, license, upstream split, row ID, source group and transformations. Flag ambiguous or invalid evidence for review. |
 | TODO | **A05** | **Build split validation and annotation tools.** Rohan | A04 | Group related documents, templates, near-duplicates and variants before partitioning. Validate unique IDs, bounds and group separation across dev, test and optional training. Export inputs separately from independent labels, adjudicated labels and safe-detail rationales. Report counts by family, split, stratum and category. |
-| TODO | **A06** | **Implement scanner and rules baseline.** Amir | A02 | The scanner proposes bounded candidates and reports origin/rule IDs. The rules adapter resolves REDACT, KEEP and REVIEW. Verify personal/public contacts, birthday/deadline, full address including unit and unsupported formats. Verify rules run with model assets absent. |
+| IN_PROGRESS | **A06** | **Implement scanner and rules baseline.** Amir | A02 | The scanner proposes bounded candidates and reports origin/rule IDs. The rules adapter resolves REDACT, KEEP and REVIEW. Verify personal/public contacts, birthday/deadline, full address including unit and unsupported formats. Verify rules run with model assets absent. |
 | TODO | **A07** | **Implement the base Laya adapter.** Amir | A06, H04 | Load pinned general English Laya locally. Serialize the original prompt, one marked occurrence, policy and three fixed choices. Keep scanner offsets and validate the returned action. Unknown actions, errors and token overflow produce ERROR. Expose scanner coverage and decision diagnostics for synthetic runs. |
 | TODO | **A08** | **Implement the Qwen adapter and evidence grounding.** Amir | A02, H04 | Use the pinned Qwen3-4B GGUF and validated schema. Ground each exact quotation and one-based occurrence in the original prompt. Tests cover unknown or repeated quotes, invalid occurrence, malformed/truncated output and valid empty findings. |
 | TODO | **A09** | **Implement span resolution and rendering.** Amir | A02 | Deduplicate findings, merge overlapping removals, send conflicting actions to review and preserve adjacent independent spans. Assign stable placeholders, replace right to left and expose the union of removed original positions. Preserve untouched text. |
@@ -294,3 +294,20 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 
 - Independent closeout review: `/root/review_a03_closeout`, separate branch `review/a03-closeout-05641d2`, worktree `/tmp/privacy-redaction-tool-a02-source/.worktrees/review-a03-closeout`, exact reviewed head `05641d261de61aa385d3ce334507e17d5ac38124` against confirmed merge/base `1fb932fd37b4f9cf4e68ae28f5a08d16c53de3db`. No outstanding change requests. Evidence: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/10#issuecomment-6837021626 . Product A03 remains DONE; administrative closeout requires human approval and merge.
 - Independent closeout verification: fresh `UV_CACHE_DIR=/tmp/a03-closeout-review-uv-cache uv sync --locked`; `uv run --locked pytest -q` — 139 passed/no skips on arm64 CPython 3.11.15; model-free `python -m redact.smoke_probe validate` — 20 prompts/DRAFT labels/no model; lock, whitespace, six backlog local links and optional-model-free imports passed. GitHub merge metadata/time/revision and final-reviewed/merge tree equality independently verified; original worktrees/local branches absent and remote task branch empty via successful ls-remote. Only A03 row/activity changed; all 44 IDs/order and unrelated rows/activity preserved. Pre-removal inventory/removal commands/reviewer release remain owner/original-reviewer evidence; deleted contents cannot now be re-inspected. No model inference, held-out data, human label approval or H04 acceptance claimed. Final bookkeeping-only head verification follows in PR #10 conversation; agent evidence is not human approval.
+
+
+### A06 — Scanner and rules baseline
+
+- State: IN_PROGRESS.
+- Owner: Amir; implementation agent `/root`.
+- Updated: 2026-11-16T09:37:54-05:00 (America/Toronto).
+- Branch: `task/a06-scanner-rules`.
+- Worktree: `/Users/amirbahadorrostami/.codex/worktrees/a06-rules-baseline/privacy-redaction-tool`.
+- Base revision: `9a7f0c20655b38272e793380c7673152e2bcc6da` (latest main confirmed through GitHub connector; no existing A06 claim/open PR).
+- PR: pending initial publication.
+- Scope/dependencies: A02 merged; shared deterministic scanner and rules-only Detection adapter. Rendering, UI, runtime integrations and scoring remain separate tasks.
+- Baseline: fresh `UV_CACHE_DIR=/tmp/privacy-a06-uv-cache uv sync --locked`, `uv run --locked pytest -q` — 139 passed/no skips on arm64 Python 3.11.15. No model/UI extras or assets installed.
+- Reviewer/reviewed commit: pending fresh independent review.
+- Unresolved findings: none yet; deterministic heuristics have bounded format coverage, not a guarantee of detecting all private information.
+- Next action: publish draft ownership PR, execute scanner/rules plan using behavioral RED/GREEN cycles, verify full suite and request independent review.
+- Merge/cleanup: not merged; retain task workspace/branch.

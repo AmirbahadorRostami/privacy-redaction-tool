@@ -66,7 +66,7 @@ The critical paths converge at H10. Runtime runs from H04 through A06–A12 and 
 | --- | --- | --- | --- | --- |
 | DONE | **H01** | **Confirm roles, deadlines and Mac access.** All three, Amir coordinates | Start | Agree on review assignments, annotation availability, local run windows and official course submission requirements. Reserve a separate window for any optional training. |
 | DONE | **H02** | **Approve the first privacy policy.** Rohan with Amir | Start | Resolve the five categories, explicit REDACT/KEEP/REVIEW rules and what makes a detail task-essential. Record the policy version and cases to resolve in the development pilot. |
-| TODO | **H03** | **Approve a usable source sample.** Rohan | H02 policy draft | Inspect a pinned Nemotron-PII sample for usable text, licensing, annotation quality and coverage. If unsuitable, check Gretel within the same schedule. Record the choice, observed counts and what must be relabeled or written from scratch. |
+| IN_PROGRESS | **H03** | **Approve a usable source sample.** Rohan | H02 policy draft | Inspect a pinned Nemotron-PII sample for usable text, licensing, annotation quality and coverage. If unsuitable, check Gretel within the same schedule. Record the choice, observed counts and what must be relabeled or written from scratch. |
 | TODO | **H04** | **Verify the actual local runtimes.** Amir | A03, H02 | Have Rohan approve the fictional smoke labels before inspecting predictions. Probe general English Laya and Qwen3-4B Q4_K_M GGUF on the M2 Max. Confirm typed choices and constrained findings, tokenizer budgets, real response shape, backend, asset hashes and basic time/memory. Repeat after offline restart. Share sanitized evidence with A07/A08. Document any CPU fallback or blocker. |
 | TODO | **H05** | **Approve scenario groups and benchmark allocation.** Rohan, verified by Amerta | A04, A05, H03 | Approve 60 families of five fictional prompts with four strata. Allocate five families per stratum to development and ten to test, for 100/200 prompts. Reserve separate groups for optional training. Resolve any cross-split similarity flags and check representation of all five categories. |
 | TODO | **H06** | **Accept working core previews by Nov 17.** Amir with Amerta | A06–A11, H04 | Run all three detectors end to end on approved development examples. Record validation and preview evidence, including at least one kept detail, one removal and a review or error case. Treat valid poor decisions as results. Log any technical failure separately. |
@@ -206,6 +206,22 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Closeout review: `/root/review_h02_closeout`, branch `review/h02-closeout-95d2ab5`, managed worktree `/Users/amirbahadorrostami/.codex/worktrees/review-h02-closeout/privacy-redaction-tool`; exact reviewed head `803a17e9230e65ab7a7ab613d2e90e9184ba62c0`. No outstanding change requests. Independently confirmed GitHub merge metadata, reviewed/merged tree identity, native archived snapshots and ancestry, original worktree/local/remote branch absence, status-only scope and unchanged policy rules/approvals. All 44 IDs/order, 43 unrelated rows and other task records preserved; 24 local README/docs links and nine policy sections verified. Fresh locked sync, lock check and full suite passed (19 tests/no skips) on arm64 CPython 3.11.15; whitespace checks passed and reviewer checkout clean. No model/UI packages, weights or held-out data used. Pre-archive ignored-content inventory is the owner's recorded observation; reviewer independently confirmed recoverable snapshots and current absence.
 - Historical closeout handoff: final backlog-only review-record delta is verified in PR #6 conversation before marking ready. Administrative workspace/branch cleanup after this PR’s own merge is recorded in that conversation; no recursive closeout PR.
 
+
+### H03 — Dataset source approval and audit
+
+- State: IN_PROGRESS; Rohan accepted pinned NVIDIA Nemotron-PII as primary source **with limitations** on November 16, 2026 in ChatGPT. This accepts source suitability, not the individual source labels or project held-out annotations. PR publication and independent review pending.
+- Owner: Rohan (data); record publication assisted through connected GitHub workflow.
+- Updated: 2026-11-16 (America/Toronto; exact update time not independently captured).
+- Branch: `task/h03-nemotron-source-approval`.
+- Worktree: not available in this GitHub-connector session; changes are isolated on the remote task branch. This is a deviation from the local-worktree instruction, disclosed for review.
+- Base revision: `78b650d75d9f92e1a9d504079d2673b8cea12ab1` (`main`).
+- PR: draft PR to be opened for documentation, approval evidence, and independent review.
+- Scope and dependencies: H02 `privacy-policy-v1.0` is DONE; document pinned source inventory, user-run audits, approval limitations, and A04/A05 handoffs. No model behavior, source Parquet, identifiers, or gold data added.
+- Data evidence: `nvidia/Nemotron-PII` pinned revision `b70ffaffff39e9776134c5fb4381f0a9fd1ed`; both Parquet hashes independently matched uploaded files; user-run Parquet metadata reports 100,000 rows per split and 100 row groups per split. Two deterministic 100-record sample reports and overlap/UID-group reports were supplied by Rohan.
+- Verification status: dataset-file SHA-256 rechecked against user-provided published metadata; audit arithmetic and report consistency checked from uploaded JSON. Could not independently rerun Parquet queries or full repository pytest in this connector environment; no product-code change or TDD claim.
+- Reviewer: independent reviewer not yet assigned; no reviewed commit or independent acceptance evidence.
+- Unresolved findings: nine training annotation string mismatches not manually classified; single observed contextual `last_name` error in test sample; near-duplicate/template overlap unassessed; source decisions, safe-detail labels, family splitting and row-level exclusions remain for A04/A05.
+- Next action: publish report, request independent H03 documentation review, and obtain human final PR merge; post-merge cleanup and status-only closeout required before DONE.
 
 ### A02 — Shared contracts and versioned policy loader
 

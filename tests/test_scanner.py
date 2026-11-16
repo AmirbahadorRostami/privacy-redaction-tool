@@ -71,3 +71,12 @@ def test_invalid_source_is_rejected_without_echoing_content(text):
 
 def test_input_limit_is_inclusive():
     assert scan('x' * 1200) == ()
+
+
+def test_name_titles_are_not_identifier_text():
+    assert discovered('Professor Maya Chen will attend.') == [('Maya Chen', 'PERSON')]
+
+
+def test_following_task_clauses_are_not_identifier_text():
+    assert discovered('I live at 18 Willow Street, send the report tomorrow.') == [
+        ('18 Willow Street', 'HOME_ADDRESS')]

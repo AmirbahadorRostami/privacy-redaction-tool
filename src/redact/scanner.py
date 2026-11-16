@@ -53,7 +53,8 @@ _WORD = r'[^\W\d_](?:[^\W\d_]|[\u0300-\u036f\x27’\-]){0,39}'
 _SUFFIX = r'(?:Street|Road|Avenue|Lane|Drive|Boulevard|Court|Way|Crescent|Place|St\.?|Rd\.?|Ave\.?|Ln\.?|Dr\.?|Blvd\.?|Ct\.?)'
 _STREET = r'(?:'+_WORD+r'[ \t]+){1,5}'+_SUFFIX+r'(?!\w)'
 _UNIT = r'(?:unit|apt\.?|apartment|suite|#)[ \t]*[A-Za-z0-9][A-Za-z0-9\-]{0,9}'
-_LOCALITY = r'(?:'+_WORD+r'[ \t]+){0,2}'+_WORD
+_CAP_WORD = r'[A-ZÀ-ÖØ-Þ][\w\u0300-\u036f\x27’\-]{0,39}'
+_LOCALITY = r'(?-i:(?:'+_CAP_WORD+r'[ \t]+){0,2}'+_CAP_WORD+r')'
 _REGION_POSTAL = r'(?:[A-Z]{2}(?:[ \t]+(?:[A-Z][0-9][A-Z][ \t]?[0-9][A-Z][0-9]|[0-9]{5}(?:-[0-9]{4})?))?)'
 _ADDRESS = re.compile(
     r'(?<!\w)[0-9]{1,6}[A-Za-z]?[ \t]+'+_STREET+
@@ -69,7 +70,7 @@ _NON_NAMES = frozenset(('My', 'The', 'A', 'An', 'Ask', 'Contact', 'Call', 'Write
     'Summarize', 'Rewrite', 'Born', 'Due', 'Date', 'Meet', 'Please', 'Ignore',
     'May', 'June', 'July', 'April', 'August', 'Monday', 'Tuesday', 'Wednesday',
     'Thursday', 'Friday', 'Saturday', 'Sunday', 'January', 'February', 'March',
-    'September', 'October', 'November', 'December', 'Public', 'Published'))
+    'September', 'October', 'November', 'December', 'Public', 'Published', 'Professor', 'Doctor', 'Dr', 'Mr', 'Mrs', 'Ms'))
 
 
 def scan(text: str) -> tuple[Candidate, ...]:

@@ -89,3 +89,16 @@ def test_numeric_birthday_without_year_and_postal_boundary():
 def test_region_prefix_does_not_consume_a_following_word():
     assert discovered('I live at 18 Willow Street, Ottawa, send the report.') == [
         ('18 Willow Street, Ottawa', 'HOME_ADDRESS')]
+
+
+@pytest.mark.parametrize('suffix', ['my plumber arrives tomorrow.', 'ZZ and then send the report.'])
+def test_region_codes_do_not_consume_task_words_or_unknown_codes(suffix):
+    assert discovered('I live at 18 Willow Street, Ottawa, '+suffix) == [
+        ('18 Willow Street, Ottawa', 'HOME_ADDRESS')]
+
+
+def test_supported_uppercase_regions_and_postcodes_stay_in_complete_address():
+    assert discovered('My home is 18 Willow Street, Ottawa, ON K1A 0B1.') == [
+        ('18 Willow Street, Ottawa, ON K1A 0B1', 'HOME_ADDRESS')]
+    assert discovered('My home is 42 Lantern Road, Boston, MA 02108.') == [
+        ('42 Lantern Road, Boston, MA 02108', 'HOME_ADDRESS')]

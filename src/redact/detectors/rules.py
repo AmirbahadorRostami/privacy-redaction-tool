@@ -38,7 +38,10 @@ _PUBLIC_PLACE = re.compile(r'\b(?:library|venue|museum|public office|town hall|c
 _BIRTH = re.compile(r'\b(?:born|birthday|birth date|date of birth|DOB)\b', re.I)
 _SAFE_DATE = re.compile(r'\b(?:deadline|due|appointment|delivery|arriv(?:e|es|al)|event|meeting|schedule|service date)\b', re.I)
 _NOT_PHONE = re.compile(r'\b(?:order|reference|invoice|tracking)[ \t]+(?:number|id|code)\b', re.I)
-_CLAUSE = re.compile(r'\b(?:but|whereas|while)\b|\band\b(?=[ \t]+(?:my|your|his|her|their|our|the|public|personal|private|I)\b)', re.I)
+_CLAUSE = re.compile(
+    r'\b(?:but|whereas|while)\b|'
+    r'\band\b(?=[ \t]+(?:my|your|his|her|their|our|the|public|personal|private|I|email|contact|call|write|send)\b)|'
+    r',(?=[ \t]+(?:email|contact|call|write|send)\b)', re.I)
 
 
 def _context(text, candidate, candidates):
@@ -57,8 +60,13 @@ def _context(text, candidate, candidates):
     right = min((start for start, end in breaks if start >= candidate.end), default=len(text))
     left = max(left, candidate.start - _CONTEXT_BEFORE)
     right = min(right, candidate.end + _CONTEXT_AFTER)
-    # Identifier text itself is evidence of format, never a policy instruction/cue.
-    return text[left:candidate.start] + ' <candidate> ' + text[candidate.end:right]
+    # No identifier value may supply cues for itself or another occurrence.
+    # Preserve original window coordinates while masking every intersecting span.
+    context = list(text[left:right])
+    for other in candidates:
+        for offset in range(max(left, other.start), min(right, other.end)):
+            context[offset-left] = ' '
+    return ''.join(context)
 
 
 def _decide(text, candidate, candidates):

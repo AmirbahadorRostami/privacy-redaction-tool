@@ -56,7 +56,13 @@ _STREET = r'(?:'+_WORD+r'[ \t]+){1,5}'+_SUFFIX+r'(?!\w)'
 _UNIT = r'(?:unit|apt\.?|apartment|suite|#)[ \t]*[A-Za-z0-9][A-Za-z0-9\-]{0,9}'
 _CAP_WORD = r'[A-ZÀ-ÖØ-Þ][\w\u0300-\u036f\x27’\-]{0,39}'
 _LOCALITY = r'(?-i:(?:'+_CAP_WORD+r'[ \t]+){0,2}'+_CAP_WORD+r')'
-_REGION_POSTAL = r'(?:[A-Z]{2}(?:[ \t]+(?:[A-Z][0-9][A-Z][ \t]?[0-9][A-Z][0-9]|[0-9]{5}(?:-[0-9]{4})?))?)(?!\w)'
+_REGION = (r'(?:AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT|'
+           r'AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|'
+           r'MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|'
+           r'SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)')
+_REGION_POSTAL = (r'(?-i:'+_REGION+
+    r'(?:[ \t]+(?:[A-Z][0-9][A-Z][ \t]?[0-9][A-Z][0-9]|[0-9]{5}(?:-[0-9]{4})?))?)(?!\w)')
+
 _ADDRESS = re.compile(
     r'(?<!\w)[0-9]{1,6}[A-Za-z]?[ \t]+'+_STREET+
     r'(?:[ \t]*,?[ \t]+'+_UNIT+r')?'

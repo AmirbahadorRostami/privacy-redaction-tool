@@ -161,3 +161,18 @@ assert not set(sys.modules) & {'torch','laya','llama_cpp','transformers','stream
     assert process.returncode == 0, process.stderr
     assert process.stdout == '' and process.stderr == ''
     assert list(tmp_path.iterdir()) == []
+
+
+def test_identifier_values_cannot_supply_policy_cues_for_other_candidates():
+    assert decisions('Contact public-support@example.org, maya@example.com.') == [
+        ('public-support@example.org', 'EMAIL', 'REVIEW'),
+        ('maya@example.com', 'EMAIL', 'REVIEW')]
+    assert decisions('Contact public-support@example.org. My email is maya@example.com.') == [
+        ('public-support@example.org', 'EMAIL', 'REVIEW'),
+        ('maya@example.com', 'EMAIL', 'REDACT')]
+
+
+@pytest.mark.parametrize('separator', [', ', ' and '])
+def test_unrelated_public_role_does_not_escape_into_a_contact_imperative(separator):
+    assert decisions('The public helpdesk is closed'+separator+'email maya@example.com.') == [
+        ('maya@example.com', 'EMAIL', 'REVIEW')]

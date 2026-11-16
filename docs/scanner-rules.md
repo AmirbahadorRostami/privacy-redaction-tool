@@ -41,7 +41,7 @@ Configuration IDs are caller-owned labels; the adapter checks the supported conf
 | --- | --- |
 | EMAIL | ASCII formatted local parts and domain labels, including plus tags; excludes surrounding punctuation. |
 | PHONE | North American ten-digit forms, optional explicit `+` country code, spaces/dots/hyphens/area-code parentheses and extensions (`ext`, `extension`, `x`, `#`) up to six digits. |
-| HOME_ADDRESS | Numbered street/suffix forms, optional unit, capitalized locality and two-letter region with Canadian postal or US ZIP form. Capitalized partial streets and unit components are proposed separately when noncontiguous. |
+| HOME_ADDRESS | Numbered street/suffix forms, optional unit, capitalized locality and recognized uppercase Canadian/US region code with Canadian postal or US ZIP form. Capitalized partial streets and unit components are proposed separately when noncontiguous. |
 | DOB | Month-name/day and day/month-name forms with optional year; numeric dates with year, ISO dates, and slash/hyphen day/month pairs without year. Date-shaped candidates are not calendar validation. |
 | PERSON | Two-to-four capitalized name tokens, including common accented Latin letters, apostrophes/hyphens and combining marks; single names after explicit introduction cues. A versioned exclusion lexicon removes common titles and instruction/month words. |
 
@@ -51,7 +51,7 @@ Formats outside these patterns may be missed: obfuscated contacts, many internat
 
 ## Decision boundaries
 
-Each candidate uses at most 96 preceding and 64 following characters within its containing sentence/clause. Sentence delimiters inside a discovered identifier are ignored (for example email dots, street abbreviations and phone extensions). Explicit contrasting clauses such as “but my email” or “and the public support address” separate the relevant evidence. Remaining weak or conflicting evidence returns REVIEW rather than inferring public status from a domain, title or format.
+Each candidate uses at most 96 preceding and 64 following characters within its containing sentence/clause. Sentence delimiters inside a discovered identifier are ignored (for example email dots, street abbreviations and phone extensions). Explicit contrasting clauses such as “but my email” or “and the public support address”, and contact imperatives after a comma/conjunction, separate the relevant evidence. All discovered identifier values are masked out of cue evidence, so words inside an email address or another identifier cannot establish a public role. Remaining weak or conflicting evidence returns REVIEW rather than inferring public status from a domain, title or format.
 
 - Explicit personal contacts and residential cues yield REDACT; explicit public organizational contacts and public venues yield KEEP.
 - Birth cues yield REDACT; clear deadlines, appointments and other non-birth date roles yield KEEP. Conflicting roles yield REVIEW.

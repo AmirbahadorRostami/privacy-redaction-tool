@@ -1,11 +1,14 @@
 """Resolve detector spans and render automatic previews without model dependencies."""
 from dataclasses import dataclass
 
-from redact.contracts import (ContractError, DetectorConfig, Preview, ValidatedDetection, validate)
+from redact.contracts import (ContractError, DetectorConfig, Preview,
+                              ValidatedDetection, validate)
 
 
 @dataclass(frozen=True)
 class ResolvedSpan:
+    """A strict overlap component in original coordinates, retaining source IDs."""
+
     start: int
     end: int
     category: str
@@ -15,6 +18,7 @@ class ResolvedSpan:
 
 def resolve(text: str, validated: ValidatedDetection, *, input_revision: str,
             config: DetectorConfig) -> tuple[ResolvedSpan, ...]:
+    """Resolve a COMPLETE detection; ERROR remains an explicit failure."""
     detection = _checked_detection(text, validated, input_revision=input_revision, config=config)
     if detection.status == "ERROR":
         raise ContractError("Invalid resolution status")
@@ -22,8 +26,7 @@ def resolve(text: str, validated: ValidatedDetection, *, input_revision: str,
 
 
 def _resolve_findings(findings):
-    findings = sorted(findings,
-                      key=lambda f: (f.start, f.end, f.finding_id))
+    findings = sorted(findings, key=lambda f: (f.start, f.end, f.finding_id))
     groups = []
     members = []
     end = 0

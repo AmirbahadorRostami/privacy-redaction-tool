@@ -62,9 +62,9 @@ A09 provides automatic preview only. A12 will add revision-bound corrections and
 
 **Files:** create `docs/span-rendering.md`; update README, A09 backlog row/activity and this plan.
 
-- [ ] Document API, conflict provenance, exact Unicode semantics, collision handling, errors and A12 boundary; link from README.
-- [ ] Run full locked pytest suite, targeted rendering tests, offline lock check, local changed-document links, whitespace and diff/privacy/scope inspection. Record environment and limitations.
-- [ ] Reconcile against fetched origin/main without changing unrelated task records.
+- [x] Document API, conflict provenance, exact Unicode semantics, collision handling, errors and A12 boundary; link from README.
+- [x] Run full locked pytest suite, targeted rendering tests, offline lock check, local changed-document links, whitespace and diff/privacy/scope inspection. Record environment and limitations.
+- [x] Reconcile against fetched origin/main without changing unrelated task records.
 - [ ] Commit/push AGENT_REVIEW and request a fresh independent reviewer at exact head/base in its own review branch/worktree.
 - [ ] Resolve findings with behavioral RED/GREEN and repeat review until no requests remain.
 - [ ] Record reviewed/final heads; push HUMAN_REVIEW, mark draft PR ready, retain worktrees/branches and hand off to the human. Do not merge.

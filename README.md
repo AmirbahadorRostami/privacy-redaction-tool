@@ -1,6 +1,6 @@
 # Privacy redaction tool
 
-A local Python tool for comparing three privacy detectors while preserving useful prompt details: deterministic rules, a Laya decision model, and Qwen3-4B. The repository supplies the Python foundation, shared validated records, a versioned policy loader and a deterministic scanner/rules baseline. Model adapters, rendering and interface implementation follow in later backlog tasks.
+A local Python tool for comparing three privacy detectors while preserving useful prompt details: deterministic rules, a Laya decision model, and Qwen3-4B. The repository supplies the Python foundation, shared validated records, a versioned policy loader, a deterministic scanner/rules baseline and shared automatic preview rendering. Model adapters and interface implementation follow in later backlog tasks.
 
 ## Project documents
 
@@ -30,7 +30,7 @@ uv run --locked python -c "import platform, sys; print(sys.version); print(platf
 uv run --locked pytest
 ```
 
-The interpreter must report Python 3.11 and `arm64` on the study Mac. `.python-version` selects the 3.11 series; record its exact patch version in study manifests. The dev group installs pytest, build and jsonschema. Tests currently check the asset inventory schema, including missing provenance and malformed hashes. Shared record and policy-loader checks also cover Unicode offsets, repeated occurrences and stale revisions. No redaction command or UI exists yet; A06–A12 supply that behavior.
+The interpreter must report Python 3.11 and `arm64` on the study Mac. `.python-version` selects the 3.11 series; record its exact patch version in study manifests. The dev group installs pytest, build and jsonschema. Tests currently check the asset inventory schema, including missing provenance and malformed hashes. Shared record and policy-loader checks also cover Unicode offsets, repeated occurrences and stale revisions. No redaction command or UI exists yet; A10–A12 supply the workflow and interface.
 
 ### Minimal installation and optional dependencies
 
@@ -87,4 +87,8 @@ A03 supplies 20 fictional prompts, separate proposed labels and standalone local
 
 ### Scanner and rules baseline
 
-See [scanner and rules API](docs/scanner-rules.md) for candidate discovery, occurrence-specific decisions, supported formats, exact policy/configuration pins and error boundaries. Run `uv run --locked pytest -q tests/test_scanner.py tests/test_rules.py` for its fictional behavior checks. The rules path needs no model assets or optional dependencies. It produces findings; rendering and export remain separate backlog tasks.
+See [scanner and rules API](docs/scanner-rules.md) for candidate discovery, occurrence-specific decisions, supported formats, exact policy/configuration pins and error boundaries. Run `uv run --locked pytest -q tests/test_scanner.py tests/test_rules.py` for its fictional behavior checks. The rules path needs no model assets or optional dependencies. It produces findings for the shared renderer; review controls and export remain separate backlog tasks.
+
+### Span resolution and automatic previews
+
+See [rendering API](docs/span-rendering.md) for validated overlap groups, review conflicts, stable placeholders and original-position removal unions. Run `uv run --locked pytest -q tests/test_render.py` for fictional rendering checks, including actual rules-to-preview integration. Rendering requires no model assets or optional packages. A READY automatic preview still needs the future session/export gates.

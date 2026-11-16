@@ -50,7 +50,7 @@ The critical paths converge at H10. Runtime runs from H04 through A06–A12 and 
 | CLEANUP_PENDING | **A06** | **Implement scanner and rules baseline.** Amir | A02 | The scanner proposes bounded candidates and reports origin/rule IDs. The rules adapter resolves REDACT, KEEP and REVIEW. Verify personal/public contacts, birthday/deadline, full address including unit and unsupported formats. Verify rules run with model assets absent. |
 | TODO | **A07** | **Implement the base Laya adapter.** Amir | A06, H04 | Load pinned general English Laya locally. Serialize the original prompt, one marked occurrence, policy and three fixed choices. Keep scanner offsets and validate the returned action. Unknown actions, errors and token overflow produce ERROR. Expose scanner coverage and decision diagnostics for synthetic runs. |
 | TODO | **A08** | **Implement the Qwen adapter and evidence grounding.** Amir | A02, H04 | Use the pinned Qwen3-4B GGUF and validated schema. Ground each exact quotation and one-based occurrence in the original prompt. Tests cover unknown or repeated quotes, invalid occurrence, malformed/truncated output and valid empty findings. |
-| IN_PROGRESS | **A09** | **Implement span resolution and rendering.** Amir | A02 | Deduplicate findings, merge overlapping removals, send conflicting actions to review and preserve adjacent independent spans. Assign stable placeholders, replace right to left and expose the union of removed original positions. Preserve untouched text. |
+| AGENT_REVIEW | **A09** | **Implement span resolution and rendering.** Amir | A02 | Deduplicate findings, merge overlapping removals, send conflicting actions to review and preserve adjacent independent spans. Assign stable placeholders, replace right to left and expose the union of removed original positions. Preserve untouched text. |
 | TODO | **A10** | **Connect the minimal preview and smoke command.** Amir | A02, A09 | UI or smoke command dispatches through all three adapters via the same validation and preview path. Show the original and proposed output, detector, spans and review/error status. Start against stubs and connect real adapters as A06–A08 land. |
 | TODO | **A11** | **Implement local privacy controls.** Amir | A01, A10 | Bind Streamlit to loopback, disable telemetry and automatic online model fetches, keep interactive text in memory and keep prompt content out of normal and error logs. Provide a fictional sentinel fixture and offline verification steps for H09. |
 | TODO | **A12** | **Finish review, correction and export.** Amir | A10 | Support explicit KEEP/REDACT resolution, adding a missed span by exact quote and occurrence, reset, and keyboard-accessible controls. Block export for unresolved findings, errors, or stale previews. Edits or configuration changes invalidate old results and late responses. The user explicitly initiates export. |
@@ -350,9 +350,9 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 
 ### A09 — Span resolution and rendering
 
-- State: IN_PROGRESS.
+- State: AGENT_REVIEW; implementation verified and draft PR published; fresh independent review requested.
 - Owner: Amir; implementation agent `/root`.
-- Updated: 2026-11-16T10:54:20-05:00 (America/Toronto).
+- Updated: 2026-11-16T11:00:42-05:00 (America/Toronto).
 - Branch: `task/a09-span-rendering`.
 - Worktree: `/Users/amirbahadorrostami/.codex/worktrees/a09-span-rendering/privacy-redaction-tool`.
 - Base revision: `78b650d75d9f92e1a9d504079d2673b8cea12ab1` (`origin/main`, fetched before claim).
@@ -360,9 +360,9 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Scope/dependencies: A02 is DONE and merged. Implement model-free overlap resolution and automatic preview rendering using validated immutable records, exact original Unicode offsets, stable collision-safe placeholders and the original-position removal union. UI, manual corrections/export, scoring and model integrations remain A10/A12/A13/A07/A08.
 - Baseline verification: fresh `UV_CACHE_DIR=/tmp/privacy-a09-uv-cache uv sync --locked`; `UV_CACHE_DIR=/tmp/privacy-a09-uv-cache uv run --locked pytest -q` — 220 passed/no skips on CPython 3.11.15. No optional runtime/model packages or assets.
 - Claim checks: clean Desktop main; fresh origin fetch; no open PRs or existing A09 activity/claim; isolated native managed worktree created at fetched main.
-- Reviewer/reviewed commit: pending implementation and independent review.
-- Unresolved findings: none yet; no implementation acceptance claimed.
-- Next action: publish claim/draft PR, execute focused behavioral RED/GREEN cycles, run full suite, request independent review in a separate worktree.
+- Reviewer/reviewed commit: fresh reviewer `/root/review_a09` requested at the exact submitted head; assignment/worktree/results follow.
+- Unresolved findings: no author-known product issues; independent review pending. No real-model, benchmark, manual-correction, export or human acceptance claimed.
+- Next action: independent reviewer verifies the exact submitted head in a separate branch/worktree; address findings with TDD and return for re-review, then hand off to human without merging.
 
 - Resolver behavioral RED: callable empty `resolve` returned no spans; `UV_CACHE_DIR=/tmp/privacy-a09-uv-cache uv run --locked pytest -q tests/test_render.py` — 15 failed/1 passed for missing adjacency, duplicate evidence, nested/transitive unions, mixed categories and review/conflict behavior. GREEN: 16 passed; full suite 236 passed/no skips.
 - Resolver guard RED: same targeted command — 11 failed/16 passed; publicly wrapped stale revisions/source/configuration, out-of-bounds evidence and ERROR detections were accepted or raised unsanitized-type errors. GREEN: 27 targeted passed; full suite 247 passed/no skips after explicit wrapper validation, shared identity/bounds checks and rejecting ERROR resolution.
@@ -371,3 +371,6 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Preview behavioral RED: pass-through callable preview; targeted suite first produced 18 failed/29 passed for missing replacements, original-position removals, stable/collision-safe numbering and review status. Added preview identity/bounds/error and real-rules integration cases before implementation; same command produced 32 failed/29 passed. GREEN: 61 passed; full suite 281 passed/no skips after local token allocation, right-to-left replacement, conflict visibility and empty ERROR previews.
 - Additional regression/acceptance checks against the implemented contracts: combining sequences, generic ENTITY token collisions, invalid UTF-8/non-string sources, silent success/error/rejection and fresh-process model-free rules-to-preview execution all passed without further production changes. Final targeted suite 71 passed; full suite 291 passed/no skips on arm64 CPython 3.11.15. No behavioral RED is claimed for these already-supported regression checks.
 - Privacy boundary proof: fresh isolated Python process in an empty directory blocks optional model/UI imports, network sockets and runtime file access after explicit policy loading/import setup; actual rules validation and rendering succeed with no stdout/stderr or created files. This is a model-free code-path check, not H04/H09 acceptance.
+
+- Pre-review verification: `UV_CACHE_DIR=/tmp/privacy-a09-uv-cache uv run --locked pytest -q` — 291 passed/no skips; targeted rendering suite 71 passed. `uv lock --check --offline` and `git diff --check origin/main` passed. All 25 local Markdown links in changed/new docs passed; all 44 task IDs/order, unrelated task rows and unrelated activity bytes match fetched main exactly. README/API diffs inspected; no dependencies, model assets, private data, held-out labels or unrelated task edits.
+- Reconciliation: fresh `git fetch origin`; `origin/main` remains base `78b650d75d9f92e1a9d504079d2673b8cea12ab1`; no conflicts or additional behavior/configuration changes.

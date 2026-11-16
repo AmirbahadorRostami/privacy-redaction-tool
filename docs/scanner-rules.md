@@ -1,6 +1,6 @@
 # Shared scanner and rules baseline
 
-A06 adds deterministic candidate discovery and a rules-only detector. Both use only Python's standard library. This is a measured heuristic baseline, not a guarantee that all private information is found. Rendering, conflict resolution, review controls and export gating remain A09–A12.
+A06 adds deterministic candidate discovery and a rules-only detector. Both use only Python's standard library. This is a measured heuristic baseline, not a guarantee that all private information is found. The [A09 renderer](span-rendering.md) supplies automatic conflict resolution and previews. Review controls and export gating remain A10–A12.
 
 ## Consumer API
 

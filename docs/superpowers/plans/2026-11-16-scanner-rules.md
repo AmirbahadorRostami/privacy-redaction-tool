@@ -41,7 +41,7 @@
 ### Task 3: Consumer documentation and independent verification
 **Files:** docs/scanner-rules.md, README.md, docs/project-backlog.md; tests for model-free fresh-process execution.
 **Interfaces:** Document public APIs, revision pins, support/limitations and safe consumer validation. A07 reuses scan(); A09 owns rendering, A12 export.
-- [ ] Prove fresh subprocess execution with absent model assets and runtime imports blocked, using fictional input without reading labels or writing prompt data.
-- [ ] Run full locked suite, offline lock consistency, whitespace, documentation link checks and model-free example.
-- [ ] Update A06 activity only, publish PR, request fresh independent exact-head review in another worktree. Resolve findings with RED/GREEN and rerun checks.
-- [ ] Record final review evidence and HUMAN_REVIEW; mark PR ready and provide concrete handoff without merging.
+- [x] Prove fresh subprocess execution with absent model assets and runtime imports blocked, using fictional input without reading labels or writing prompt data.
+- [x] Run full locked suite, offline lock consistency, whitespace, documentation link checks and model-free example.
+- [x] Update A06 activity only, publish PR, request fresh independent exact-head review in another worktree. Resolve findings with RED/GREEN and rerun checks.
+- [x] Record final review evidence and HUMAN_REVIEW; mark PR ready and provide concrete handoff without merging.

@@ -47,7 +47,7 @@ The critical paths converge at H10. Runtime runs from H04 through A06–A12 and 
 | DONE | **A03** | **Prepare local smoke probes and fictional fixtures.** Amir | H02 | Provide a 20-prompt development fixture and commands for probing each real model independently of the UI. Cover all five types, clean text, same-looking dates with different roles, a partial address and embedded instructions. Expected labels are stored apart from model outputs. |
 | TODO | **A04** | **Build dataset ingestion and provenance tooling.** Rohan | A02, H03 | Import the selected source, validate original spans or repeated entity occurrences and recalculate offsets after adding task instructions. Save revision, hash, license, upstream split, row ID, source group and transformations. Flag ambiguous or invalid evidence for review. |
 | TODO | **A05** | **Build split validation and annotation tools.** Rohan | A04 | Group related documents, templates, near-duplicates and variants before partitioning. Validate unique IDs, bounds and group separation across dev, test and optional training. Export inputs separately from independent labels, adjudicated labels and safe-detail rationales. Report counts by family, split, stratum and category. |
-| AGENT_REVIEW | **A06** | **Implement scanner and rules baseline.** Amir | A02 | The scanner proposes bounded candidates and reports origin/rule IDs. The rules adapter resolves REDACT, KEEP and REVIEW. Verify personal/public contacts, birthday/deadline, full address including unit and unsupported formats. Verify rules run with model assets absent. |
+| HUMAN_REVIEW | **A06** | **Implement scanner and rules baseline.** Amir | A02 | The scanner proposes bounded candidates and reports origin/rule IDs. The rules adapter resolves REDACT, KEEP and REVIEW. Verify personal/public contacts, birthday/deadline, full address including unit and unsupported formats. Verify rules run with model assets absent. |
 | TODO | **A07** | **Implement the base Laya adapter.** Amir | A06, H04 | Load pinned general English Laya locally. Serialize the original prompt, one marked occurrence, policy and three fixed choices. Keep scanner offsets and validate the returned action. Unknown actions, errors and token overflow produce ERROR. Expose scanner coverage and decision diagnostics for synthetic runs. |
 | TODO | **A08** | **Implement the Qwen adapter and evidence grounding.** Amir | A02, H04 | Use the pinned Qwen3-4B GGUF and validated schema. Ground each exact quotation and one-based occurrence in the original prompt. Tests cover unknown or repeated quotes, invalid occurrence, malformed/truncated output and valid empty findings. |
 | TODO | **A09** | **Implement span resolution and rendering.** Amir | A02 | Deduplicate findings, merge overlapping removals, send conflicting actions to review and preserve adjacent independent spans. Assign stable placeholders, replace right to left and expose the union of removed original positions. Preserve untouched text. |
@@ -298,18 +298,18 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 
 ### A06 — Scanner and rules baseline
 
-- State: AGENT_REVIEW.
+- State: HUMAN_REVIEW.
 - Owner: Amir; implementation agent `/root`.
-- Updated: 2026-11-16T09:48:51-05:00 (America/Toronto).
+- Updated: 2026-11-16T09:55:39-05:00 (America/Toronto).
 - Branch: `task/a06-scanner-rules`.
 - Worktree: `/Users/amirbahadorrostami/.codex/worktrees/a06-rules-baseline/privacy-redaction-tool`.
 - Base revision: `9a7f0c20655b38272e793380c7673152e2bcc6da` (latest main confirmed through GitHub connector; no existing A06 claim/open PR).
 - PR: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/12 (draft).
 - Scope/dependencies: A02 merged; shared deterministic scanner and rules-only Detection adapter. Rendering, UI, runtime integrations and scoring remain separate tasks.
 - Baseline: fresh `UV_CACHE_DIR=/tmp/privacy-a06-uv-cache uv sync --locked`, `uv run --locked pytest -q` — 139 passed/no skips on arm64 Python 3.11.15. No model/UI extras or assets installed.
-- Reviewer/reviewed commit: fresh independent review requested; exact head recorded in the PR conversation.
-- Unresolved findings: owner reproduced and fixed both reviewer requests; independent re-review pending.
-- Next action: fresh exact-head re-review of the fixes, then human handoff if no requests remain.
+- Reviewer/reviewed commit: `/root/review_a06`, exact substantive head `a4b27134e3d0d4a083c48d4e062895a0fe52c2e8`; separate branch `review/a06-a4b2713`, worktree `/Users/amirbahadorrostami/.codex/worktrees/review-a06-5b9ebaf/privacy-redaction-tool`.
+- Unresolved findings: none; both P2 requests and additional contact-clause example resolved and independently verified. Bounded format and cue-association limitations are documented.
+- Next action: reviewer verifies final bookkeeping-only head; human final review and merge of PR #12. Retain task/reviewer workspaces and branches until confirmed merge.
 - Merge/cleanup: not merged; retain task workspace/branch.
 
 - Scanner behavioral RED: callable empty scanner produced 21 failed/5 passed in `uv run --locked pytest -q tests/test_scanner.py`; failures included missing complete spans, Unicode/repeated occurrences and missing source validation. GREEN: 26 passed after bounded discovery and validation. Initial partial-street pattern included preceding lowercase context; tightened to capitalized street components. Full suite: 165 passed/no skips.
@@ -322,10 +322,14 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Model-free proof: fresh Python subprocess in an empty directory, optional model/UI imports blocked, network socket and file reads blocked after explicit approved policy load; actual rules detection succeeds, emits no console output, creates no files and imports no optional runtimes. No held-out labels or real-model inference used.
 - Verification before review: full `uv run --locked pytest -q` — 214 passed/no skips; targeted scanner/rules — 75 passed. Exact latest checks and review handoff follow below.
 
-- Final author checks: 214 tests passed/no skips, offline lock consistency and whitespace passed. Human review and merge remain pending; A06 is not DONE. No model/UI extras, weights or held-out data used.
+- Pre-review author checks: 214 tests passed/no skips, offline lock consistency and whitespace passed. Human review and merge remain pending; A06 is not DONE. No model/UI extras, weights or held-out data used.
 
 - Independent review round 1: `/root/review_a06` reproduced 214 passing tests at `5b9ebaf97e6501f543beb7b64e985641b8656093` but requested changes for cue leakage between candidates and case-insensitive region parsing. Owner independently reproduced both examples before implementing fixes.
 
 - Review-fix RED/GREEN: cross-candidate email-cue and lowercase-region tests first failed; additional unknown uppercase-region test also failed. Masking every discovered identifier from cue text and restricting regions to recognized uppercase Canadian/US codes fixes the failures. Complete ON/Canadian postal and MA/US ZIP cases retained.
 - Additional reviewer example: comma/conjunction contact imperatives inherited unrelated public-helpdesk status. Both new tests failed before conservative clause scoping and passed afterward. Remaining general cue-association/format limits stay documented.
 - Fix verification: targeted scanner/rules 81 passed; full locked suite 220 passed/no skips; offline lock and whitespace checks passed. Re-review exact head follows in PR #12 conversation. Review round-one evidence: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/12#issuecomment-6919835252 .
+
+- Final independent review: no outstanding requests at `a4b27134e3d0d4a083c48d4e062895a0fe52c2e8` against base `9a7f0c20655b38272e793380c7673152e2bcc6da`. Evidence: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/12#issuecomment-6919906321 . Full suite 220 passed/no skips; targeted scanner/rules 81 passed; offline lock/whitespace, nine additional adverse/positive real-rule probes, Unicode/repeated values, changed-doc links and exact unrelated-backlog preservation passed on arm64 CPython 3.11.15. Reviewer made no fixes and retained a clean separate checkout.
+- Review limitations: historical RED/GREEN cycles inspected as owner evidence, not independently replayed. No model/held-out/human-label or rendering/export acceptance is claimed. The deterministic baseline has documented format/cue limits; benchmark performance remains unmeasured.
+- Final handoff: final metadata-only head is confirmed in PR #12 conversation before marking ready. This is agent review evidence, not human approval. No merge, auto-merge or task cleanup performed; A06 remains HUMAN_REVIEW.

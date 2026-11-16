@@ -41,10 +41,10 @@ A09 provides automatic preview only. A12 will add revision-bound corrections and
 
 **Interfaces:** consumes `ValidatedDetection`, `validate`, `DetectorConfig`, `Finding` from contracts. Produces `ResolvedSpan(start, end, category, action, finding_ids)` and `resolve(text, validated, *, input_revision, config) -> tuple[ResolvedSpan, ...]`.
 
-- [ ] Write focused tests for isolated/adjacent intervals, equivalent duplicates with retained IDs, nested/transitive overlaps, mixed-category union, conflicting actions and REVIEW, order independence and no input mutation. Use literal spans/IDs and hand-derived expectations.
-- [ ] Add a callable empty resolver, run `uv run --locked pytest -q tests/test_render.py`; observe behavioral failures rather than import failures.
-- [ ] Implement strict overlap grouping and sanitized validation; rerun targeted and full suites.
-- [ ] Record exact RED/GREEN evidence and commit with A09 in the message.
+- [x] Write focused tests for isolated/adjacent intervals, equivalent duplicates with retained IDs, nested/transitive overlaps, mixed-category union, conflicting actions and REVIEW, order independence and no input mutation. Use literal spans/IDs and hand-derived expectations.
+- [x] Add a callable empty resolver, run `uv run --locked pytest -q tests/test_render.py`; observe behavioral failures rather than import failures.
+- [x] Implement strict overlap grouping and sanitized validation; rerun targeted and full suites.
+- [x] Record exact RED/GREEN evidence and commit with A09 in the message.
 
 ### Task 2: Render stable automatic previews
 

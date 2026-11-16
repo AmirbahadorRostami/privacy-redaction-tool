@@ -352,14 +352,18 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 
 - State: IN_PROGRESS.
 - Owner: Amir; implementation agent `/root`.
-- Updated: 2026-11-16T10:51:20-05:00 (America/Toronto).
+- Updated: 2026-11-16T10:54:20-05:00 (America/Toronto).
 - Branch: `task/a09-span-rendering`.
 - Worktree: `/Users/amirbahadorrostami/.codex/worktrees/a09-span-rendering/privacy-redaction-tool`.
 - Base revision: `78b650d75d9f92e1a9d504079d2673b8cea12ab1` (`origin/main`, fetched before claim).
-- PR: pending early draft publication.
+- PR: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/14 (draft).
 - Scope/dependencies: A02 is DONE and merged. Implement model-free overlap resolution and automatic preview rendering using validated immutable records, exact original Unicode offsets, stable collision-safe placeholders and the original-position removal union. UI, manual corrections/export, scoring and model integrations remain A10/A12/A13/A07/A08.
 - Baseline verification: fresh `UV_CACHE_DIR=/tmp/privacy-a09-uv-cache uv sync --locked`; `UV_CACHE_DIR=/tmp/privacy-a09-uv-cache uv run --locked pytest -q` — 220 passed/no skips on CPython 3.11.15. No optional runtime/model packages or assets.
 - Claim checks: clean Desktop main; fresh origin fetch; no open PRs or existing A09 activity/claim; isolated native managed worktree created at fetched main.
 - Reviewer/reviewed commit: pending implementation and independent review.
 - Unresolved findings: none yet; no implementation acceptance claimed.
 - Next action: publish claim/draft PR, execute focused behavioral RED/GREEN cycles, run full suite, request independent review in a separate worktree.
+
+- Resolver behavioral RED: callable empty `resolve` returned no spans; `UV_CACHE_DIR=/tmp/privacy-a09-uv-cache uv run --locked pytest -q tests/test_render.py` — 15 failed/1 passed for missing adjacency, duplicate evidence, nested/transitive unions, mixed categories and review/conflict behavior. GREEN: 16 passed; full suite 236 passed/no skips.
+- Resolver guard RED: same targeted command — 11 failed/16 passed; publicly wrapped stale revisions/source/configuration, out-of-bounds evidence and ERROR detections were accepted or raised unsanitized-type errors. GREEN: 27 targeted passed; full suite 247 passed/no skips after explicit wrapper validation, shared identity/bounds checks and rejecting ERROR resolution.
+- Progress: interval components preserve all contributing IDs, merge only strict overlaps and deterministically order components/evidence; conflicting components stay REVIEW. Callable placeholder baseline was never presented as completed behavior.

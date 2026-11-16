@@ -44,6 +44,7 @@ _MONTH = (r'(?:January|February|March|April|May|June|July|August|September|'
           r'October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)')
 _DAY = r'(?:3[01]|[12][0-9]|0?[1-9])(?:st|nd|rd|th)?'
 _DATE_PATTERNS = (
+    ('date-short-v1', re.compile(r'(?<!\w)(?:0?[1-9]|[12][0-9]|3[01])[/\-](?:0?[1-9]|[12][0-9]|3[01])(?!\w)')),
     ('date-iso-v1', re.compile(r'(?<!\w)[0-9]{4}-[01][0-9]-[0-3][0-9](?!\w)')),
     ('date-numeric-v1', re.compile(r'(?<!\w)[0-9]{1,2}[/\-][0-9]{1,2}[/\-](?:[0-9]{4}|[0-9]{2})(?!\w)')),
     ('date-month-v1', re.compile(r'\b'+_MONTH+r'[ \t]+'+_DAY+r'(?:,?[ \t]+[0-9]{4})?(?!\w)', re.I)),
@@ -55,7 +56,7 @@ _STREET = r'(?:'+_WORD+r'[ \t]+){1,5}'+_SUFFIX+r'(?!\w)'
 _UNIT = r'(?:unit|apt\.?|apartment|suite|#)[ \t]*[A-Za-z0-9][A-Za-z0-9\-]{0,9}'
 _CAP_WORD = r'[A-ZÀ-ÖØ-Þ][\w\u0300-\u036f\x27’\-]{0,39}'
 _LOCALITY = r'(?-i:(?:'+_CAP_WORD+r'[ \t]+){0,2}'+_CAP_WORD+r')'
-_REGION_POSTAL = r'(?:[A-Z]{2}(?:[ \t]+(?:[A-Z][0-9][A-Z][ \t]?[0-9][A-Z][0-9]|[0-9]{5}(?:-[0-9]{4})?))?)'
+_REGION_POSTAL = r'(?:[A-Z]{2}(?:[ \t]+(?:[A-Z][0-9][A-Z][ \t]?[0-9][A-Z][0-9]|[0-9]{5}(?:-[0-9]{4})?))?)(?!\w)'
 _ADDRESS = re.compile(
     r'(?<!\w)[0-9]{1,6}[A-Za-z]?[ \t]+'+_STREET+
     r'(?:[ \t]*,?[ \t]+'+_UNIT+r')?'

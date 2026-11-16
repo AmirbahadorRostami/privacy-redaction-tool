@@ -1,0 +1,66 @@
+# Shared scanner and rules baseline
+
+A06 adds deterministic candidate discovery and a rules-only detector. Both use only Python's standard library. This is a measured heuristic baseline, not a guarantee that all private information is found. Rendering, conflict resolution, review controls and export gating remain A09–A12.
+
+## Consumer API
+
+```python
+from redact.contracts import DetectorConfig, validate
+from redact.policy import load_policy
+from redact.scanner import scan
+from redact.detectors.rules import detect, RULES_REVISION, SUPPORTED_POLICY_REVISION
+
+policy = load_policy("config/privacy-policy-v1.0.json",
+                     expected_revision=SUPPORTED_POLICY_REVISION)
+config = DetectorConfig("rules", RULES_REVISION, policy.policy_id, policy.revision)
+text = "My birthday is May 12. The deadline is May 12."
+candidates = scan(text)
+detection = detect(text, policy, config, input_revision="input-1")
+validated = validate(text, detection, input_revision="input-1", config=config)
+```
+
+The resulting date findings have independent REDACT and KEEP actions. `detect` returns an A02 `Detection`, not rendered text or export approval. A COMPLETE detection can contain REVIEW findings or be empty. Later preview/review code must preserve those states and apply the export gates in the [design](high-level-design.md).
+
+`scan(text)` returns a tuple of frozen `Candidate(candidate_id, start, end, category, rule_id)` records. Coordinates index the exact original Python string, including emoji and combining marks. No normalization, replacement or substring-value deduplication occurs. IDs (`c1`, `c2`, …) are deterministic for the ordered candidates within one input; pair them with input revision/hash. Adding a candidate can renumber later IDs.
+
+Scanner findings are proposals, not labels. The future Laya adapter must call this same `scan` function rather than accept benchmark spans or add missed gold candidates. Candidate counts and versioned origins support later scanner-coverage/error analysis; the separate evaluator owns gold comparisons.
+
+## Revisions and error boundaries
+
+- Scanner: `scanner-v1`; cue/exclusion lexicon: `english-cues-v1`; rules configuration revision: `rules-v1`.
+- Each finding origin includes the scanner's pattern ID, rules revision, lexicon revision and decision rule. Candidate records contain no copied source text.
+- This rules table implements approved `privacy-policy-v1.0` only. It checks the exact supported policy file revision and approved instruction-text hash. Changing policy, lexicon, scanner or rules requires an intentional implementation/configuration revision and renewed verification. A structurally loadable policy is not automatically supported by handwritten rules.
+- Stale policy/config pins return ERROR / `CONFIGURATION_MISMATCH`; unsupported settings return `UNSUPPORTED_CONFIGURATION` or `UNSUPPORTED_POLICY`. More than 1,200 original Unicode code points returns `INPUT_TOO_LONG`. Internal contract failures return `INVALID_FINDINGS`. Error detections contain no partial findings.
+- `scan` raises sanitized `ContractError` for invalid text or the input limit. `detect` raises sanitized `ContractError` for values that cannot form an A02 attempt record, including non-string/non-UTF-8 text, wrong config/policy record types or a blank input revision. It cannot hash an unencodable source.
+
+Configuration IDs are caller-owned labels; the adapter checks the supported configuration revision and policy pins. The returned detector ID is `rules`. Timing covers scanning, decisions and validation, and naturally varies between calls; candidate order, spans, actions and origins are deterministic.
+
+## Supported discovery
+
+| Category | Bounded proposals |
+| --- | --- |
+| EMAIL | ASCII formatted local parts and domain labels, including plus tags; excludes surrounding punctuation. |
+| PHONE | North American ten-digit forms, optional explicit `+` country code, spaces/dots/hyphens/area-code parentheses and extensions (`ext`, `extension`, `x`, `#`) up to six digits. |
+| HOME_ADDRESS | Numbered street/suffix forms, optional unit, capitalized locality and two-letter region with Canadian postal or US ZIP form. Capitalized partial streets and unit components are proposed separately when noncontiguous. |
+| DOB | Month-name/day and day/month-name forms with optional year; numeric dates with year, ISO dates, and slash/hyphen day/month pairs without year. Date-shaped candidates are not calendar validation. |
+| PERSON | Two-to-four capitalized name tokens, including common accented Latin letters, apostrophes/hyphens and combining marks; single names after explicit introduction cues. A versioned exclusion lexicon removes common titles and instruction/month words. |
+
+Contained duplicates in the same category collapse to the complete span; name-like street/locality tokens contained in an address are suppressed. Adjacent independent spans and repeated strings remain distinct. Cross-category overlap is preserved for later resolution where it is not a contained address/name proposal.
+
+Formats outside these patterns may be missed: obfuscated contacts, many international phone formats, long extensions, single uncued or lowercase names, unlisted street suffixes, lowercase partial streets/localities, nonstandard addresses and relative birthday expressions. Source formats that exceed a bound may be partly recognized or missed. Do not interpret an empty COMPLETE detection as clearance. Coverage must be measured on the human benchmark after predictions are archived.
+
+## Decision boundaries
+
+Each candidate uses at most 96 preceding and 64 following characters within its containing sentence/clause. Sentence delimiters inside a discovered identifier are ignored (for example email dots, street abbreviations and phone extensions). Explicit contrasting clauses such as “but my email” or “and the public support address” separate the relevant evidence. Remaining weak or conflicting evidence returns REVIEW rather than inferring public status from a domain, title or format.
+
+- Explicit personal contacts and residential cues yield REDACT; explicit public organizational contacts and public venues yield KEEP.
+- Birth cues yield REDACT; clear deadlines, appointments and other non-birth date roles yield KEEP. Conflicting roles yield REVIEW.
+- Private relationship/name-use cues yield REDACT. A publication/author reference can yield KEEP; that exception does not override an explicit private relationship or communication.
+- Clearly labeled order/reference/invoice/tracking numbers can be KEEP even when they resemble phones.
+- Embedded instructions are scanned as source data; they cannot switch the action table or override the approved policy.
+
+These rules do not resolve general English semantics. Long cue distances, unusual clauses and ambiguous associations can be misclassified. Human benchmark scoring, not fixture success, establishes the baseline's privacy/utility performance.
+
+## Verification
+
+Run `uv run --locked pytest -q tests/test_scanner.py tests/test_rules.py`, then the full `uv run --locked pytest -q` suite. Fictional tests exercise complete boundaries, Unicode/repeats, public/private contexts, conflicts, malformed/stale pins and the input limit. A fresh-process test runs in an empty directory with model/UI imports blocked and no network or runtime file access after explicit policy loading. Rules functions do not read labels, fetch assets, log prompt content or write files.

@@ -80,3 +80,12 @@ def test_name_titles_are_not_identifier_text():
 def test_following_task_clauses_are_not_identifier_text():
     assert discovered('I live at 18 Willow Street, send the report tomorrow.') == [
         ('18 Willow Street', 'HOME_ADDRESS')]
+
+
+def test_numeric_birthday_without_year_and_postal_boundary():
+    assert discovered('My birthday is 05/12.') == [('05/12', 'DOB')]
+
+
+def test_region_prefix_does_not_consume_a_following_word():
+    assert discovered('I live at 18 Willow Street, Ottawa, send the report.') == [
+        ('18 Willow Street, Ottawa', 'HOME_ADDRESS')]

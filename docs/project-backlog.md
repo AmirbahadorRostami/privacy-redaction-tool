@@ -47,7 +47,7 @@ The critical paths converge at H10. Runtime runs from H04 through A06–A12 and 
 | DONE | **A03** | **Prepare local smoke probes and fictional fixtures.** Amir | H02 | Provide a 20-prompt development fixture and commands for probing each real model independently of the UI. Cover all five types, clean text, same-looking dates with different roles, a partial address and embedded instructions. Expected labels are stored apart from model outputs. |
 | TODO | **A04** | **Build dataset ingestion and provenance tooling.** Rohan | A02, H03 | Import the selected source, validate original spans or repeated entity occurrences and recalculate offsets after adding task instructions. Save revision, hash, license, upstream split, row ID, source group and transformations. Flag ambiguous or invalid evidence for review. |
 | TODO | **A05** | **Build split validation and annotation tools.** Rohan | A04 | Group related documents, templates, near-duplicates and variants before partitioning. Validate unique IDs, bounds and group separation across dev, test and optional training. Export inputs separately from independent labels, adjudicated labels and safe-detail rationales. Report counts by family, split, stratum and category. |
-| IN_PROGRESS | **A06** | **Implement scanner and rules baseline.** Amir | A02 | The scanner proposes bounded candidates and reports origin/rule IDs. The rules adapter resolves REDACT, KEEP and REVIEW. Verify personal/public contacts, birthday/deadline, full address including unit and unsupported formats. Verify rules run with model assets absent. |
+| AGENT_REVIEW | **A06** | **Implement scanner and rules baseline.** Amir | A02 | The scanner proposes bounded candidates and reports origin/rule IDs. The rules adapter resolves REDACT, KEEP and REVIEW. Verify personal/public contacts, birthday/deadline, full address including unit and unsupported formats. Verify rules run with model assets absent. |
 | TODO | **A07** | **Implement the base Laya adapter.** Amir | A06, H04 | Load pinned general English Laya locally. Serialize the original prompt, one marked occurrence, policy and three fixed choices. Keep scanner offsets and validate the returned action. Unknown actions, errors and token overflow produce ERROR. Expose scanner coverage and decision diagnostics for synthetic runs. |
 | TODO | **A08** | **Implement the Qwen adapter and evidence grounding.** Amir | A02, H04 | Use the pinned Qwen3-4B GGUF and validated schema. Ground each exact quotation and one-based occurrence in the original prompt. Tests cover unknown or repeated quotes, invalid occurrence, malformed/truncated output and valid empty findings. |
 | TODO | **A09** | **Implement span resolution and rendering.** Amir | A02 | Deduplicate findings, merge overlapping removals, send conflicting actions to review and preserve adjacent independent spans. Assign stable placeholders, replace right to left and expose the union of removed original positions. Preserve untouched text. |
@@ -298,22 +298,28 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 
 ### A06 — Scanner and rules baseline
 
-- State: IN_PROGRESS.
+- State: AGENT_REVIEW.
 - Owner: Amir; implementation agent `/root`.
-- Updated: 2026-11-16T09:37:54-05:00 (America/Toronto).
+- Updated: 2026-11-16T09:48:51-05:00 (America/Toronto).
 - Branch: `task/a06-scanner-rules`.
 - Worktree: `/Users/amirbahadorrostami/.codex/worktrees/a06-rules-baseline/privacy-redaction-tool`.
 - Base revision: `9a7f0c20655b38272e793380c7673152e2bcc6da` (latest main confirmed through GitHub connector; no existing A06 claim/open PR).
 - PR: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/12 (draft).
 - Scope/dependencies: A02 merged; shared deterministic scanner and rules-only Detection adapter. Rendering, UI, runtime integrations and scoring remain separate tasks.
 - Baseline: fresh `UV_CACHE_DIR=/tmp/privacy-a06-uv-cache uv sync --locked`, `uv run --locked pytest -q` — 139 passed/no skips on arm64 Python 3.11.15. No model/UI extras or assets installed.
-- Reviewer/reviewed commit: pending fresh independent review.
+- Reviewer/reviewed commit: fresh independent review requested; exact head recorded in the PR conversation.
 - Unresolved findings: none yet; deterministic heuristics have bounded format coverage, not a guarantee of detecting all private information.
-- Next action: publish draft ownership PR, execute scanner/rules plan using behavioral RED/GREEN cycles, verify full suite and request independent review.
+- Next action: independent reviewer verifies the exact PR head in a separate worktree; resolve findings before human handoff.
 - Merge/cleanup: not merged; retain task workspace/branch.
 
 - Scanner behavioral RED: callable empty scanner produced 21 failed/5 passed in `uv run --locked pytest -q tests/test_scanner.py`; failures included missing complete spans, Unicode/repeated occurrences and missing source validation. GREEN: 26 passed after bounded discovery and validation. Initial partial-street pattern included preceding lowercase context; tightened to capitalized street components. Full suite: 165 passed/no skips.
 
 - Rules behavioral RED: callable empty Detection adapter produced 32 failed/1 passed in `uv run --locked pytest -q tests/test_rules.py`. GREEN: 33 passed after sentence/clause-local bounded decisions and A02 output validation. Corrected a draft test expectation to exclude the professional title from a name, consistent with the approved policy.
 - Boundary RED/GREEN: two scanner regressions exposed titles included in names and trailing lowercase task clauses included as locality; both failed before fixes and passed afterward. Scanner suite: 28 passed.
-- Failure-guard RED: policy/configuration/limit tests produced 6 failed/37 passed; adapter previously accepted stale pins/changed instructions or raised on overlength instead of recording ERROR. GREEN: 43 rules tests passed with explicit unsupported-policy/configuration, stale pin and input-limit errors, without partial findings. Non-UTF-8/type-invalid source remains a sanitized ContractError because a valid source hash cannot be formed. Full suite: 184 passed/no skips.
+- Failure-guard RED: policy/configuration/limit tests produced 6 failed/37 passed; adapter previously accepted stale pins/changed instructions or raised on overlength instead of recording ERROR. GREEN: 43 rules tests passed with explicit unsupported-policy/configuration, stale pin and input-limit errors, without partial findings. Non-UTF-8/type-invalid source remains a sanitized ContractError because a valid source hash cannot be formed. Full suite: 210 passed/no skips.
+
+- Format-boundary RED/GREEN: two tests first failed for yearless numeric birthdays and region prefixes consuming the beginning of a task word; both passed after bounded numeric-date discovery and word-boundary correction. Added occurrence-specific yearless birth/deadline coverage.
+- Model-free proof: fresh Python subprocess in an empty directory, optional model/UI imports blocked, network socket and file reads blocked after explicit approved policy load; actual rules detection succeeds, emits no console output, creates no files and imports no optional runtimes. No held-out labels or real-model inference used.
+- Verification before review: full `uv run --locked pytest -q` — 214 passed/no skips; targeted scanner/rules — 75 passed. Exact latest checks and review handoff follow below.
+
+- Final author checks: 214 tests passed/no skips, offline lock consistency and whitespace passed. Human review and merge remain pending; A06 is not DONE. No model/UI extras, weights or held-out data used.

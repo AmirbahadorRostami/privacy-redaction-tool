@@ -120,3 +120,44 @@ def test_rules_do_not_write_prompt_content_to_logs_or_console(capsys, caplog):
     result('My email is fictional-sentinel@example.com.')
     assert capsys.readouterr() == ('', '')
     assert not caplog.records
+
+
+def test_numeric_birth_and_deadline_without_year_are_occurrence_specific():
+    assert decisions('My birthday is 05/12. The deadline is 05/12.') == [
+        ('05/12', 'DOB', 'REDACT'), ('05/12', 'DOB', 'KEEP')]
+
+
+def test_rules_run_in_empty_directory_without_model_imports_assets_network_or_io(tmp_path):
+    import subprocess
+    import sys
+    root = Path(__file__).parents[1].resolve()
+    script = r'''
+import sys, builtins, importlib.abc, socket
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+class NoModels(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname.split('.')[0] in {'torch','laya','llama_cpp','transformers','streamlit','huggingface_hub'}:
+            raise AssertionError('model/UI import attempted')
+sys.meta_path.insert(0, NoModels())
+from redact.policy import load_policy
+from redact.contracts import DetectorConfig
+from redact.detectors.rules import detect, RULES_REVISION
+p = load_policy(sys.argv[2])
+c = DetectorConfig('rules', RULES_REVISION, p.policy_id, p.revision)
+def forbidden(*args, **kwargs):
+    raise AssertionError('runtime I/O attempted')
+builtins.open = forbidden
+Path.open = forbidden
+socket.socket = forbidden
+r = detect('My birthday is May 12.', p, c, input_revision='fictional-1')
+assert r.status == 'COMPLETE'
+assert [(f.category, f.action) for f in r.findings] == [('DOB','REDACT')]
+assert not set(sys.modules) & {'torch','laya','llama_cpp','transformers','streamlit','huggingface_hub'}
+'''
+    process = subprocess.run([sys.executable, '-I', '-c', script, str(root/'src'),
+        str(root/'config/privacy-policy-v1.0.json')], cwd=tmp_path, text=True,
+        capture_output=True, timeout=10)
+    assert process.returncode == 0, process.stderr
+    assert process.stdout == '' and process.stderr == ''
+    assert list(tmp_path.iterdir()) == []

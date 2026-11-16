@@ -32,11 +32,11 @@
 ### Task 2: Rules decisions and A02 adapter
 **Files:** src/redact/detectors/rules.py; tests/test_rules.py.
 **Interfaces:** detect(text, policy, config, *, input_revision) -> Detection; RULES_REVISION='rules-v1'. Findings retain scanner IDs/offsets and include scanner/decision-rule versions in origin. Config/policy pins identify the implemented approved policy; no gold input parameter.
-- [ ] Write parameterized action tests for personal/public/unknown contacts, private/public-reference names, birthday/deadline, residential/public/unknown addresses, same-value mixed roles, conflicting cues, explicit order numbers and embedded instructions.
-- [ ] Observe behavioral RED with a callable empty Detection implementation.
-- [ ] Implement sentence/clause-local bounded cues, category decisions and strict A02 validation; missing/conflicting evidence yields REVIEW.
-- [ ] Add and observe RED for policy mismatch, unsupported policy/config revision, input limit, Unicode and sanitized failures, then implement fail-closed behavior.
-- [ ] Run targeted and complete locked suite; record RED/GREEN evidence and commit.
+- [x] Write parameterized action tests for personal/public/unknown contacts, private/public-reference names, birthday/deadline, residential/public/unknown addresses, same-value mixed roles, conflicting cues, explicit order numbers and embedded instructions.
+- [x] Observe behavioral RED with a callable empty Detection implementation.
+- [x] Implement sentence/clause-local bounded cues, category decisions and strict A02 validation; missing/conflicting evidence yields REVIEW.
+- [x] Add and observe RED for policy mismatch, unsupported policy/config revision, input limit, Unicode and sanitized failures, then implement fail-closed behavior.
+- [x] Run targeted and complete locked suite; record RED/GREEN evidence and commit.
 
 ### Task 3: Consumer documentation and independent verification
 **Files:** docs/scanner-rules.md, README.md, docs/project-backlog.md; tests for model-free fresh-process execution.

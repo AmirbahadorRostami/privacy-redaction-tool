@@ -216,7 +216,7 @@ See [shared contracts](docs/shared-contracts.md) for record fields, validation A
 
 A03 supplies 20 fictional prompts, separate proposed labels and standalone local Laya/Qwen probe commands. Validate without models using `uv run --locked python -m redact.smoke_probe validate`. Follow [smoke probe instructions](docs/smoke-probes.md) for Rohan label review, local asset inventory and H04 runtime checks. Model compatibility and human label approval are not established by agent tests.
 
-The [local runtime feasibility record](docs/local-runtime-verification.md) reports actual H04 probes and their limitations; it does not establish detector accuracy or human acceptance.
+The [local runtime feasibility record](docs/local-runtime-verification.md) reports actual H04 probes and their limitations; it does not establish detector accuracy or human acceptance. Validated Qwen findings also include [code-derived per-finding sentence context](docs/finding-context.md) for review.
 
 ### Scanner and rules baseline
 

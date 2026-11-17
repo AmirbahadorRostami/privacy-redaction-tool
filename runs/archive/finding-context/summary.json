@@ -1,0 +1,80 @@
+{
+  "schema_version": "1",
+  "purpose": "H04 code-derived per-finding sentence-context integration; no model/policy/accuracy change",
+  "recorded_at": "2026-11-17T16:53:38-05:00",
+  "local_evidence_file": "qwen-metal-derived-context.jsonl",
+  "sha256": "26d36ff94967817167e50b3e974e80e7b1393e11579f8c873fce15ddedc43d0f",
+  "prior_local_evidence_file": "qwen-metal-occurrence-guidance-restart.jsonl",
+  "prior_sha256": "3b604c41a0de9a2645235b2002219151669b8beab621e49c4b156baef78ef69c",
+  "source_fingerprint_files": [
+    "smoke_probe.py",
+    "smoke.py",
+    "context.py"
+  ],
+  "probe_code_sha256": "057727708ea5d3dd229961fa1a5784226362b30dee1db260693a6a84c2c550db",
+  "unchanged_controls": {
+    "inputs_sha256": "372f380f1c0cd856833616be203744f953b8da1491cca6910a9acb494f1ac0b5",
+    "labels_sha256": "ff1a93f20c41d683273262f0821752a1f2be887b07c0bf69c9676de6960025f0",
+    "policy_revision": "eb04171b42caef2f93ad84af061dbec459962ef80998683fdc93bbd7b4da0d80",
+    "assets": [
+      {
+        "asset_id": "qwen:Qwen3-4B-Q4_K_M.gguf",
+        "kind": "model",
+        "source": "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf",
+        "revision": "bc640142c66e1fdd12af0bd68f40445458f3869b",
+        "filename": "Qwen3-4B-Q4_K_M.gguf",
+        "license": "Apache-2.0",
+        "sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5"
+      }
+    ],
+    "settings": {
+      "device": null,
+      "n_ctx": 4096,
+      "max_len": 4096,
+      "head_max_len": 192,
+      "max_tokens": 512,
+      "n_gpu_layers": -1,
+      "temperature": 0,
+      "seed": 0
+    },
+    "packages": {
+      "laya": "0.4.31",
+      "llama-cpp-python": "0.3.36"
+    }
+  },
+  "status_counts": {
+    "COMPLETE": 18,
+    "ERROR": 2
+  },
+  "error_prompt_ids": [
+    "smoke-17",
+    "smoke-20"
+  ],
+  "raw_response_contents_identical_to_prior": 20,
+  "valid_parsed_findings": 20,
+  "derived_context_sentences": 21,
+  "findings_with_empty_context": 0,
+  "checks": {
+    "every_context_is_exact_original_slice_overlapping_selected_occurrence": true,
+    "all_non_whitespace_quote_positions_covered": true,
+    "raw_reply_unchanged": true,
+    "original_finding_fields_unchanged": true,
+    "errors_have_no_partial_parsed_context": true
+  },
+  "footer": {
+    "record_type": "end",
+    "status": "COMPLETE_WITH_ERRORS",
+    "attempts": 20,
+    "errors": 2,
+    "load_seconds": 1.1785373749880819,
+    "elapsed_seconds": 45.83832766699197,
+    "process_peak_rss": 3454795776,
+    "process_peak_rss_unit": "bytes"
+  },
+  "limitations": [
+    "English heuristic sentence boundaries; context is informational and never a redaction span.",
+    "Original parsed archives are not rewritten.",
+    "Raw Qwen schema/messages and inference settings unchanged; only normalized parsed findings gain context.",
+    "Existing process-network, thinking-control and RSS limitations remain; no accuracy or human acceptance claimed."
+  ]
+}

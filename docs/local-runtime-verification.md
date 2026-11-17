@@ -75,6 +75,16 @@ Test-first evidence: the prompt regression initially failed because explicit per
 
 New local files are `qwen-metal-occurrence-guidance-first.jsonl` and `qwen-metal-occurrence-guidance-restart.jsonl`, plus separate console logs. They are retained beside the original files and remain ignored/local. The template thinking-control and process-network limitations above still apply.
 
+## Derived finding context integration
+
+Amir then approved per-finding context extracted by code. [The context contract](finding-context.md) adds `context: list[str]` only to validated `parsed.findings`; raw Qwen JSON/schema/messages and all redaction/evidence fields remain unchanged. Entire responses are grounded before any enriched result is returned. Source fingerprinting now covers `smoke_probe.py`, `smoke.py`, and the new `context.py` helper.
+
+Replaying all four retained baseline/clarified raw runs preserves their original validity counts and finding fields when context is stripped. The original files and curated archives were not rewritten. In a fresh real pinned network-denied Qwen probe, all 20 raw response texts exactly matched the previous clarified-prompt restart: 18 valid prompts and the same two errors. The 20 validated findings received 21 context sentences, with no empty contexts in this fixture. Every sentence was an exact original slice overlapping the selected occurrence; non-whitespace quotation positions were covered. ERROR attempts kept `parsed: null`.
+
+The [context integration summary](../runs/archive/finding-context/summary.json) records the new raw-file hash, unchanged controls, source fingerprint and checks. This run took 45.838 s with 1.179 s initial load and 3,454,795,776-byte peak process RSS; these are feasibility observations, not a controlled speed comparison. Raw file `qwen-metal-derived-context.jsonl` and console output remain ignored/local.
+
+Context extraction is a documented English sentence-boundary heuristic, not a policy or linguistic correctness oracle. It cannot widen a redaction or repair invalid evidence. It copies source text into review metadata, so the existing in-memory/no-interactive-log rules apply. Helper RED/GREEN: 25 missing-behavior failures followed by 25 passes. Enrichment/fingerprint RED: five failed/one passed, followed by 82 focused and 323 full tests passing without skips. No model download, policy/label change or gold scoring was performed.
+
 ## Evidence and handoff
 
 The [curated JSON summary](../runs/archive/local-runtime-feasibility/summary.json) contains exact model-file hashes, fixture/policy/probe-code hashes, settings, measurements and hashes of the raw run files. Full raw responses, console logs, rendered-prompt hashes, approval and machine-local inventories stay in ignored local files. No model bytes, private prompts, credentials or machine hardware identifiers are in this record.

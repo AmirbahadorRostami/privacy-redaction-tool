@@ -15,7 +15,7 @@ The previous chat download command used a single-valued `--exclude` option incor
 
 ## Execution and network control
 
-The existing `redact.smoke_probe` CLI was executed from the isolated H04 checkout with the existing locked Python environment. No production source, serializer, policy, schema or model settings were changed to turn an invalid response into a success.
+For the baseline probes below, the existing `redact.smoke_probe` CLI was executed from the isolated H04 checkout with the existing locked Python environment. Their source, serializer, policy, schema and model settings were unchanged. The subsequent approved prompt clarification is recorded separately below; the validator was not relaxed and baseline outputs were not rewritten.
 
 Every full probe and backend diagnostic ran in a new process under this macOS profile:
 
@@ -55,6 +55,25 @@ Timing includes prefill/inference and first-inference warmup; OS file caches wer
 - Actual prompt usage was 2,196–2,219 tokens and completion usage was 6–130 tokens, and the prompt plus the full 512-token output allowance fits within the requested 4,096-token context. All 20 response contents, including invalid outputs, repeated exactly after the fresh restart.
 - A separate native diagnostic confirmed the Apple M2 Max Metal device, 37/37 layers offloaded, a 2,375.92 MiB Metal weight buffer and a 576 MiB Metal KV buffer. Some CPU-side work/buffers remain; this is evidence of Metal offload, not a claim that every operation executes on the GPU.
 - The embedded GGUF template SHA-256 is `57f1fd00f0013a2be96aa79b857391f27e23df5b5f847072b524c897e24d0361`. The native runtime selected `chat_template.default`. Rendering that template for the supplied messages ends with `<|im_start|>assistant\n`; the system message includes `/no_think`. The stock probe does not explicitly pass the template's `enable_thinking=False` variable, so its empty-think generation suffix is absent. No thinking tags appeared in the recorded responses; full internal thinking suppression is not established. Freeze the actual template behavior during A08/H09 rather than assuming the instruction changes it.
+
+## Occurrence-guidance follow-up
+
+After inspecting the development failures, Amir approved a narrow Qwen instruction update. `qwen_messages` now explicitly defines occurrence as the one-based match number of that exact quotation, independently of finding/sentence order. Two fictional examples demonstrate different quotations both using 1, and the same quotation repeated using 1 then 2. These are instructional examples, not extra fields or annotations for the actual input.
+
+The model/revision, approved inputs/labels, policy, output schema, strict grounding validator, runtime versions, seed, temperature, context/output budgets and network-denial profile are unchanged. The original four feasibility runs and [original summary](../runs/archive/local-runtime-feasibility/summary.json) remain intact. The [follow-up comparison](../runs/archive/qwen-occurrence-guidance/summary.json) records the different probe-code hashes and exact new-file hashes.
+
+| Qwen prompt version | Attempted prompts | Passed response/grounding validation | Rejected occurrence errors |
+| --- | --- | --- | --- |
+| Original, first and restart (each) | 20 | 10 | 10 |
+| Clarified instructions, first and restart (each) | 20 | 18 | 2 |
+
+All 20 responses in each revised run were JSON objects with finish reason `stop`. The two revised runs returned identical response contents for all 20 inputs. Eight previously invalid prompts now pass validation; none of the ten previously valid prompts became invalid. Prompt usage increased from 2,196–2,219 to 2,501–2,524 tokens; revised completion usage is 6–103 tokens. Prompt plus the unchanged 512-token output allowance still fits within the 4,096-token context. The runs took 53.074 s and 53.041 s, with initial process loads of 1.018 s and 0.776 s; OS caches were not cleared, so these are not controlled speed comparisons.
+
+The two residual failures are `smoke-17` and `smoke-20`. They still number whole-sentence quotations by sentence/finding order even when that exact sentence occurs once. The strict validator continues to reject both entire prompt results. No output is repaired, renumbered or substituted. Other span/action quality is not established by passing grounding validation.
+
+Test-first evidence: the prompt regression initially failed because explicit per-quote examples were absent (one failed/one passed in the focused run); the unchanged strict validator already rejected a finding index used as a quotation occurrence without mutating its input. After the instruction change, 52 smoke/probe tests and the full 293-test suite passed without skips. Unit tests check the constructed guidance and boundaries; the real pinned model runs establish the observed response-validity change. This is development-guided prompt revision on these 20 inputs, not held-out accuracy or generalization evidence.
+
+New local files are `qwen-metal-occurrence-guidance-first.jsonl` and `qwen-metal-occurrence-guidance-restart.jsonl`, plus separate console logs. They are retained beside the original files and remain ignored/local. The template thinking-control and process-network limitations above still apply.
 
 ## Evidence and handoff
 

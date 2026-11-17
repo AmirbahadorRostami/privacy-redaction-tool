@@ -216,7 +216,7 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Original worktree: no local/managed worktree created by the connected GitHub session; any teammate-owned workspace has not been inventoried or removed here.
 - Original base revision: `78b650d75d9f92e1a9d504079d2673b8cea12ab1` (`main`).
 - Original PR: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/15; **merged** on 2026-11-17T18:46:03Z, merge revision `7e7f712ffca3aeb5f7deec0e83f3a555cabb5981`.
-- Closeout branch: `chore/h03-closeout`, based on the verified merge revision above; status-only closeout PR to be linked after creation.
+- Closeout branch: `chore/h03-closeout`, based on the verified merge revision above; status-only PR: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/19 (open/draft; awaiting cleanup verification and human merge).
 - Scope and dependencies: H02 policy `privacy-policy-v1.0` DONE; approved source inventory and acceptance caveats at [nemotron-source-audit.md](nemotron-source-audit.md). A02 DONE. No detector behavior, benchmark gold labels, raw Parquet, or model assets changed.
 - Human dataset decision: Rohan accepted pinned `nvidia/Nemotron-PII` **with limitations** on 2026-11-16 in ChatGPT. Source approval is not individual annotation approval. Pinned revision `b70ffaffff39e9776134c5fb4381f0a9fd1ed`, both raw-file SHA-256s, 100+100 sample audits, category counts, repeated-UID and cross-split reports are recorded in the audit document.
 - Human PR review: AmirbahadorRostami posted GitHub APPROVED review on 2026-11-17T14:54:12Z; PR moved from draft and was merged by the human coordinator.

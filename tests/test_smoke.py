@@ -74,6 +74,29 @@ def test_qwen_receives_original_text_without_candidate_or_gold_hints():
     assert 'candidate_id' not in json.dumps(msgs)
 
 
+def test_qwen_teaches_per_quote_occurrences_with_grounded_examples():
+    from redact.smoke_probe import check_response
+
+    prompt=load_inputs(INPUTS)[0]
+    messages=qwen_messages(prompt,load_policy(POLICY))
+    example_lines=[line for line in messages[0]['content'].splitlines()
+                   if line.startswith('Occurrence examples: ')]
+    assert example_lines, 'Qwen needs explicit examples separating quote occurrence from finding order'
+    examples=json.loads(example_lines[0].removeprefix('Occurrence examples: '))
+    assert len(examples)==2
+    for example in examples:
+        raw={'choices':[{'finish_reason':'stop','message':{'content':json.dumps(example['output'])}}]}
+        assert check_response('qwen',raw,example['text'])==example['output']
+
+    distinct=examples[0]['output']['findings']
+    assert len(distinct)==2 and distinct[0]['quote']!=distinct[1]['quote']
+    assert [finding['occurrence'] for finding in distinct]==[1,1]
+    repeated=examples[1]['output']['findings']
+    assert len(repeated)==2 and repeated[0]['quote']==repeated[1]['quote']
+    assert [finding['occurrence'] for finding in repeated]==[1,2]
+    assert messages[1]['content']==json.dumps({'text':prompt['text']},ensure_ascii=False)
+
+
 def test_emoji_and_combining_offsets_preserve_source_exactly():
     prompts=load_inputs(INPUTS)
     p=prompts[15];c=p['candidates'][0]

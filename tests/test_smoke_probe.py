@@ -102,6 +102,19 @@ def test_valid_empty_and_repeated_quote_responses():
     assert sp.check_response('laya',laya_raw(),'fictional')=={'action':'KEEP'}
 
 
+def test_finding_position_cannot_replace_a_quotes_literal_occurrence():
+    text='Email river@example.org or call +1 202-555-0106.'
+    findings=[{'quote':'river@example.org','occurrence':1,'category':'EMAIL','action':'REDACT'},
+              {'quote':'+1 202-555-0106','occurrence':2,'category':'PHONE','action':'REDACT'}]
+    raw=qwen_raw(json.dumps({'findings':findings}))
+    original=deepcopy(raw)
+    with pytest.raises(ContractError,match='quotation occurrence'):
+        sp.check_response('qwen',raw,text)
+    assert raw==original
+    findings[1]['occurrence']=1
+    assert sp.check_response('qwen',qwen_raw(json.dumps({'findings':findings})),text)=={'findings':findings}
+
+
 def test_runtime_loader_sets_offline_before_import_and_uses_local_api(monkeypatch,tmp_path):
     calls=[]
     def imported(name):

@@ -209,9 +209,9 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 
 ### H03 — Dataset source approval and audit
 
-- State: IN_PROGRESS; Rohan accepted pinned NVIDIA Nemotron-PII as primary source **with limitations** on November 16, 2026 in ChatGPT. This accepts source suitability, not the individual source labels or project held-out annotations. PR #15 is published as a draft; independent agent review and human PR merge are pending.
+- State: IN_PROGRESS; Rohan accepted pinned NVIDIA Nemotron-PII as primary source **with limitations** on November 16, 2026 in ChatGPT. This accepts source suitability, not individual source labels or project held-out annotations. PR #15 remains **open/draft**; Amir submitted a GitHub APPROVED review November 17, 2026, but independent agent review evidence and merge are pending.
 - Owner: Rohan (data); record publication assisted through connected GitHub workflow.
-- Updated: 2026-11-16 (America/Toronto; exact update time not independently captured).
+- Updated: 2026-11-17 (America/Toronto; exact update time not independently captured).
 - Branch: `task/h03-nemotron-source-approval`.
 - Worktree: not available in this GitHub-connector session; changes are isolated on the remote task branch. This is a deviation from the local-worktree instruction, disclosed for review.
 - Base revision: `78b650d75d9f92e1a9d504079d2673b8cea12ab1` (`main`).
@@ -219,9 +219,9 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Scope and dependencies: H02 `privacy-policy-v1.0` is DONE; H03 report [nemotron-source-audit.md](nemotron-source-audit.md) documents pinned source inventory, user-run audits, approval limitations, and A04/A05 handoffs. No model behavior, source Parquet, identifiers, or gold data added.
 - Data evidence: `nvidia/Nemotron-PII` pinned revision `b70ffaffff39e9776134c5fb4381f0a9fd1ed`; both Parquet hashes independently matched uploaded files; user-run Parquet metadata reports 100,000 rows per split and 100 row groups per split. Two deterministic 100-record sample reports and overlap/UID-group reports were supplied by Rohan.
 - Verification status: both dataset-file SHA-256 hashes independently checked against user-provided published metadata; local Python assertions passed for the two file hashes, source JSON audit arithmetic, nine test mismatch records, reported UID group structure, and zero exact/normalized cross-split overlap. Could not independently rerun Parquet queries or full repository pytest in this connector environment; no product-code change or TDD claim.
-- Reviewer: independent reviewer not yet assigned; no reviewed commit or independent acceptance evidence.
+- Reviewer: AmirbahadorRostami submitted GitHub APPROVED review on 2026-11-17T14:54:12Z (empty review body); this is **human GitHub approval**, not evidence that a fresh independent agent reviewed the exact final PR head or ran checks. Independent reviewer: not assigned/verified; reviewed commit and review evidence pending.
 - Unresolved findings: nine training annotation string mismatches not manually classified; single observed contextual `last_name` error in test sample; near-duplicate/template overlap unassessed; source decisions, safe-detail labels, family splitting and row-level exclusions remain for A04/A05.
-- Next action: independent reviewer agent checks the exact PR head from a separate worktree, resolves findings, and records review evidence; then human final review/merge, post-merge cleanup and status-only closeout required before DONE.
+- Next action: coordinator assigns a fresh reviewer agent in a separate worktree at the exact PR head, records independent review/test evidence, resolves any findings, then updates state to HUMAN_REVIEW and marks PR ready; human confirms merge afterward. Post-merge cleanup and status-only closeout required before DONE.
 
 ### A02 — Shared contracts and versioned policy loader
 

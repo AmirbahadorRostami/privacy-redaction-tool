@@ -13,6 +13,7 @@ import sys
 import time
 
 from .contracts import ACTIONS, CATEGORIES, ContractError, _require, _utf8
+from .context import sentence_context
 from .policy import load_policy
 from .smoke import (QWEN_SCHEMA, _unique, fields, label, load_inputs, laya_payload,
                     qwen_messages, read_json, validate_labels)
@@ -91,14 +92,18 @@ def check_response(kind,raw,text):
     try:doc=json.loads(content,object_pairs_hook=_unique)
     except ValueError:raise ContractError('Invalid findings JSON') from None
     fields(doc,('findings',));_require(type(doc['findings']) is list,'findings list')
+    grounded=[]
     for f in doc['findings']:
         fields(f,('quote','occurrence','category','action'))
         quote=f['quote'];_require(type(quote) is str and bool(quote),'nonempty quotation');_utf8(quote,'quotation')
-        count=sum(text.startswith(quote,i) for i in range(len(text)))
-        _require(type(f['occurrence']) is int and 1<=f['occurrence']<=count,'quotation occurrence')
+        matches=[i for i in range(len(text)) if text.startswith(quote,i)]
+        _require(type(f['occurrence']) is int and 1<=f['occurrence']<=len(matches),'quotation occurrence')
         _require(type(f['category']) is str and f['category'] in CATEGORIES,'category')
         _require(type(f['action']) is str and f['action'] in ('REDACT','REVIEW'),'action')
-    return doc
+        start=matches[f['occurrence']-1]
+        grounded.append((f,start,start+len(quote)))
+    return {'findings':[dict(f,context=sentence_context(text,start,end))
+                        for f,start,end in grounded]}
 
 
 def load_runtime(kind,model,*,device='cpu',n_ctx=4096,n_gpu_layers=0):
@@ -128,7 +133,8 @@ def run_probe(args,prompts,policy,approval,assets):
             'settings':{'device':args.device if args.detector=='laya' else None,'n_ctx':args.n_ctx,
                         'max_len':args.max_len,'head_max_len':args.head_max_len,'max_tokens':args.max_tokens,
                         'n_gpu_layers':args.n_gpu_layers,'temperature':0,'seed':0},
-            'code_sha256':hashlib.sha256(Path(__file__).read_bytes()+Path(__file__).with_name('smoke.py').read_bytes()).hexdigest(),
+            'code_sha256':hashlib.sha256(b''.join(Path(__file__).with_name(name).read_bytes()
+                for name in ('smoke_probe.py','smoke.py','context.py'))).hexdigest(),
             'purpose':'fictional-development-runtime-probe; not detector performance or H04 acceptance'}
         emit(header);errors=0;attempts=0;runtime=None;start=time.perf_counter();load_seconds=None;status='INCOMPLETE';exit_code=0
         try:

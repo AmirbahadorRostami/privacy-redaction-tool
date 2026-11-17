@@ -112,7 +112,39 @@ def test_finding_position_cannot_replace_a_quotes_literal_occurrence():
         sp.check_response('qwen',raw,text)
     assert raw==original
     findings[1]['occurrence']=1
-    assert sp.check_response('qwen',qwen_raw(json.dumps({'findings':findings})),text)=={'findings':findings}
+    assert sp.check_response('qwen',qwen_raw(json.dumps({'findings':findings})),text)=={
+        'findings':[dict(finding,context=[text]) for finding in findings]}
+
+
+def test_qwen_adds_context_for_each_exact_occurrence_without_changing_raw():
+    text='My birthday is May 12. The deadline is May 12.'
+    findings=[{'quote':'May 12','occurrence':1,'category':'DOB','action':'REDACT'},
+              {'quote':'May 12','occurrence':2,'category':'DOB','action':'REVIEW'}]
+    raw=qwen_raw(json.dumps({'findings':findings}));original=deepcopy(raw)
+    assert sp.check_response('qwen',raw,text)=={'findings':[
+        dict(findings[0],context=['My birthday is May 12.']),
+        dict(findings[1],context=['The deadline is May 12.'])]}
+    assert raw==original
+
+
+@pytest.mark.parametrize('text,quote,occurrence,context',[
+    ('First part. Second part? Third.', 'part. Second part',1,['First part.','Second part?']),
+    ('🙂 Zoe\u0308 Vale called. Then left.', 'Zoe\u0308 Vale',1,['🙂 Zoe\u0308 Vale called.']),
+    ('aaaa. Then left.', 'aa',2,['aaaa.']),
+])
+def test_qwen_context_keeps_source_unicode_and_overlapping_quote_semantics(text,quote,occurrence,context):
+    finding={'quote':quote,'occurrence':occurrence,'category':'PERSON','action':'REVIEW'}
+    raw=qwen_raw(json.dumps({'findings':[finding]}))
+    assert sp.check_response('qwen',raw,text)=={'findings':[dict(finding,context=context)]}
+
+
+def test_qwen_rejects_model_supplied_context_and_invalid_later_findings():
+    finding={'quote':'Mira','occurrence':1,'category':'PERSON','action':'REVIEW'}
+    forged=dict(finding,context=['A fabricated sentence.'])
+    for findings in [[forged],[finding,dict(finding,occurrence=2)]]:
+        raw=qwen_raw(json.dumps({'findings':findings}));original=deepcopy(raw)
+        with pytest.raises(ContractError):sp.check_response('qwen',raw,'Mira called.')
+        assert raw==original
 
 
 def test_runtime_loader_sets_offline_before_import_and_uses_local_api(monkeypatch,tmp_path):
@@ -163,6 +195,9 @@ def test_probe_records_all_twenty_qwen_attempts_and_never_overwrites(tmp_path,ap
     assert len([r for r in records if r['record_type']=='attempt'])==20
     assert records[-1]['status']=='COMPLETE'
     assert all('findings' not in r for r in records if r['record_type']=='run')
+    expected_hash=hashlib.sha256(b''.join((ROOT/'src/redact'/name).read_bytes()
+        for name in ('smoke_probe.py','smoke.py','context.py'))).hexdigest()
+    assert records[0]['code_sha256']==expected_hash
     original=out.read_bytes();assert sp.main(args)!=0;assert out.read_bytes()==original
 
 

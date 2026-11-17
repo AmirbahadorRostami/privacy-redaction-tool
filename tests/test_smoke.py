@@ -86,7 +86,9 @@ def test_qwen_teaches_per_quote_occurrences_with_grounded_examples():
     assert len(examples)==2
     for example in examples:
         raw={'choices':[{'finish_reason':'stop','message':{'content':json.dumps(example['output'])}}]}
-        assert check_response('qwen',raw,example['text'])==example['output']
+        parsed=check_response('qwen',raw,example['text'])
+        assert {'findings':[{key:value for key,value in finding.items() if key!='context'}
+                            for finding in parsed['findings']]}==example['output']
 
     distinct=examples[0]['output']['findings']
     assert len(distinct)==2 and distinct[0]['quote']!=distinct[1]['quote']

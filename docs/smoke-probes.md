@@ -88,6 +88,8 @@ All 20 prompts are sent independently, including the clean one. Exact quotes, on
 
 ## Evidence and exit statuses
 
+Qwen raw responses keep their four-field findings schema. After complete grounding/validation, parsed findings additionally include [code-derived sentence context](finding-context.md); context is review metadata, not a redaction span or model-generated explanation. Invalid attempts still have no parsed result. The source fingerprint includes the context helper.
+
 Only use these commands with the fictional fixture bundle. They intentionally save raw model responses for H04 inspection. Never point them at interactive/private prompts. Output is ignored under `runs/local-smoke/`, created exclusively and flushed after each record; an existing file is never overwritten.
 
 Each JSONL file starts with a RUNNING header: exact input/label/policy hashes, approval assertion, verified model asset inventory, package versions, Python/platform, probe-code hash and requested settings. Attempts contain prompt/candidate IDs, raw responses, parsed predictions, reported token usage, elapsed seconds and explicit errors. Unserializable SDK objects are rejected with null raw output rather than stringified. No exception messages or tracebacks are persisted. The footer records COMPLETE, COMPLETE_WITH_ERRORS or INCOMPLETE, counts, initial load and total wall time, plus process peak RSS with its platform-dependent unit. Process RSS is not a complete measurement of unified/GPU memory. Per-request time includes first-inference warmup; it is not the later warm timing experiment.

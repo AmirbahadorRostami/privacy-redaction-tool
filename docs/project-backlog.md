@@ -67,7 +67,7 @@ The critical paths converge at H10. Runtime runs from H04 through A06–A12 and 
 | DONE | **H01** | **Confirm roles, deadlines and Mac access.** All three, Amir coordinates | Start | Agree on review assignments, annotation availability, local run windows and official course submission requirements. Reserve a separate window for any optional training. |
 | DONE | **H02** | **Approve the first privacy policy.** Rohan with Amir | Start | Resolve the five categories, explicit REDACT/KEEP/REVIEW rules and what makes a detail task-essential. Record the policy version and cases to resolve in the development pilot. |
 | TODO | **H03** | **Approve a usable source sample.** Rohan | H02 policy draft | Inspect a pinned Nemotron-PII sample for usable text, licensing, annotation quality and coverage. If unsuitable, check Gretel within the same schedule. Record the choice, observed counts and what must be relabeled or written from scratch. |
-| IN_PROGRESS | **H04** | **Verify the actual local runtimes.** Amir | A03, H02 | Have Rohan approve the fictional smoke labels before inspecting predictions. Probe general English Laya and Qwen3-4B Q4_K_M GGUF on the M2 Max. Confirm typed choices and constrained findings, tokenizer budgets, real response shape, backend, asset hashes and basic time/memory. Repeat after offline restart. Share sanitized evidence with A07/A08. Document any CPU fallback or blocker. |
+| AGENT_REVIEW | **H04** | **Verify the actual local runtimes.** Amir | A03, H02 | Have Rohan approve the fictional smoke labels before inspecting predictions. Probe general English Laya and Qwen3-4B Q4_K_M GGUF on the M2 Max. Confirm typed choices and constrained findings, tokenizer budgets, real response shape, backend, asset hashes and basic time/memory. Repeat after offline restart. Share sanitized evidence with A07/A08. Document any CPU fallback or blocker. |
 | TODO | **H05** | **Approve scenario groups and benchmark allocation.** Rohan, verified by Amerta | A04, A05, H03 | Approve 60 families of five fictional prompts with four strata. Allocate five families per stratum to development and ten to test, for 100/200 prompts. Reserve separate groups for optional training. Resolve any cross-split similarity flags and check representation of all five categories. |
 | TODO | **H06** | **Accept working core previews by Nov 17.** Amir with Amerta | A06–A11, H04 | Run all three detectors end to end on approved development examples. Record validation and preview evidence, including at least one kept detail, one removal and a review or error case. Treat valid poor decisions as results. Log any technical failure separately. |
 | TODO | **H07** | **Independently label and adjudicate all 300 prompts.** Rohan and Amir | H02, H05 | Each reviewer labels spans, actions and required safe facts independently. Compare exact spans and matched actions, resolve disagreements with Amerta facilitating, and save both original sets, final labels and reasons. Validate all offsets and splits. Start on approved batches early and time the first batch to plan the remaining workload. |
@@ -394,18 +394,23 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 
 ### H04 — Local model setup and runtime verification
 
-- State: IN_PROGRESS; this change documents manual local setup only. Real-model and offline-restart acceptance remain outstanding.
+- State: AGENT_REVIEW for manual setup documentation only; real-model execution and offline-restart acceptance remain outstanding, and H04 is not accepted.
 - Owner: Amir (runtime); documentation preparation agent `/root`.
-- Updated: 2026-11-17T13:40:58-05:00 (America/Toronto).
+- Updated: 2026-11-17T13:46:44-05:00 (America/Toronto).
 - Branch: `task/h04-manual-model-setup`.
 - Worktree: `/Users/amirbahadorrostami/.codex/worktrees/h04-manual-model-setup/privacy-redaction-tool`.
 - Base revision: `9a99665688a654096644506bb4f1f39ee627baaf` (`origin/main`, fetched before claim).
-- PR: pending early draft publication.
+- PR: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/17 (draft documentation/preparation PR; no model assets).
 - Scope/dependencies: A03 and H02 merged. User requests local-only model weights and manual README setup. Record installation, exact download revisions/files, local inventory/approval boundaries and probe/offline steps; no runtime implementation or model assets committed.
 - Human evidence: Amir confirmed the 20 smoke prompts/labels approved in this chat on November 17, 2026; ignored local approval binds input/label/policy hashes. This is reported approval, not independently authenticated Rohan evidence or H04 acceptance.
 - Baseline verification: full suite from the isolated checkout using the existing locked Python 3.11 environment and explicit PYTHONPATH — 291 passed/no skips.
 - Initial inventory: no model files tracked; existing ignore rules cover model-assets, weight formats and local config. Local Qwen GGUF exists; Laya download lacks the required English-root files and currently includes the typed-decisions variant. User assets are retained untouched.
 - Reviewer identity/reviewed commit: pending fresh independent review.
-- Unresolved findings: manual setup documentation not yet verified; H04 real runtimes, token budgets, backend/resource measurements and offline restart remain unverified.
-- Next action: publish draft claim, complete and validate manual README instructions, request independent documentation review; retain H04 runtime acceptance as a human follow-up.
+- Unresolved findings: documentation awaits independent review. H04 real runtimes, token budgets, backend/resource measurements and offline restart remain unverified; no model was loaded or downloaded by this documentation change.
+- Next action: fresh independent review of PR #17 at the submitted head; resolve findings, then human review of the documentation. Amir still owns actual H04 model probes and acceptance.
 - Merge revision and cleanup: not applicable yet; retain task branch/worktree for review.
+
+- Documentation verification: `PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 UV_CACHE_DIR=/tmp/privacy-h04-docs-uv-cache UV_PROJECT_ENVIRONMENT=/tmp/privacy-a09-closeout-review-3e61b43-venv uv run --locked --no-sync pytest -q -o cache_dir=/tmp/privacy-h04-docs-pytest-cache` — 291 passed/no skips. Existing locked Python 3.11 environment explicitly selects this isolated checkout; no optional model/UI packages loaded.
+- Setup validation: metadata-only `hf download --dry-run` at the documented revisions confirms seven Laya files (846.2 MB) and three Qwen files (2.5 GB); no model weights downloaded. The installed locked huggingface-hub 2.4.0 CLI accepts the explicit filename syntax.
+- Documentation checks: `/tmp/validate_h04_docs.py` validates nine shell blocks, Python inventory syntax, copy/hash/existing preflight on tiny fictional files, refusal to overwrite existing runtime directories/inventories, 25 local links/anchors, all 44 task IDs and unchanged unrelated backlog bytes. `uv lock --check --offline`, ignore checks and whitespace pass. No tracked model binaries and no source/dependency/ignore-rule changes. Documentation-only: no new product behavior or behavioral RED/GREEN cycle.
+- Correction recorded: the earlier chat download command incorrectly passed several patterns to a single-valued `--exclude` option, causing unintended files to be selected. README uses explicit file arguments and a separate English runtime directory; existing user downloads remain untouched.

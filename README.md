@@ -54,6 +54,137 @@ Extras are opt-in and each sync selects the requested set; use repeated `--extra
 
 Package installation may use the network. A01 does not download model weights or establish offline inference; H04 and A11 verify that separately. Do not run the optional install commands during an offline acceptance check.
 
+### Manual local model setup
+
+Each person running a model must install the optional runtime and download the model files on their own machine. Model weights stay under the ignored `model-assets/` directory (or outside the checkout). They are not distributed through GitHub, Git LFS, the Python package, or an automatic application-startup download. The rules-only path needs neither model.
+
+Only source code, instructions, the dependency lockfile, and deliberately reviewed provenance/configuration belong in Git. Machine-specific inventories and approval records use ignored `config/local.*` files; local probe output uses ignored `runs/local-smoke/`. Never use `git add -f` to include model assets.
+
+1. **Install the locked runtimes while online.** From the repository root, on arm64 Python 3.11:
+
+   ```sh
+   uv python install 3.11
+   CMAKE_ARGS="-DGGML_METAL=on" uv sync --locked --extra laya --extra qwen
+   uv run --locked --no-sync python -c "import platform, sys; print(sys.version); print(platform.machine())"
+   ```
+
+   The architecture must be `arm64` on the study Mac. If compilation reports missing Apple developer tools, install them with `xcode-select --install`, finish installation, then retry. Request both extras together so a later sync does not remove the other runtime. These commands install software; runtime compatibility and actual acceleration remain H04 checks.
+
+2. **Download the pinned files explicitly.** These are the H04 setup candidates; they are not yet frozen or accepted runtime configurations. Both upstream model cards declare Apache-2.0 licensing. Retain the downloaded model cards and Qwen license notice locally.
+
+   | Detector | Upstream model | Immutable revision | Local runtime path |
+   | --- | --- | --- | --- |
+   | Base Laya | [convaiinnovations/laya](https://huggingface.co/convaiinnovations/laya) — English checkpoint at the repository root | `e333cb7c823cd1787276228260f56d02fbf5180b` | `model-assets/laya-english/` |
+   | Qwen | [Qwen/Qwen3-4B-GGUF](https://huggingface.co/Qwen/Qwen3-4B-GGUF) — Q4_K_M | `bc640142c66e1fdd12af0bd68f40445458f3869b` | `model-assets/qwen/Qwen3-4B-Q4_K_M.gguf` |
+
+   The `hf` executable is supplied by the locked Laya dependencies. Explicit filenames avoid downloading sibling checkpoints or relying on CLI glob-option syntax. Download Laya into a staging folder first:
+
+   ```sh
+   .venv/bin/hf download convaiinnovations/laya \
+     model.safetensors rl_agent_config.json config.json \
+     encoder/config.json tokenizer/tokenizer.json tokenizer/tokenizer_config.json README.md \
+     --revision e333cb7c823cd1787276228260f56d02fbf5180b \
+     --local-dir model-assets/downloads/laya
+
+   .venv/bin/hf download Qwen/Qwen3-4B-GGUF \
+     Qwen3-4B-Q4_K_M.gguf LICENSE README.md \
+     --revision bc640142c66e1fdd12af0bd68f40445458f3869b \
+     --local-dir model-assets/qwen
+   ```
+
+   The Laya root checkpoint already supports typed `choice` questions. The bundled `typed-decisions/` folder is a separate fine-tuned checkpoint and is not the selected baseline. Downloading only that folder does not install the English root checkpoint.
+
+3. **Prepare a dedicated Laya runtime directory.** Use a new directory for a different revision; preserve existing downloads. For this setup, `model-assets/laya-english/` must not already exist. This copy step keeps Hugging Face download metadata out of the runtime directory, where the probe inventories every file.
+
+   ```sh
+   mkdir model-assets/laya-english && \
+     mkdir model-assets/laya-english/encoder model-assets/laya-english/tokenizer && \
+     cp model-assets/downloads/laya/model.safetensors \
+        model-assets/downloads/laya/rl_agent_config.json \
+        model-assets/downloads/laya/config.json \
+        model-assets/downloads/laya/README.md model-assets/laya-english/ && \
+     cp model-assets/downloads/laya/encoder/config.json model-assets/laya-english/encoder/ && \
+     cp model-assets/downloads/laya/tokenizer/tokenizer.json \
+        model-assets/downloads/laya/tokenizer/tokenizer_config.json model-assets/laya-english/tokenizer/
+   ```
+
+4. **Hash and inventory the local files.** Run this explicitly after the copies complete. It creates two local inventories, refuses to overwrite existing inventories, and runs the probe's existing asset preflight. It does not download or load a model. On repeat setup, inspect the existing inventories rather than overwriting evidence from earlier runs.
+
+   ```sh
+   uv run --locked --no-sync python - <<'PY'
+   import hashlib
+   import json
+   from pathlib import Path
+   from redact.smoke_probe import verify_assets
+
+   setups = [
+       ("laya", "convaiinnovations/laya", "e333cb7c823cd1787276228260f56d02fbf5180b",
+        Path("model-assets/laya-english"), Path("config/local.laya-assets.json")),
+       ("qwen", "Qwen/Qwen3-4B-GGUF", "bc640142c66e1fdd12af0bd68f40445458f3869b",
+        Path("model-assets/qwen/Qwen3-4B-Q4_K_M.gguf"), Path("config/local.qwen-assets.json")),
+   ]
+   for detector, repo, revision, model, output in setups:
+       root = model if detector == "laya" else model.parent
+       files = sorted(root.rglob("*")) if detector == "laya" else [model]
+       assets = []
+       for path in files:
+           if path.is_symlink():
+               raise ValueError("Use regular local files, not symlinks")
+           if not path.is_file():
+               continue
+           relative = path.relative_to(root).as_posix()
+           with path.open("rb") as stream:
+               digest = hashlib.file_digest(stream, "sha256").hexdigest()
+           assets.append({
+               "asset_id": f"{detector}:{relative}", "kind": "model",
+               "source": f"https://huggingface.co/{repo}/resolve/{revision}/{relative}",
+               "revision": revision, "filename": relative,
+               "license": "Apache-2.0", "sha256": digest,
+           })
+       with output.open("x", encoding="utf-8") as stream:
+           json.dump({"schema_version": "1", "assets": assets}, stream, indent=2)
+           stream.write("\n")
+       verify_assets(output, model, detector)
+       print(f"{detector}: verified {len(assets)} inventoried files")
+   PY
+   ```
+
+   The inventory records the selected upstream revision and hashes of your actual local bytes. Preflight detects later local changes; it does not independently authenticate the recorded source/license. Preserve setup provenance and verify hashes again before a frozen run. Laya runtime changes to tokenizer/configuration files will fail the post-run hash check; investigate and document them rather than silently regenerating the inventory.
+
+5. **Run the fictional development probes.** First obtain and record the required human smoke-label approval, bound to the exact input, labels and policy hashes, following [the approval procedure](docs/smoke-probes.md#human-approval-before-predictions). Approval is a separate local assertion; do not change the tracked label bundle's DRAFT metadata to bypass it. An approval record is not supplied to new collaborators automatically.
+
+   ```sh
+   mkdir -p runs/local-smoke
+   uv run --locked --no-sync python -m redact.smoke_probe run \
+     --detector laya --model "$(pwd)/model-assets/laya-english" \
+     --assets config/local.laya-assets.json --approval config/local.smoke-approval.json \
+     --device mps --max-len 4096 --head-max-len 192 \
+     --output runs/local-smoke/laya-mps.jsonl
+
+   uv run --locked --no-sync python -m redact.smoke_probe run \
+     --detector qwen --model "$(pwd)/model-assets/qwen/Qwen3-4B-Q4_K_M.gguf" \
+     --assets config/local.qwen-assets.json --approval config/local.smoke-approval.json \
+     --n-gpu-layers -1 --n-ctx 4096 --max-tokens 512 \
+     --output runs/local-smoke/qwen-metal.jsonl
+   ```
+
+   These token limits are proposed probe settings, not a measured supported envelope. Output files are never overwritten: choose a new filename for every rerun. Inspect response shape, token budgets/truncation, errors, actual backend, load time and memory; a zero exit status establishes structural checks, not accuracy or H04 acceptance. CPU retries must be explicit (`--device cpu` or `--n-gpu-layers 0`) and use separate output names. See [probe evidence and exit statuses](docs/smoke-probes.md#evidence-and-exit-statuses).
+
+6. **Verify the offline restart and Git boundary.** After setup, stop the model processes, block outbound networking, start fresh processes, and repeat both probes with new output filenames. Do not run dependency installation or download commands during this check. Record the actual networking control used, backend/fallback, measurements and failures for Amir's H04 acceptance. Probe offline environment flags alone do not prove network isolation.
+
+   Before committing any setup-related documentation or configuration, check:
+
+   ```sh
+   git check-ignore model-assets/laya-english/model.safetensors \
+     model-assets/qwen/Qwen3-4B-Q4_K_M.gguf \
+     config/local.laya-assets.json config/local.qwen-assets.json
+   git ls-files '*.gguf' '*.safetensors' '*.pt' '*.pth' model-assets/ models/ checkpoints/
+   git diff --cached --stat
+   ```
+
+   The first command should list all four ignored paths; the second should print nothing. Inspect the staged diff and commit only intended source/documentation/configuration. Ignore rules do not remove files already tracked by Git. Missing assets are a setup error; do not add automatic downloads or silently replace a requested model with rules.
+
+
 ### Reproducible dependencies and distributions
 
 `uv.lock` pins resolved dependencies, including optional extras. Use `--locked` for normal work so a stale lock fails rather than silently updating. This scaffold was tested with uv 0.11.11 and arm64 CPython 3.11.15.
@@ -84,6 +215,8 @@ See [shared contracts](docs/shared-contracts.md) for record fields, validation A
 ### Development smoke probes
 
 A03 supplies 20 fictional prompts, separate proposed labels and standalone local Laya/Qwen probe commands. Validate without models using `uv run --locked python -m redact.smoke_probe validate`. Follow [smoke probe instructions](docs/smoke-probes.md) for Rohan label review, local asset inventory and H04 runtime checks. Model compatibility and human label approval are not established by agent tests.
+
+The [local runtime feasibility record](docs/local-runtime-verification.md) reports actual H04 probes and their limitations; it does not establish detector accuracy or human acceptance. Validated Qwen findings also include [code-derived per-finding sentence context](docs/finding-context.md) for review.
 
 ### Scanner and rules baseline
 

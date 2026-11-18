@@ -1,0 +1,346 @@
+{
+  "schema_version": "1",
+  "purpose": "H04 fictional development runtime feasibility; not detector accuracy or human acceptance",
+  "recorded_at": "2026-11-17T14:07:13-05:00",
+  "environment": {
+    "platform": "macOS 26.6.2 arm64",
+    "hardware": "Apple M2 Max, 32 GB unified memory",
+    "python": "3.11.15",
+    "packages": {
+      "laya": "0.4.31",
+      "llama-cpp-python": "0.3.36",
+      "torch": "2.15.0",
+      "transformers": "5.22.2",
+      "huggingface-hub": "2.4.0"
+    }
+  },
+  "inputs_sha256": "372f380f1c0cd856833616be203744f953b8da1491cca6910a9acb494f1ac0b5",
+  "labels_sha256": "ff1a93f20c41d683273262f0821752a1f2be887b07c0bf69c9676de6960025f0",
+  "policy_revision": "eb04171b42caef2f93ad84af061dbec459962ef80998683fdc93bbd7b4da0d80",
+  "network_control": {
+    "profile": "(version 1)(allow default)(deny network*)",
+    "verification": "Loopback connect denied with EPERM; repeated in backend diagnostics",
+    "scope": "fresh probe/diagnostic processes and descendants, not whole-host traffic capture or OS reboot"
+  },
+  "assets": {
+    "laya": [
+      {
+        "asset_id": "laya:model.safetensors",
+        "kind": "model",
+        "source": "https://huggingface.co/convaiinnovations/laya/resolve/e333cb7c823cd1787276228260f56d02fbf5180b/model.safetensors",
+        "revision": "e333cb7c823cd1787276228260f56d02fbf5180b",
+        "filename": "model.safetensors",
+        "license": "Apache-2.0",
+        "sha256": "891102d372688fc2a094dac56a384bc537b87c63f21f9f3dac0be2b7cbc8d86c"
+      },
+      {
+        "asset_id": "laya:rl_agent_config.json",
+        "kind": "model",
+        "source": "https://huggingface.co/convaiinnovations/laya/resolve/e333cb7c823cd1787276228260f56d02fbf5180b/rl_agent_config.json",
+        "revision": "e333cb7c823cd1787276228260f56d02fbf5180b",
+        "filename": "rl_agent_config.json",
+        "license": "Apache-2.0",
+        "sha256": "ae287b56bbcf5f8c4f4541ae9dfd00c914c4c48b940b8398c3058af37ba92bbd"
+      },
+      {
+        "asset_id": "laya:config.json",
+        "kind": "model",
+        "source": "https://huggingface.co/convaiinnovations/laya/resolve/e333cb7c823cd1787276228260f56d02fbf5180b/config.json",
+        "revision": "e333cb7c823cd1787276228260f56d02fbf5180b",
+        "filename": "config.json",
+        "license": "Apache-2.0",
+        "sha256": "7add7c041b53f7091e65908553af79ab3f077946e5f2312d510ae13b17c7c134"
+      },
+      {
+        "asset_id": "laya:encoder/config.json",
+        "kind": "model",
+        "source": "https://huggingface.co/convaiinnovations/laya/resolve/e333cb7c823cd1787276228260f56d02fbf5180b/encoder/config.json",
+        "revision": "e333cb7c823cd1787276228260f56d02fbf5180b",
+        "filename": "encoder/config.json",
+        "license": "Apache-2.0",
+        "sha256": "bf3ab80598fdccf414855a2ce80f22859e4492d06ca8a62ddd1cfb63972f8979"
+      },
+      {
+        "asset_id": "laya:tokenizer/tokenizer.json",
+        "kind": "model",
+        "source": "https://huggingface.co/convaiinnovations/laya/resolve/e333cb7c823cd1787276228260f56d02fbf5180b/tokenizer/tokenizer.json",
+        "revision": "e333cb7c823cd1787276228260f56d02fbf5180b",
+        "filename": "tokenizer/tokenizer.json",
+        "license": "Apache-2.0",
+        "sha256": "6c8aaa9a542084f2457eab775d4eeb51f92a70c0fd9de28d5edb0ddec3c08d30"
+      },
+      {
+        "asset_id": "laya:tokenizer/tokenizer_config.json",
+        "kind": "model",
+        "source": "https://huggingface.co/convaiinnovations/laya/resolve/e333cb7c823cd1787276228260f56d02fbf5180b/tokenizer/tokenizer_config.json",
+        "revision": "e333cb7c823cd1787276228260f56d02fbf5180b",
+        "filename": "tokenizer/tokenizer_config.json",
+        "license": "Apache-2.0",
+        "sha256": "50044de60daaa73df97d262e15a40d4faf0160e7d742df64b377877a1320dd12"
+      },
+      {
+        "asset_id": "laya:README.md",
+        "kind": "model",
+        "source": "https://huggingface.co/convaiinnovations/laya/resolve/e333cb7c823cd1787276228260f56d02fbf5180b/README.md",
+        "revision": "e333cb7c823cd1787276228260f56d02fbf5180b",
+        "filename": "README.md",
+        "license": "Apache-2.0",
+        "sha256": "135828ba3ae068893a419f4498cff10a0b37097c85130142573069ba3ade7876"
+      }
+    ],
+    "qwen": [
+      {
+        "asset_id": "qwen:Qwen3-4B-Q4_K_M.gguf",
+        "kind": "model",
+        "source": "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf",
+        "revision": "bc640142c66e1fdd12af0bd68f40445458f3869b",
+        "filename": "Qwen3-4B-Q4_K_M.gguf",
+        "license": "Apache-2.0",
+        "sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "detector": "laya",
+      "local_evidence_file": "laya-mps-netblocked-first.jsonl",
+      "sha256": "da0e4e460dd2b15dcac5fbfa544b2bfbef0ae55add46dee64323d7a2cba996d9",
+      "started_at": "2026-11-17T19:02:37.217116+00:00",
+      "probe_code_sha256": "4be7681283d582c49e02d9a82523e62a2f99e8a5d4bfe4f1ce5847c77c3da3cc",
+      "settings": {
+        "device": "mps",
+        "n_ctx": 4096,
+        "max_len": 4096,
+        "head_max_len": 192,
+        "max_tokens": 512,
+        "n_gpu_layers": 0,
+        "temperature": 0,
+        "seed": 0
+      },
+      "status_counts": {
+        "COMPLETE": 25,
+        "SKIPPED_NO_CANDIDATES": 1
+      },
+      "footer": {
+        "record_type": "end",
+        "status": "COMPLETE",
+        "attempts": 25,
+        "errors": 0,
+        "load_seconds": 17.98886566600413,
+        "elapsed_seconds": 37.390248583003995,
+        "process_peak_rss": 2938175488,
+        "process_peak_rss_unit": "bytes"
+      },
+      "action_counts": {
+        "KEEP": 24,
+        "REVIEW": 1
+      },
+      "input_tokens_min_max": [
+        2513,
+        2569
+      ],
+      "state_tokens_min_max": [
+        2460,
+        2516
+      ],
+      "reported_dropped_state_tokens": 0,
+      "reported_truncated": 0,
+      "reported_devices": {
+        "mps": 25
+      }
+    },
+    {
+      "detector": "laya",
+      "local_evidence_file": "laya-mps-netblocked-restart.jsonl",
+      "sha256": "a6c3054580ff54454e340ebbc07ad5852d4df8eb1221065af459090bd43d8ff8",
+      "started_at": "2026-11-17T19:04:06.120421+00:00",
+      "probe_code_sha256": "4be7681283d582c49e02d9a82523e62a2f99e8a5d4bfe4f1ce5847c77c3da3cc",
+      "settings": {
+        "device": "mps",
+        "n_ctx": 4096,
+        "max_len": 4096,
+        "head_max_len": 192,
+        "max_tokens": 512,
+        "n_gpu_layers": 0,
+        "temperature": 0,
+        "seed": 0
+      },
+      "status_counts": {
+        "COMPLETE": 25,
+        "SKIPPED_NO_CANDIDATES": 1
+      },
+      "footer": {
+        "record_type": "end",
+        "status": "COMPLETE",
+        "attempts": 25,
+        "errors": 0,
+        "load_seconds": 6.916980791997048,
+        "elapsed_seconds": 24.988205499990727,
+        "process_peak_rss": 2935046144,
+        "process_peak_rss_unit": "bytes"
+      },
+      "action_counts": {
+        "KEEP": 24,
+        "REVIEW": 1
+      },
+      "input_tokens_min_max": [
+        2513,
+        2569
+      ],
+      "state_tokens_min_max": [
+        2460,
+        2516
+      ],
+      "reported_dropped_state_tokens": 0,
+      "reported_truncated": 0,
+      "reported_devices": {
+        "mps": 25
+      }
+    },
+    {
+      "detector": "qwen",
+      "local_evidence_file": "qwen-metal-netblocked-first.jsonl",
+      "sha256": "14c03c95739d7b0e81e404268c1e36f2bc66513a558f9c8beca524e333f91956",
+      "started_at": "2026-11-17T18:58:03.373531+00:00",
+      "probe_code_sha256": "4be7681283d582c49e02d9a82523e62a2f99e8a5d4bfe4f1ce5847c77c3da3cc",
+      "settings": {
+        "device": null,
+        "n_ctx": 4096,
+        "max_len": 4096,
+        "head_max_len": 192,
+        "max_tokens": 512,
+        "n_gpu_layers": -1,
+        "temperature": 0,
+        "seed": 0
+      },
+      "status_counts": {
+        "COMPLETE": 10,
+        "ERROR": 10
+      },
+      "footer": {
+        "record_type": "end",
+        "status": "COMPLETE_WITH_ERRORS",
+        "attempts": 20,
+        "errors": 10,
+        "load_seconds": 8.579360874995473,
+        "elapsed_seconds": 63.68853879200469,
+        "process_peak_rss": 3427581952,
+        "process_peak_rss_unit": "bytes"
+      },
+      "json_objects": 20,
+      "finish_reasons": {
+        "stop": 20
+      },
+      "prompt_tokens_min_max": [
+        2196,
+        2219
+      ],
+      "completion_tokens_min_max": [
+        6,
+        130
+      ],
+      "valid_empty_findings": 1,
+      "response_think_tags": 0,
+      "error_codes": {
+        "INVALID_RESPONSE": 10
+      }
+    },
+    {
+      "detector": "qwen",
+      "local_evidence_file": "qwen-metal-netblocked-restart.jsonl",
+      "sha256": "f682ebe149660e36cde979674ed94db624a622041cc57fde0c0d4cf8c7efc0ee",
+      "started_at": "2026-11-17T19:00:30.847274+00:00",
+      "probe_code_sha256": "4be7681283d582c49e02d9a82523e62a2f99e8a5d4bfe4f1ce5847c77c3da3cc",
+      "settings": {
+        "device": null,
+        "n_ctx": 4096,
+        "max_len": 4096,
+        "head_max_len": 192,
+        "max_tokens": 512,
+        "n_gpu_layers": -1,
+        "temperature": 0,
+        "seed": 0
+      },
+      "status_counts": {
+        "COMPLETE": 10,
+        "ERROR": 10
+      },
+      "footer": {
+        "record_type": "end",
+        "status": "COMPLETE_WITH_ERRORS",
+        "attempts": 20,
+        "errors": 10,
+        "load_seconds": 0.7909702909964835,
+        "elapsed_seconds": 55.7029735410033,
+        "process_peak_rss": 3456385024,
+        "process_peak_rss_unit": "bytes"
+      },
+      "json_objects": 20,
+      "finish_reasons": {
+        "stop": 20
+      },
+      "prompt_tokens_min_max": [
+        2196,
+        2219
+      ],
+      "completion_tokens_min_max": [
+        6,
+        130
+      ],
+      "valid_empty_findings": 1,
+      "response_think_tags": 0,
+      "error_codes": {
+        "INVALID_RESPONSE": 10
+      }
+    }
+  ],
+  "backends": {
+    "laya": {
+      "network_denial_verified": true,
+      "mps_available": true,
+      "mps_built": true,
+      "reported_device": "mps",
+      "parameter_devices": [
+        "mps:0"
+      ],
+      "cpu_fallback_count_before": 0,
+      "cpu_fallback_count_after": 0,
+      "last_fallback_reason": null,
+      "backend": "EagerBackend(installed=True)",
+      "cfg_max_len": 512,
+      "cfg_head_max_len": 192,
+      "tokenizer_model_max_length": 8192,
+      "configured_dtype": "torch.float16",
+      "mps_current_allocated_bytes": 1688613632,
+      "mps_driver_allocated_bytes": 2156527616
+    },
+    "qwen": {
+      "supports_gpu_offload": true,
+      "n_ctx": 4096,
+      "native_gpu": "Apple M2 Max",
+      "offloaded_layers": "37/37",
+      "metal_weight_buffer_mib": 2375.92,
+      "metal_kv_buffer_mib": 576.0,
+      "embedded_template_sha256": "57f1fd00f0013a2be96aa79b857391f27e23df5b5f847072b524c897e24d0361",
+      "generation_prefix": "<|im_start|>assistant\n",
+      "system_no_think_instruction": true,
+      "template_enable_thinking_false_passed": false
+    }
+  },
+  "repeatability": {
+    "laya_same_actions": 25,
+    "laya_candidates": 25,
+    "qwen_identical_response_content": 20,
+    "qwen_prompts": 20
+  },
+  "limitations": [
+    "Human runtime acceptance outstanding.",
+    "Response validity is not redaction accuracy; no gold-label scoring or overrides performed.",
+    "Laya clean input skipped because the standalone typed-choice probe has no scanner.",
+    "Qwen ten grounding errors per run are retained; reported occurrences exceed literal match counts.",
+    "MPS CPU-fallback counters are measured for one additional representative diagnostic, not instrumented for every full-run request.",
+    "Process peak RSS is not total unified/GPU memory.",
+    "Qwen system requests /no_think, but native template enable_thinking=False is not explicitly passed; no thinking tags appeared in these responses.",
+    "No held-out data or production UI/export/traffic acceptance tested."
+  ]
+}

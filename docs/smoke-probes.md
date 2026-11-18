@@ -43,6 +43,8 @@ Changing any of those files invalidates the approval record. The CLI checks the 
 
 ## Acquire and inventory local assets during H04 setup
 
+Follow the [manual local model setup in README](../README.md#manual-local-model-setup) for the selected immutable revisions, explicit download filenames, dedicated runtime directory and local inventory commands. Downloads are a manual setup step; no weights belong in Git or the Python distribution.
+
 Use the general English checkpoint `convaiinnovations/laya` and Qwen3-4B Q4_K_M GGUF. Select immutable upstream revisions, check applicable licenses and download them explicitly during setup. No checkpoint revision, license or model hash is invented by A03. Network setup and model downloads are separate from inference. Follow the project's asset inventory schema.
 
 Give each probe a separate inventory file using schema version `1`, e.g. ignored `config/local.laya-assets.json` or `config/local.qwen-assets.json`. Every entry must contain `asset_id`, `kind`=`model`, HTTPS `source`, immutable 40- or 64-character lowercase hex `revision`, `filename`, `license`, and actual file `sha256`. Filenames are relative to the Laya checkpoint directory or to the GGUF's parent directory. The Laya inventory must cover **every file** in its dedicated local checkpoint directory, including tokenizer/configuration files; keep the inventory itself outside that directory. Qwen's inventory contains exactly its single GGUF filename. Duplicate paths, symlinks, escaping paths, mutable revision names and hash mismatches fail preflight. Source/license strings remain human-verified provenance, not an automated license audit.
@@ -85,6 +87,8 @@ For explicit CPU execution use `--n-gpu-layers 0` and a new filename. The pinned
 All 20 prompts are sent independently, including the clean one. Exact quotes, one-based literal occurrences (including overlapping starts), categories and REDACT/REVIEW actions are checked. Empty findings are structurally valid; semantically wrong findings remain measured model decisions rather than execution failures. This probe does not implement shared A08/A09 detector validation, overlap resolution, rendering or export.
 
 ## Evidence and exit statuses
+
+Qwen raw responses keep their four-field findings schema. After complete grounding/validation, parsed findings additionally include [code-derived sentence context](finding-context.md); context is review metadata, not a redaction span or model-generated explanation. Invalid attempts still have no parsed result. The source fingerprint includes the context helper.
 
 Only use these commands with the fictional fixture bundle. They intentionally save raw model responses for H04 inspection. Never point them at interactive/private prompts. Output is ignored under `runs/local-smoke/`, created exclusively and flushed after each record; an existing file is never overwritten.
 

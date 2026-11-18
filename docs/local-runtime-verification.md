@@ -1,6 +1,6 @@
 # Local runtime feasibility verification
 
-This H04 record covers the real pinned runtimes on November 17, 2026. It accompanies the [manual setup](../README.md#manual-local-model-setup), [probe procedure](smoke-probes.md), and [curated summary](../runs/archive/local-runtime-feasibility/summary.json). Human H04 acceptance is outstanding. These are development probes, not a detector-accuracy comparison or a frozen experiment.
+This H04 record covers the real pinned runtimes on November 17, 2026. It accompanies the [manual setup](../README.md#manual-local-model-setup), [probe procedure](smoke-probes.md), and [curated summary](../runs/archive/local-runtime-feasibility/summary.json). Amir merged [PR #17](https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/17) on November 18; integrated verification and cleanup are tracked in the [H04 backlog](project-backlog.md#h04--local-model-setup-and-runtime-verification). See the [runtime/study handoff](runtime-study-handoff.md) for the retained architecture, report boundaries and remaining tasks. These are development probes, not a detector-accuracy comparison or a frozen experiment.
 
 ## Environment and provenance
 
@@ -91,4 +91,4 @@ The [curated JSON summary](../runs/archive/local-runtime-feasibility/summary.jso
 
 Local evidence filenames are `laya-mps-netblocked-first.jsonl`, `laya-mps-netblocked-restart.jsonl`, `qwen-metal-netblocked-first.jsonl`, and `qwen-metal-netblocked-restart.jsonl`, under `runs/local-smoke/`. Backend/rendering diagnostics are retained beside them. These are feasibility records, not the A14 frozen archive format.
 
-Amir must review and accept the actual runtime evidence. A07 can use the observed Laya response shape and usage fields; A08 must preserve Qwen grounding errors and make occurrence semantics clear in its development serializer. Shared preview/export acceptance, scanner coverage, benchmark accuracy, final token limits and H09 traffic checks remain outstanding. Do not silently switch checkpoints, repair model quotations, replace failures with rules, or mark H04 DONE from unit tests alone.
+Amir merged the reviewed runtime work; that does not accept later adapter/UI behavior, benchmark labels or H09. A07 can use the observed Laya response shape and usage fields; A08 must preserve Qwen grounding errors and make occurrence semantics clear in its development serializer. Shared preview/export acceptance, scanner coverage, benchmark accuracy, final token limits and H09 traffic checks remain outstanding. Do not silently switch checkpoints, repair model quotations, replace failures with rules, or mark H04 DONE from unit tests alone.

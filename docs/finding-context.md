@@ -38,6 +38,12 @@ Sentence boundaries use a deterministic English display heuristic: `.?!` with cl
 
 Only outer separator whitespace is trimmed. Interior characters, combining marks and punctuation are sliced directly from the original text without normalization. A grounded span consisting solely of inter-sentence separator whitespace can have an empty context array. Ambiguous abbreviations, initials and ellipses can be segmented differently from a human; the helper is not a linguistic or privacy classifier. Its boundaries affect display metadata only.
 
+## Study, review and timing
+
+Automated scoring ignores context and uses original evidence/actions/removal unions. Comparative human assessment must omit context consistently or derive/present it equivalently for all methods while retaining blinding. Source sentences are not a model rationale. Freeze that presentation choice before held-out inspection.
+
+Prespecify whether display derivation belongs in timing; include equivalent work for every detector or exclude display work consistently. Current probe elapsed time includes validation/context and warmup; no isolated context-overhead measurement is claimed. See the [runtime/study handoff](runtime-study-handoff.md) for the retained architecture, failure accounting and downstream tasks. Sentence-ID/shared-indexing and repair alternatives were declined; this field does not implement them.
+
 ## Evidence and compatibility
 
 Existing raw runs and curated summaries retain their original parsed formats. New probe source fingerprints concatenate `smoke_probe.py`, `smoke.py` and `context.py` in that order, so changes to extraction are reproducible. No model assets or inference settings change for this feature.

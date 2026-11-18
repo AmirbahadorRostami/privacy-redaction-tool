@@ -27,6 +27,7 @@ The evaluation lead owns data policy, annotation and scoring. The runtime lead o
 src/redact/contracts.py        actions, spans, status, manifest records
 src/redact/policy.py           versioned policy and entity definitions
 src/redact/scanner.py          deterministic candidate discovery
+src/redact/context.py          exact-source display context (probe helper exists)
 src/redact/detectors/rules.py  standard-library-only context rules
 src/redact/detectors/laya.py   candidate-by-candidate typed decisions
 src/redact/detectors/qwen.py   full-prompt extraction and grounding
@@ -44,6 +45,8 @@ tests/                        contract, adapter, workflow and metric fixtures
 runs/<run_id>/                manifests, predictions, metrics and plots
 ```
 
+The map includes planned modules as well as implemented ones; the [backlog](project-backlog.md) is authoritative for delivery state. Standalone `smoke.py`/`smoke_probe.py` provide the current H04 model probes, not completed model adapters.
+
 Use an arm64 Python 3.11 environment. Keep local model dependencies optional so the rules-only command can run with the standard library. Model assets belong in a separate local directory. Save an installation lockfile for the tested combination and record each artifact's upstream revision, license and SHA-256.
 
 <!-- PAGEBREAK -->
@@ -57,6 +60,8 @@ Use an arm64 Python 3.11 environment. Keep local model dependencies optional so 
 - [ ] Verify that importing and running the rules adapter with both model directories hidden succeeds. Build a CLI smoke report with pass/fail, error code, expected shape and actual counts for each adapter.
 
 **Done when** all three paths execute the smoke set or the team has identified a specific blocking failure and followed the HLD contingency. Technical feasibility means executable, inspectable output. Disappointing privacy performance is a study result.
+
+**H04 handoff after PR #17 merge (November 18).** Real pinned Laya/Qwen probes and repeated network-denied processes are recorded in the [runtime verification](local-runtime-verification.md); [runtime/study handoff](runtime-study-handoff.md) consolidates decisions. Laya produced 25 typed choices with no truncation; its candidate-free prompt was skipped. Clarified Qwen instructions passed 18/20 responses with two retained occurrence errors. These observations do not complete the combined checklist above: final adapters/scanner coverage, universal token limits, template thinking control, clear/reset and H09 client/server checks remain outstanding. Preserve the actual outputs; poor valid decisions are study results. Do not infer optional-training GO from runtime feasibility.
 
 ### Milestone 2. Create the benchmark and policy
 
@@ -79,6 +84,7 @@ Use an arm64 Python 3.11 environment. Keep local model dependencies optional so 
 | Scanner and rules | Propose email, phone, name, address and date candidates with bounded patterns and context cues. Version each rule. Produce REDACT, KEEP or REVIEW. Test personal contact vs public helpdesk, birthday vs deadline, street address with unit, and unrecognized formats. Save candidate coverage by category. |
 | System 1 | Pass scanner candidates to Laya using one serializer for the original text, marked occurrence, policy and fixed action definitions. Reuse the serializer for training export. Load the pinned general English checkpoint for the baseline. Check that an unknown response, tokenizer overflow or model error blocks the whole result. Log candidate counts and error codes in synthetic runs. |
 | Generative LLM | Give Qwen the full prompt and policy. Ask for exact quote, one-based occurrence, category and action. Validate the complete array and ground every quote. Test hallucinated text, out-of-range occurrence, JSON truncation, two identical dates with different roles, and a valid empty response. |
+| Parsed review metadata | Retain the probe's code-derived per-finding context after complete validation; keep it separate from shared evidence spans and raw Qwen schema. Future A08/A10 consumers must preserve error/null boundaries, source revision, privacy and legacy parsed archives. Do not add sentence IDs, shared indexing, scanner candidates for Qwen or output repair. See the [context contract](finding-context.md). |
 | Reproducibility | Save a manifest identifying installed code, checkpoint hashes, policy, scanner, prompt template, grammar, seed, token limits, hardware and timing settings. Repeating a fixture must preserve offsets. Record model decision variation if observed. |
 
 **Example adapter output.** For “Born May 12. Due June 3.” a generative record with quote “May 12”, occurrence 1, category DOB and action REDACT must resolve to [5,11). A reported quote “May 13” fails validation. An empty array is structurally valid and will score as a missed birthday. The generative adapter must discover text from the original prompt even if the scanner would have missed it.
@@ -128,7 +134,7 @@ Give the evaluator synthetic fixtures with known answers before any large run. I
 
 - [ ] Compute raw counts at prompt level, including detector identity, data split, stratum, family and type. Use the union of removed original character positions, never substring searches in masked output. Retain the complete-case intersection across methods for paired comparisons.
 - [ ] Implement the HLD primary rates, full-test bounds, secondary workflow rates and per-category tables. Include error and review counts on every detector summary. Ensure a method that blocks all prompts has zero automatic export coverage.
-- [ ] Add a blinded manual rubric for 30 test prompts, selected before inspecting outputs (8, 8, 7 and 7 across the four strata). Hide detector name, randomize output order, retain missing outputs as missing, and save both ratings. Report agreement before adjudication.
+- [ ] Add a blinded manual rubric for 30 test prompts, selected before inspecting outputs (8, 8, 7 and 7 across the four strata). Hide detector name, randomize output order, retain missing outputs as missing, and save both ratings. Prespecify equivalent source-context presentation for all methods, or omit context consistently; derived context is not a model rationale. Report agreement before adjudication.
 - [ ] Run an end-to-end development pilot. Inspect scanner misses, wrong actions, grounding failures, conflicting spans and over-redacted safe details. Revise the policy and adapters using development data only. Keep a versioned change log. Freeze the policy, labels, scanner, model versions, settings and evaluation protocol by November 24. Verify that every eligible trained checkpoint matches the frozen baseline's scanner and policy.
 
 ### Milestone 6. Execute the comparison
@@ -146,7 +152,7 @@ streamlit run app.py --server.address 127.0.0.1
 - [ ] Run the frozen core quality evaluation serially for `rules`, `laya-base` and `qwen`. Check for exactly 600 unique attempted configuration/prompt records, explicit failures, and the expected dataset and model hashes.
 - [ ] If the stretch is eligible, run `python -m redact.cli evaluate --split test --config config/stretch-frozen.yaml` as a separate batch on the same 200 prompts. Expect 600 additional attempted records across the three trained seeds.
 - [ ] Archive core and eligible stretch predictions before joining test labels.
-- [ ] Run timings on 60 prespecified prompts (15 per stratum), three repetitions, three detectors: 540 warm attempts. Rotate order, record initial load separately and include the entire detector pipeline. Report timeouts with a separate count and declared timeout limit.
+- [ ] Run timings on 60 prespecified prompts (15 per stratum), three repetitions, three detectors: 540 warm attempts. Rotate order, record initial load separately and include the entire detector pipeline. Prespecify display-context inclusion/exclusion consistently across methods, as required by the HLD; current smoke timing does not isolate its overhead. Report timeouts with a separate count and declared timeout limit.
 - [ ] Compute pairwise rate differences with family-clustered bootstrap intervals, as defined in the HLD. Plot privacy exposure against required-detail damage, labeling the number of valid previews and automatically exportable prompts. Attach the CSV underlying each chart.
 - [ ] For a completed stretch run, pair each seed with archived base Laya predictions, verify matching frozen inputs and pipeline settings, and report the paired rates, coverage, failure bounds and family-level intervals for every seed. Keep seed replicates separate from the core record count and from the number of independent test prompts.
 
@@ -155,6 +161,8 @@ streamlit run app.py --server.address 127.0.0.1
 ### Milestone 7. Interpret, reproduce and present
 
 **Report the actual comparison.** Describe the policy, benchmark composition, hardware and each detector's inputs. Give counts as well as percentages. Lead with residual exposure and required-detail damage. Follow with valid-preview coverage, review requests, errors, prompt-level leakage and median/p95 warm latency. Compare the configurations as systems. Use the scanner coverage and conditional action tables to explain which component caused a miss.
+
+**Report the H04 interface and feasibility findings.** Use the [runtime/study handoff](runtime-study-handoff.md) to distinguish runtime execution, JSON/grounding validity and policy quality. Describe context as code-derived review metadata; retain the two known development occurrence failures and the prompt-guidance change. Preserve attempted denominators and frozen configuration identities, and do not present smoke counts as held-out accuracy.
 
 **Report the stretch outcome.** Include the checkpoint decision and any no-go or incomplete status. For a completed extension, report the training effort, source and recipe manifest, checkpoint hashes and before/after results for each seed. Include unchanged results and regressions. Describe conclusions in terms of the tested adaptation and its data, hardware and benchmark.
 

@@ -35,6 +35,8 @@ The inspected schemas do not supply the full combination of our three actions an
 
 This reduces drafting and span-marking effort. The amount saved is not yet measured. Time the first 100-decision audit and estimate remaining work from the observed correction rate and minutes per example before expanding the sample.
 
+**H04 context metadata.** The [runtime/study handoff](runtime-study-handoff.md) retains the existing architecture and dataset allocation. Sentences extracted around validated model findings are display metadata, not source annotations, policy labels or independent human judgments. They do not replace annotation/adjudication or resolve ambiguous imported entities. Keep gold/provenance outside detector payloads and retain the partition-before-expansion procedure below. H04 adds no dataset audit or training-feasibility evidence.
+
 ## Proposed data conversion
 
 1. **Pin and inventory.** Record repository ID, immutable revision, file hashes, original split, license text, source row ID, schema and actual counts. Use only one primary source initially to keep ingestion manageable. Preserve attribution and record modifications when distributing derived material.

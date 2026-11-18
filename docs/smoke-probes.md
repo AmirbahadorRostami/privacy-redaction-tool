@@ -98,6 +98,10 @@ Exit `0` means all attempted responses passed structural checks; it is not model
 
 For H04, inspect typed-choice fields, full serialized token budgets/truncation, real raw response shape, constrained JSON/finish reasons, backend, initial load, memory and errors. Repeat after an offline restart. Have Rohan approve labels before looking at predictions; keep human approval/runtime evidence separate from agent unit tests. Models/weights were not run as part of A03; optional-runtime tests use controlled fakes at the loading boundary only.
 
+## H04 results and retained scope
+
+Actual pinned runtime results and limitations are in the [runtime record](local-runtime-verification.md); the [study handoff](runtime-study-handoff.md) consolidates downstream requirements after PR #17 merge. The instruction clarification changed Qwen validity from 10/20 to 18/20 on these development inputs. The two remaining occurrence errors stay whole-response errors; no output repair or sentence-ID/shared-indexing protocol is added. The derived context field is post-validation metadata and does not change raw predictions, redaction spans or automated scoring. These commands remain development probes, not completed model adapters or the frozen evaluation runner.
+
 ## Implementation references
 
 - Laya 0.4.31 package source inspected during A03; [upstream agent API](https://github.com/NandhaKishorM/laya/blob/main/laya/agent.py). Runtime compatibility still requires the pinned package and real checkpoint in H04.

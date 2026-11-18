@@ -1,0 +1,232 @@
+{
+  "schema_version": "1",
+  "purpose": "Approved H04 Qwen occurrence-instruction development follow-up; response validity only, not accuracy or held-out performance",
+  "recorded_at": "2026-11-17T15:15:26-05:00",
+  "changed_variable": "Qwen system instructions: per-exact-quote occurrence definition and two fictional examples",
+  "unchanged_controls": {
+    "inputs_sha256": "372f380f1c0cd856833616be203744f953b8da1491cca6910a9acb494f1ac0b5",
+    "labels_sha256": "ff1a93f20c41d683273262f0821752a1f2be887b07c0bf69c9676de6960025f0",
+    "policy_revision": "eb04171b42caef2f93ad84af061dbec459962ef80998683fdc93bbd7b4da0d80",
+    "assets": [
+      {
+        "asset_id": "qwen:Qwen3-4B-Q4_K_M.gguf",
+        "kind": "model",
+        "source": "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf",
+        "revision": "bc640142c66e1fdd12af0bd68f40445458f3869b",
+        "filename": "Qwen3-4B-Q4_K_M.gguf",
+        "license": "Apache-2.0",
+        "sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5"
+      }
+    ],
+    "settings": {
+      "device": null,
+      "n_ctx": 4096,
+      "max_len": 4096,
+      "head_max_len": 192,
+      "max_tokens": 512,
+      "n_gpu_layers": -1,
+      "temperature": 0,
+      "seed": 0
+    },
+    "packages": {
+      "laya": "0.4.31",
+      "llama-cpp-python": "0.3.36"
+    }
+  },
+  "network_control": "All four runs use separate processes under (version 1)(allow default)(deny network*)",
+  "baseline_runs": [
+    {
+      "local_evidence_file": "qwen-metal-netblocked-first.jsonl",
+      "sha256": "14c03c95739d7b0e81e404268c1e36f2bc66513a558f9c8beca524e333f91956",
+      "started_at": "2026-11-17T18:58:03.373531+00:00",
+      "probe_code_sha256": "4be7681283d582c49e02d9a82523e62a2f99e8a5d4bfe4f1ce5847c77c3da3cc",
+      "status_counts": {
+        "COMPLETE": 10,
+        "ERROR": 10
+      },
+      "error_prompt_ids": [
+        "smoke-03",
+        "smoke-04",
+        "smoke-07",
+        "smoke-08",
+        "smoke-09",
+        "smoke-16",
+        "smoke-17",
+        "smoke-18",
+        "smoke-19",
+        "smoke-20"
+      ],
+      "validation_reasons": {
+        "Invalid quotation occurrence": 10
+      },
+      "json_objects": 20,
+      "finish_reasons": {
+        "stop": 20
+      },
+      "prompt_tokens_min_max": [
+        2196,
+        2219
+      ],
+      "completion_tokens_min_max": [
+        6,
+        130
+      ],
+      "footer": {
+        "record_type": "end",
+        "status": "COMPLETE_WITH_ERRORS",
+        "attempts": 20,
+        "errors": 10,
+        "load_seconds": 8.579360874995473,
+        "elapsed_seconds": 63.68853879200469,
+        "process_peak_rss": 3427581952,
+        "process_peak_rss_unit": "bytes"
+      }
+    },
+    {
+      "local_evidence_file": "qwen-metal-netblocked-restart.jsonl",
+      "sha256": "f682ebe149660e36cde979674ed94db624a622041cc57fde0c0d4cf8c7efc0ee",
+      "started_at": "2026-11-17T19:00:30.847274+00:00",
+      "probe_code_sha256": "4be7681283d582c49e02d9a82523e62a2f99e8a5d4bfe4f1ce5847c77c3da3cc",
+      "status_counts": {
+        "COMPLETE": 10,
+        "ERROR": 10
+      },
+      "error_prompt_ids": [
+        "smoke-03",
+        "smoke-04",
+        "smoke-07",
+        "smoke-08",
+        "smoke-09",
+        "smoke-16",
+        "smoke-17",
+        "smoke-18",
+        "smoke-19",
+        "smoke-20"
+      ],
+      "validation_reasons": {
+        "Invalid quotation occurrence": 10
+      },
+      "json_objects": 20,
+      "finish_reasons": {
+        "stop": 20
+      },
+      "prompt_tokens_min_max": [
+        2196,
+        2219
+      ],
+      "completion_tokens_min_max": [
+        6,
+        130
+      ],
+      "footer": {
+        "record_type": "end",
+        "status": "COMPLETE_WITH_ERRORS",
+        "attempts": 20,
+        "errors": 10,
+        "load_seconds": 0.7909702909964835,
+        "elapsed_seconds": 55.7029735410033,
+        "process_peak_rss": 3456385024,
+        "process_peak_rss_unit": "bytes"
+      }
+    }
+  ],
+  "clarified_prompt_runs": [
+    {
+      "local_evidence_file": "qwen-metal-occurrence-guidance-first.jsonl",
+      "sha256": "82f86bec61346cefa0e61abffe4a4bd02ddb4aa08ec1c01f647fffc72e1b861c",
+      "started_at": "2026-11-17T20:11:27.116756+00:00",
+      "probe_code_sha256": "0fb6618f6e141a4c550506fce233cddc0500fdf51188875237d4096efc5bc3e6",
+      "status_counts": {
+        "COMPLETE": 18,
+        "ERROR": 2
+      },
+      "error_prompt_ids": [
+        "smoke-17",
+        "smoke-20"
+      ],
+      "validation_reasons": {
+        "Invalid quotation occurrence": 2
+      },
+      "json_objects": 20,
+      "finish_reasons": {
+        "stop": 20
+      },
+      "prompt_tokens_min_max": [
+        2501,
+        2524
+      ],
+      "completion_tokens_min_max": [
+        6,
+        103
+      ],
+      "footer": {
+        "record_type": "end",
+        "status": "COMPLETE_WITH_ERRORS",
+        "attempts": 20,
+        "errors": 2,
+        "load_seconds": 1.0184039159939857,
+        "elapsed_seconds": 53.07429854100337,
+        "process_peak_rss": 3469213696,
+        "process_peak_rss_unit": "bytes"
+      }
+    },
+    {
+      "local_evidence_file": "qwen-metal-occurrence-guidance-restart.jsonl",
+      "sha256": "3b604c41a0de9a2645235b2002219151669b8beab621e49c4b156baef78ef69c",
+      "started_at": "2026-11-17T20:12:44.119340+00:00",
+      "probe_code_sha256": "0fb6618f6e141a4c550506fce233cddc0500fdf51188875237d4096efc5bc3e6",
+      "status_counts": {
+        "COMPLETE": 18,
+        "ERROR": 2
+      },
+      "error_prompt_ids": [
+        "smoke-17",
+        "smoke-20"
+      ],
+      "validation_reasons": {
+        "Invalid quotation occurrence": 2
+      },
+      "json_objects": 20,
+      "finish_reasons": {
+        "stop": 20
+      },
+      "prompt_tokens_min_max": [
+        2501,
+        2524
+      ],
+      "completion_tokens_min_max": [
+        6,
+        103
+      ],
+      "footer": {
+        "record_type": "end",
+        "status": "COMPLETE_WITH_ERRORS",
+        "attempts": 20,
+        "errors": 2,
+        "load_seconds": 0.7762863329990068,
+        "elapsed_seconds": 53.041275165989646,
+        "process_peak_rss": 3473506304,
+        "process_peak_rss_unit": "bytes"
+      }
+    }
+  ],
+  "improved_prompt_ids": [
+    "smoke-03",
+    "smoke-04",
+    "smoke-07",
+    "smoke-08",
+    "smoke-09",
+    "smoke-16",
+    "smoke-18",
+    "smoke-19"
+  ],
+  "newly_invalid_prompt_ids": [],
+  "clarified_repeat_identical_response_contents": 20,
+  "remaining_failure_explanation": "smoke-17 and smoke-20 still assign sentence/finding-order occurrence numbers to whole-sentence quotations that occur once. Strict validation remains unchanged and rejects them.",
+  "limitations": [
+    "Two instructional examples are fictional and distinct from the approved input fixture; no input/label/policy files changed.",
+    "This prompt was revised after inspecting development errors; all original outputs remain retained and unchanged.",
+    "Validity improvements do not establish privacy/utility accuracy or held-out generalization.",
+    "No changes to model, schema, strict grounding, sampling settings or template thinking controls."
+  ]
+}

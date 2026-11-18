@@ -43,6 +43,8 @@ Changing any of those files invalidates the approval record. The CLI checks the 
 
 ## Acquire and inventory local assets during H04 setup
 
+Follow the [manual local model setup in README](../README.md#manual-local-model-setup) for the selected immutable revisions, explicit download filenames, dedicated runtime directory and local inventory commands. Downloads are a manual setup step; no weights belong in Git or the Python distribution.
+
 Use the general English checkpoint `convaiinnovations/laya` and Qwen3-4B Q4_K_M GGUF. Select immutable upstream revisions, check applicable licenses and download them explicitly during setup. No checkpoint revision, license or model hash is invented by A03. Network setup and model downloads are separate from inference. Follow the project's asset inventory schema.
 
 Give each probe a separate inventory file using schema version `1`, e.g. ignored `config/local.laya-assets.json` or `config/local.qwen-assets.json`. Every entry must contain `asset_id`, `kind`=`model`, HTTPS `source`, immutable 40- or 64-character lowercase hex `revision`, `filename`, `license`, and actual file `sha256`. Filenames are relative to the Laya checkpoint directory or to the GGUF's parent directory. The Laya inventory must cover **every file** in its dedicated local checkpoint directory, including tokenizer/configuration files; keep the inventory itself outside that directory. Qwen's inventory contains exactly its single GGUF filename. Duplicate paths, symlinks, escaping paths, mutable revision names and hash mismatches fail preflight. Source/license strings remain human-verified provenance, not an automated license audit.
@@ -86,6 +88,8 @@ All 20 prompts are sent independently, including the clean one. Exact quotes, on
 
 ## Evidence and exit statuses
 
+Qwen raw responses keep their four-field findings schema. After complete grounding/validation, parsed findings additionally include [code-derived sentence context](finding-context.md); context is review metadata, not a redaction span or model-generated explanation. Invalid attempts still have no parsed result. The source fingerprint includes the context helper.
+
 Only use these commands with the fictional fixture bundle. They intentionally save raw model responses for H04 inspection. Never point them at interactive/private prompts. Output is ignored under `runs/local-smoke/`, created exclusively and flushed after each record; an existing file is never overwritten.
 
 Each JSONL file starts with a RUNNING header: exact input/label/policy hashes, approval assertion, verified model asset inventory, package versions, Python/platform, probe-code hash and requested settings. Attempts contain prompt/candidate IDs, raw responses, parsed predictions, reported token usage, elapsed seconds and explicit errors. Unserializable SDK objects are rejected with null raw output rather than stringified. No exception messages or tracebacks are persisted. The footer records COMPLETE, COMPLETE_WITH_ERRORS or INCOMPLETE, counts, initial load and total wall time, plus process peak RSS with its platform-dependent unit. Process RSS is not a complete measurement of unified/GPU memory. Per-request time includes first-inference warmup; it is not the later warm timing experiment.
@@ -93,6 +97,10 @@ Each JSONL file starts with a RUNNING header: exact input/label/policy hashes, a
 Exit `0` means all attempted responses passed structural checks; it is not model accuracy or H04 acceptance. Exit `1` means runtime/response failure, `2` preflight/output failure, and `130` user interruption. Ctrl-C writes an INCOMPLETE footer where Python can handle it. A native crash, forced kill or truncated file may have no footer; treat every file without a terminal footer as incomplete. No automatic timeout is implemented in this preliminary probe; interrupt a hung run and preserve its partial evidence. A14 owns atomic run manifests, resumable batches and full experiment archival.
 
 For H04, inspect typed-choice fields, full serialized token budgets/truncation, real raw response shape, constrained JSON/finish reasons, backend, initial load, memory and errors. Repeat after an offline restart. Have Rohan approve labels before looking at predictions; keep human approval/runtime evidence separate from agent unit tests. Models/weights were not run as part of A03; optional-runtime tests use controlled fakes at the loading boundary only.
+
+## H04 results and retained scope
+
+Actual pinned runtime results and limitations are in the [runtime record](local-runtime-verification.md); the [study handoff](runtime-study-handoff.md) consolidates downstream requirements after PR #17 merge. The instruction clarification changed Qwen validity from 10/20 to 18/20 on these development inputs. The two remaining occurrence errors stay whole-response errors; no output repair or sentence-ID/shared-indexing protocol is added. The derived context field is post-validation metadata and does not change raw predictions, redaction spans or automated scoring. These commands remain development probes, not completed model adapters or the frozen evaluation runner.
 
 ## Implementation references
 

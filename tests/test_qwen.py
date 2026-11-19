@@ -89,6 +89,19 @@ def test_user_control_tokens_are_json_escaped_before_template_serialization():
     assert "<|" not in user_content
 
 
+@pytest.mark.parametrize("marker", [
+    "<tool_call>", "</tool_call>", "<tool_response>", "</tool_response>", "<think>", "</think>",
+])
+def test_pinned_tool_and_thinking_markers_stay_literal_user_data(marker):
+    text = f"Retain <ordinary-markup> and this literal marker: {marker}"
+    runtime = ScriptedRuntime(response())
+    assert run(text, runtime).status == "COMPLETE"
+    user_content = runtime.calls[0][1]["content"]
+    assert json.loads(user_content) == {"text": text}
+    assert "<ordinary-markup>" in user_content
+    assert marker not in user_content
+
+
 def test_empty_findings_are_a_success_even_when_the_prompt_mentions_private_data():
     runtime = ScriptedRuntime(response())
     actual = run("Born May 12.", runtime)

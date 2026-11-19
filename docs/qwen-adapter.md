@@ -1,6 +1,6 @@
 # Local Qwen adapter
 
-A08 runs Qwen3-4B over the entire original prompt. The adapter sends the versioned policy and the JSON-encoded text through the H04 prompt and four-field findings schema. Literal `<|` delimiters in user text are JSON-escaped so the GGUF tokenizer sees data instead of chat control tokens. Decoding the JSON still yields the original text.
+A08 runs Qwen3-4B over the entire original prompt. The adapter sends the versioned policy and the JSON-encoded text through the H04 prompt and four-field findings schema. Literal role delimiters and the pinned tool and thinking markers in user text are JSON-escaped so the GGUF tokenizer treats them as data. Decoding the JSON still yields the original text.
 
 ## Calling the adapter
 
@@ -23,6 +23,6 @@ Call `review_context(text, detection, input_revision=revision, config=config)` w
 | Context | 4096 tokens with a maximum of 3584 formatted input tokens |
 | GPU request | All layers, with an offload-capable SDK |
 
-The runtime verifies the local inventory before and after loading. It counts tokens for the rendered template with the SDK's generation tokenization. Requests that exceed the budget return `TOKEN_LIMIT` before completion. A response finishing at the output cap returns `OUTPUT_LIMIT`. The retained H04 template includes the `/no_think` instruction. Its rendering uses the pinned SDK's default template variables, so the instruction alone does not establish suppression of internal thinking.
+The runtime verifies the local inventory before and after loading. It counts tokens for the rendered template with the SDK's generation tokenization. Requests that exceed the budget return `TOKEN_LIMIT` before completion. A response finishing at the output cap returns `OUTPUT_LIMIT`. The application enforces the positive occurrence bound after decoding because the SDK grammar admits signed integers. The retained H04 template includes the `/no_think` instruction. Its rendering uses the pinned SDK's default template variables, so the instruction alone does not establish suppression of internal thinking.
 
 Use `uv run --locked pytest -q tests/test_qwen.py tests/test_qwen_runtime.py tests/test_smoke_probe.py` for model-free tests. The task activity records real local verification. The three-detector preview, common input envelope, and application traffic/log checks belong to A10, H06 and H09.

@@ -1,5 +1,6 @@
 """Full-prompt Qwen discovery with strict evidence grounding."""
 from hashlib import sha256
+import re
 from time import perf_counter
 
 from ..context import sentence_context
@@ -11,6 +12,7 @@ from ..smoke import qwen_messages
 from ..smoke_probe import QwenOutputLimit, ground_qwen_response
 
 QWEN_REVISION = "qwen-v1"
+_PROTOCOL_MARKER_START = re.compile(r"<(?=\||/?(?:tool_call|tool_response|think)>)")
 
 
 def detect(text, policy, config, *, input_revision, runtime):
@@ -39,8 +41,9 @@ def detect(text, policy, config, *, input_revision, runtime):
         return error("UNSUPPORTED_POLICY")
 
     messages = qwen_messages({"text": text}, policy)
-    # A literal chat delimiter must stay user data after GGUF special tokenization.
-    messages[1]["content"] = messages[1]["content"].replace("<|", r"\u003c|")
+    # Keep pinned protocol marker spellings out of the user channel's token stream.
+    user = messages[1]
+    user["content"] = _PROTOCOL_MARKER_START.sub(r"\\u003c", user["content"])
     try:
         with quiet_runtime():
             raw = runtime.predict(messages)

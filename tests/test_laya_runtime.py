@@ -22,6 +22,7 @@ class FakeAgent:
         self.encode_count = 0
         self.collapse = False
         self.device = 'mps'
+        self.cpu_fallback_count = 0
 
     @staticmethod
     def _to_internal(question):
@@ -40,7 +41,9 @@ class FakeAgent:
 
     def predict(self, state, questions, **kwargs):
         self.forward_count += 1
-        return {'answers': {'action': {'type': 'choice', 'choice': 'KEEP'}}}
+        return {'answers': {'action': {'type': 'choice', 'choice': 'KEEP'}},
+                'usage': {'input_tokens': 2500, 'state_tokens': 2400, 'output_tokens': 0,
+                          'truncated': False, 'state_tokens_dropped': 0, 'truncated_questions': []}}
 
 
 @pytest.fixture
@@ -165,4 +168,52 @@ def test_sdk_cannot_silently_change_the_requested_device(installation):
     root, inventory, agent, loads = installation
     agent.device = 'cpu'
     with pytest.raises(RuntimeFailure):check(LocalLayaRuntime(root, inventory, device='mps'))
+    assert agent.forward_count == 0
+
+
+@pytest.mark.parametrize('restored_device', ['mps', 'cpu'])
+def test_cpu_retry_is_rejected_even_when_sdk_restores_requested_device(installation, restored_device):
+    root, inventory, agent, loads = installation
+    original = agent.predict
+    def retry(state, questions, **kwargs):
+        raw = original(state, questions, **kwargs)
+        agent.cpu_fallback_count += 1
+        agent.device = restored_device
+        return raw
+    agent.predict = retry
+    runtime = LocalLayaRuntime(root, inventory)
+    p = payload()
+    with pytest.raises(RuntimeFailure):
+        runtime.predict(p['state'], p['questions'], max_len=4096, head_max_len=192)
+    assert agent.forward_count == 1
+
+
+def test_later_candidate_cpu_retry_discards_earlier_successful_findings(installation):
+    from redact.contracts import DetectorConfig
+    from redact.detectors.laya import detect, LAYA_REVISION
+    root, inventory, agent, loads = installation
+    original = agent.predict
+    def retry_later(state, questions, **kwargs):
+        raw = original(state, questions, **kwargs)
+        if agent.forward_count == 2:agent.cpu_fallback_count += 1
+        return raw
+    agent.predict = retry_later
+    config = DetectorConfig('laya-base', LAYA_REVISION, POLICY.policy_id, POLICY.revision)
+    diagnostics = {}
+    d = detect('My birthday is May 12. The deadline is June 3.', POLICY, config,
+               input_revision='fixture', runtime=LocalLayaRuntime(root, inventory), diagnostics=diagnostics)
+    assert d.status == 'ERROR' and d.error_code == 'RUNTIME_UNAVAILABLE' and d.findings == ()
+    assert diagnostics['decision_count'] == 2
+    assert diagnostics['decisions'] == [{'candidate_id': 'c1', 'action': 'KEEP'},
+                                        {'candidate_id': 'c2', 'error_code': 'RUNTIME_UNAVAILABLE'}]
+
+
+@pytest.mark.parametrize('counter', [None, True, -1])
+def test_invalid_fallback_observability_fails_before_forward(installation, counter):
+    root, inventory, agent, loads = installation
+    agent.cpu_fallback_count = counter
+    runtime = LocalLayaRuntime(root, inventory)
+    p = payload()
+    with pytest.raises(RuntimeFailure):
+        runtime.predict(p['state'], p['questions'], max_len=4096, head_max_len=192)
     assert agent.forward_count == 0

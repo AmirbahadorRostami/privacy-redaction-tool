@@ -129,10 +129,24 @@ class LocalLayaRuntime:
             except Exception:
                 raise RuntimeFailure('Local Laya token preflight failed') from None
 
+    def _execution_counter(self):
+        """Check live device and the pinned SDK's per-forward CPU-retry counter."""
+        agent = self._agent
+        count = getattr(agent, 'cpu_fallback_count', None)
+        if (str(agent.device) != self._device or type(count) is not int or count < 0):
+            raise RuntimeFailure('Local Laya execution device unavailable')
+        return count
+
     def predict(self, state, questions, *, max_len, head_max_len):
         with quiet_runtime():
             self.check_budget(state, questions, max_len=max_len, head_max_len=head_max_len)
+            before = self._execution_counter()
             try:
-                return self._agent.predict(state, questions, max_len=max_len, head_max_len=head_max_len)
+                raw = self._agent.predict(state, questions, max_len=max_len, head_max_len=head_max_len)
             except Exception:
                 raise RuntimeError('Laya inference failed') from None
+            # The SDK can restore MPS after a successful CPU retry, so checking
+            # device alone misses changed execution. Never accept that result.
+            if self._execution_counter() != before:
+                raise RuntimeFailure('Local Laya execution device changed')
+            return raw

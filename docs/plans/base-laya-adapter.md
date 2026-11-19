@@ -57,6 +57,6 @@ Use a `LocalLayaRuntime(model_dir, assets_path, *, device='mps')` boundary with 
 **Files:** create `docs/base-laya-adapter.md`; update README and only A07 backlog row/activity; curated synthetic integration summary under `runs/archive/base-laya-adapter/`.
 
 - [x] Document configuration, runtime API, errors, diagnostic limitations and real verification; update this plan.
-- [ ] Run full locked available suite, offline lock, links, scope/privacy/whitespace checks and fresh-main reconciliation. Distinguish fakes from actual model checks and disclose limitations.
-- [ ] Publish AGENT_REVIEW and request fresh exact-head review in separate review branch/worktree, including independent full suite and model integration.
+- [x] Run full locked available suite, offline lock, links, scope/privacy/whitespace checks and fresh-main reconciliation. Distinguish fakes from actual model checks and disclose limitations.
+- [x] Publish AGENT_REVIEW and request fresh exact-head review in separate review branch/worktree, including independent full suite and model integration.
 - [ ] Resolve findings with RED/GREEN and re-review as required by AGENTS.md. Publish HUMAN_REVIEW, mark PR ready, retain workspaces and hand off; do not merge.

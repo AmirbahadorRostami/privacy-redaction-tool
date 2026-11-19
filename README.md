@@ -1,6 +1,6 @@
 # Privacy redaction tool
 
-A local Python tool for comparing three privacy detectors while preserving useful prompt details: deterministic rules, a Laya decision model, and Qwen3-4B. The repository supplies the Python foundation, shared validated records, a versioned policy loader, a deterministic scanner/rules baseline and shared automatic preview rendering. The [base Laya adapter](docs/base-laya-adapter.md) connects shared-scanner candidates to a pinned local runtime; Qwen adapter and interface implementation follow in later backlog tasks.
+A local Python tool for comparing three privacy detectors while preserving useful prompt details: deterministic rules, a Laya decision model, and Qwen3-4B. The repository supplies the Python foundation, shared validated records, a versioned policy loader, a deterministic scanner/rules baseline and shared automatic preview rendering. The [base Laya adapter](docs/base-laya-adapter.md) uses shared-scanner candidates. The [Qwen adapter](docs/qwen-adapter.md) discovers passages independently and grounds exact quotations in the original input. Both use pinned local models.
 
 ## Project documents
 

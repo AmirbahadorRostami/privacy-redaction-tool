@@ -83,27 +83,49 @@ def check_response(kind,raw,text):
         _require(type(answer) is dict and answer.get('type')=='choice'
                  and type(answer.get('choice')) is str and answer['choice'] in ACTIONS,'typed action')
         return {'action':answer['choice']}
-    choices=raw.get('choices')
-    _require(type(choices) is list and len(choices)==1 and type(choices[0]) is dict,'chat choices')
-    choice=choices[0]
-    _require(choice.get('finish_reason')=='stop','generation completion')
-    message=choice.get('message');_require(type(message) is dict,'chat message')
-    content=message.get('content');_require(type(content) is str,'chat content')
-    try:doc=json.loads(content,object_pairs_hook=_unique)
-    except ValueError:raise ContractError('Invalid findings JSON') from None
-    fields(doc,('findings',));_require(type(doc['findings']) is list,'findings list')
-    grounded=[]
-    for f in doc['findings']:
-        fields(f,('quote','occurrence','category','action'))
-        quote=f['quote'];_require(type(quote) is str and bool(quote),'nonempty quotation');_utf8(quote,'quotation')
-        matches=[i for i in range(len(text)) if text.startswith(quote,i)]
-        _require(type(f['occurrence']) is int and 1<=f['occurrence']<=len(matches),'quotation occurrence')
-        _require(type(f['category']) is str and f['category'] in CATEGORIES,'category')
-        _require(type(f['action']) is str and f['action'] in ('REDACT','REVIEW'),'action')
-        start=matches[f['occurrence']-1]
-        grounded.append((f,start,start+len(quote)))
     return {'findings':[dict(f,context=sentence_context(text,start,end))
-                        for f,start,end in grounded]}
+                        for f,start,end in ground_qwen_response(raw, text)]}
+
+
+class QwenOutputLimit(ContractError):
+    """Qwen stopped at the output cap before returning a complete response."""
+
+
+def ground_qwen_response(raw, text):
+    """Validate the whole response and return exact original-coordinate spans."""
+    _require(type(raw) is dict and 'error' not in raw, 'runtime response')
+    choices = raw.get('choices')
+    _require(type(choices) is list and len(choices) == 1 and type(choices[0]) is dict,
+             'chat choices')
+    choice = choices[0]
+    if choice.get('finish_reason') == 'length':
+        raise QwenOutputLimit('Invalid generation completion')
+    _require(choice.get('finish_reason') == 'stop', 'generation completion')
+    message = choice.get('message')
+    _require(type(message) is dict, 'chat message')
+    content = message.get('content')
+    _require(type(content) is str, 'chat content')
+    try:
+        doc = json.loads(content, object_pairs_hook=_unique)
+    except (ValueError, RecursionError):
+        raise ContractError('Invalid findings JSON') from None
+    fields(doc, ('findings',))
+    _require(type(doc['findings']) is list, 'findings list')
+    grounded = []
+    for finding in doc['findings']:
+        fields(finding, ('quote', 'occurrence', 'category', 'action'))
+        quote = finding['quote']
+        _require(bool(_utf8(quote, 'quotation')), 'nonempty quotation')
+        matches = [start for start in range(len(text)) if text.startswith(quote, start)]
+        occurrence = finding['occurrence']
+        _require(type(occurrence) is int and 1 <= occurrence <= len(matches),
+                 'quotation occurrence')
+        category, action = finding['category'], finding['action']
+        _require(type(category) is str and category in CATEGORIES, 'category')
+        _require(type(action) is str and action in ('REDACT', 'REVIEW'), 'action')
+        start = matches[occurrence - 1]
+        grounded.append((finding, start, start + len(quote)))
+    return grounded
 
 
 def load_runtime(kind,model,*,device='cpu',n_ctx=4096,n_gpu_layers=0):

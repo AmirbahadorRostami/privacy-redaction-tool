@@ -522,7 +522,7 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Branch: `task/a07-base-laya-adapter`.
 - Worktree: `/Users/amirbahadorrostami/.codex/worktrees/a07-base-laya-adapter/privacy-redaction-tool` (managed).
 - Base revision: `74fa47002d030e04ecee09fe55b2a1e3e5925d1e` (freshly fetched origin/main); no open PRs or conflicting A07 claim at start.
-- PR URL: pending initial claim publication.
+- PR URL: https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/22.
 - Scope/dependencies: A06 and H04 DONE. Implement base general-English Laya over the unchanged shared scanner, reusable marked-occurrence serialization, strict whole-attempt failure handling and local pinned runtime. Synthetic diagnostics only; UI, Qwen, scoring, training and human acceptance remain separate tasks. Existing approved HLD/implementation plan and the user's “start A07” authorize execution.
 - Verification: clean baseline, existing locked arm64 CPython 3.11.15 environment with `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src /Users/amirbahadorrostami/Desktop/privacy-redaction-tool/.venv/bin/python -m pytest -q -p no:cacheprovider` — 323 passed, no skips.
 - RED/GREEN: pending implementation; each behavioral cycle will be recorded.
@@ -530,3 +530,9 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Unresolved findings: none yet; final adapter input/token envelope and real runtime integration must be verified.
 - Next action: publish claim/draft PR; implement test first, verify actual pinned runtime, then independent review and HUMAN_REVIEW.
 - Merge revision/cleanup: not merged; retain task workspace and branch for human review.
+
+- Adapter TDD cycle 1: `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src /Users/amirbahadorrostami/Desktop/privacy-redaction-tool/.venv/bin/python -m pytest -q tests/test_laya.py -p no:cacheprovider` against callable empty serializer/detection baselines — 5 intended behavioral failures/2 clean-path passes. Minimal implementation exposed a hand-counted fixture offset error; literal slices confirmed the second May 12 is [39,45), corrected the assertion. Full GREEN: 330 passed/no skips.
+- Adapter TDD cycle 2: same targeted command with failure/privacy/identity tests and `--tb=line` — 35 failed/7 passed due missing response/usage/configuration guards, uncaught failures and noisy SDK. Implemented fail-closed guards, input limits, synthetic count/decision diagnostics and quiet serialized SDK scope; full GREEN: 365 passed/no skips.
+- Runtime TDD: `... -m pytest -q tests/test_laya_runtime.py -p no:cacheprovider --tb=line` against callable no-op local-runtime baseline — 16 intended failures (lazy load absent; missing asset/package/device/token guards). Fixed seven-file hash/source/revision pins, lazy offline eager load, exact configured-versus-uncapped sequence preflight before forward, and sanitized errors; full GREEN: 381 passed/no skips. These tests use a fake SDK at the external boundary, not real-model evidence.
+- Additional regressions: later-candidate preflight failure prevents every predict call; marker-looking Unicode source remains unchanged; SDK output is discarded and logging state restored; isolated process imports Laya adapter/clean path with no SDK/assets/network/I/O. All 45 adapter tests pass. Existing model-free rules isolation test remains passing.
+- Ruling: reuse existing pure `smoke_probe.verify_assets` and unchanged `smoke.laya_payload` rather than moving H04 code. This preserves retained probe source/evidence and reduces duplicated validation; future refactoring must retain the same behavior and fingerprint accounting.

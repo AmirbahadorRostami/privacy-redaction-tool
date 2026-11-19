@@ -568,8 +568,8 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 
 ### A08 — Qwen adapter and evidence grounding
 
-- State: DONE for the original implementation. Required cleanup is verified. The status-only closeout is in AGENT_REVIEW. Owner: `/root` (implementation). Accountable human: Amir.
-- Updated: 2026-11-19T15:36:00-05:00 (America/Toronto).
+- State: DONE for the original implementation. Required cleanup is verified. The status-only closeout is in HUMAN_REVIEW. Owner: `/root` (implementation). Accountable human: Amir.
+- Updated: 2026-11-19T15:38:06-05:00 (America/Toronto).
 - Branch: `task/a08-qwen-adapter`. Managed worktree: `/Users/amirbahadorrostami/.codex/worktrees/a08-qwen-adapter/privacy-redaction-tool`.
 - Base: `16bc34a7e50f27c4132eaa9e9002dcac93aa7b02`, freshly fetched from `origin/main`. No open PR or competing A08 branch found before the claim.
 - PR: [#27](https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/27).
@@ -586,7 +586,8 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Integrated verification: freshly fetched `origin/main` at the merge revision. In the separate closeout checkout, locked offline `uv run --locked --offline --no-sync pytest -q -p no:cacheprovider` using the existing Python 3.11 environment and `PYTHONPATH=src` passed 438 tests with zero skips. `uv lock --check --offline`, tree equality and `git diff --check 16bc34a..HEAD` passed. Identical product files retain the reviewed pinned-model evidence.
 - Closeout: `/root`, `chore/a08-closeout`, managed worktree `/Users/amirbahadorrostami/.codex/worktrees/a08-closeout/privacy-redaction-tool`, base `aa66898aca7c86f46b26bf32aca5f85497b70f63`. [Closeout PR #28](https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/28).
 - Cleanup verified on 2026-11-19 (America/Toronto): inventoried the implementation and two reviewer worktrees and found no uncommitted, unmerged or untracked work. The original worktree retains ignored fictional verification scripts and metadata. All three worktrees and their checked-out local branches (`task/a08-qwen-adapter`, `review/a08-fa2ffd6`, and `review/a08-057705f`) are attached to this Codex chat and retained under `AGENTS.md`. Verified the original remote branch matched the merged head before deletion. Deleted it, removed the original local branch's upstream setting, and confirmed the remote ref was absent with a live query. No original task cleanup remains.
-- Next action: complete independent review of PR #28, then hand off for human review and merge of the completion record. Administrative cleanup of PR #28 follows its own merge.
+- Independent closeout review: `/root/review_a08_closeout` reviewed `b00a3f78d55ada25e820562c478a4b190b3dde2e` on `review/a08-b00a3f7` in `/Users/amirbahadorrostami/.codex/worktrees/a08-review-closeout/privacy-redaction-tool`. [Review comment](https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/28#pullrequestreview-5982970621). No outstanding requests. Confirmed GitHub merge and exact tree equality, reviewed commit ancestry, all three retained chat attachments and clean tracked work, preserved ignored verification evidence, and live remote original task branch absence. Full locked offline suite passed 438 with zero skips, using the existing arm64 Python 3.11.15 environment; offline lock, diff and unchanged non-A08 records checks passed. Independent real-model verification is recorded above for the identical product tree.
+- Next action: Amir reviews and merges PR #28. Record that PR's administrative cleanup in its conversation after merge.
 
 ### HS03 — Stretch decision
 

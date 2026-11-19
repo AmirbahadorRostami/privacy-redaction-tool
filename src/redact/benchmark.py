@@ -6,7 +6,7 @@ from collections.abc import Iterator
 from dataclasses import asdict, dataclass, replace
 from hashlib import file_digest, sha256
 import json
-from os import link
+from os import fstat, link
 from pathlib import Path
 import sys
 from tempfile import NamedTemporaryFile
@@ -93,6 +93,18 @@ def _open_parquet(stream):
     return ParquetFile(stream)
 
 
+def _file_stamp(stream):
+    stat = fstat(stream.fileno())
+    return stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
+
+
+def _source_rows(parquet, stream, stamp):
+    for batch in parquet.iter_batches(columns=list(_SOURCE_COLUMNS)):
+        rows = batch.to_pylist()
+        _require(_file_stamp(stream) == stamp, "source file changed during import")
+        yield from rows
+
+
 def iter_nemotron(path: str | Path, split: str) -> Iterator[SourceDocument]:
     """Hash a local Parquet file and stream every original row in file order."""
     _require(type(split) is str and split in NEMOTRON_FILES, "upstream split")
@@ -103,13 +115,14 @@ def iter_nemotron(path: str | Path, split: str) -> Iterator[SourceDocument]:
         f"/resolve/{NEMOTRON_REVISION}/data/{filename}"
     )
     with Path(path).open("rb") as stream:
+        stamp = _file_stamp(stream)
         _require(file_digest(stream, "sha256").hexdigest() == digest, "source SHA-256")
+        _require(_file_stamp(stream) == stamp, "source file changed during import")
         stream.seek(0)
         with _open_parquet(stream) as parquet:
             _require(set(_SOURCE_COLUMNS) <= set(parquet.schema_arrow.names), "source schema")
             row_count = parquet.metadata.num_rows
-            rows = (row for batch in parquet.iter_batches(columns=list(_SOURCE_COLUMNS))
-                    for row in batch.to_pylist())
+            rows = _source_rows(parquet, stream, stamp)
             seen = 0
             for index, row in enumerate(rows):
                 uid, text = row["uid"], row["text"]
@@ -126,7 +139,8 @@ def iter_nemotron(path: str | Path, split: str) -> Iterator[SourceDocument]:
                     flags += (audit_flag,)
                 yield SourceDocument(provenance, text, text_digest, spans, flags)
                 seen += 1
-            _require(seen == row_count, "source row count")
+        _require(_file_stamp(stream) == stamp, "source file changed during import")
+        _require(seen == row_count, "source row count")
 
 
 def parse_source_spans(text: str, raw: object) -> tuple[tuple[SourceSpan, ...], tuple[ReviewFlag, ...]]:

@@ -21,7 +21,7 @@ uv run --locked --extra dataset python -m redact.benchmark \
   --output data/local/nemotron-test.jsonl
 ```
 
-The importer verifies the selected file's SHA-256 before reading Parquet and checks the number of rows read against the file metadata. It writes one UTF-8 JSON line per source row and prints aggregate counts. The output requires a new filename. The JSONL contains passage text and stays local under `data/local/`. Upstream `train` and `test` are source metadata. Project development and held-out assignments happen after family grouping.
+The importer verifies the selected file's SHA-256 before reading Parquet and checks the number of rows read against the file metadata. It aborts if the open source changes during import. It writes one UTF-8 JSON line per source row and prints aggregate counts. The output requires a new filename. The JSONL contains passage text and stays local under `data/local/`. Upstream `train` and `test` are source metadata. Project development and held-out assignments happen after family grouping.
 
 Each record contains source row identity, a UID-based group ID, exact text SHA-256, provenance, verified spans, and any review flags. A source category hint is provisional and requires human policy judgment. Offsets count Python Unicode code points with an exclusive end. A declared source location must match exactly. For a quote without offsets, repeated text requires an explicit one-based occurrence. Review flags refer to zero-based annotation positions in the original Parquet row.
 

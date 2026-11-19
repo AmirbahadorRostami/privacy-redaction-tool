@@ -318,3 +318,51 @@ def test_malformed_nested_literal_does_not_abort_the_row():
     )
     assert [(s.annotation_index, s.start, s.end) for s in spans] == [(1, 0, 3)]
     assert [(f.annotation_index, f.code) for f in flags] == [(0, "INVALID_ANNOTATION")]
+
+
+@pytest.mark.parametrize("change", ["open", "next batch", "end of file"])
+def test_source_rewrite_never_publishes_stale_provenance(source_file, monkeypatch, tmp_path, change):
+    row = {"uid": "fictional", "text": "Original", "spans": "[]"}
+    path, _ = source_file([row], [row])
+
+    def rewrite():
+        path.write_bytes(b"x" * path.stat().st_size)
+
+    class ChangingSource(ParquetSource):
+        def iter_batches(self, *, columns):
+            first, second = super().iter_batches(columns=columns)
+            yield first
+            if change == "next batch":
+                rewrite()
+            yield second
+            if change == "end of file":
+                rewrite()
+
+    def open_parquet(stream):
+        if change == "open":
+            rewrite()
+        return ChangingSource([row], [row])
+
+    monkeypatch.setattr(benchmark, "_open_parquet", open_parquet)
+    output = tmp_path / "local.jsonl"
+    with pytest.raises(ContractError, match="source file changed"):
+        benchmark.write_nemotron_jsonl(path, "train", output)
+    assert sorted(tmp_path.iterdir()) == [path]
+
+
+def test_iterator_checks_materialized_batch_before_yielding(source_file, monkeypatch):
+    row = {"uid": "fictional", "text": "Original", "spans": "[]"}
+    path, _ = source_file([row])
+
+    class ChangingBatch(ParquetBatch):
+        def to_pylist(self):
+            path.write_bytes(b"x" * path.stat().st_size)
+            return super().to_pylist()
+
+    class ChangingSource(ParquetSource):
+        def iter_batches(self, *, columns):
+            yield ChangingBatch([row])
+
+    monkeypatch.setattr(benchmark, "_open_parquet", lambda stream: ChangingSource([row]))
+    with pytest.raises(ContractError, match="source file changed"):
+        next(benchmark.iter_nemotron(path, "train"))

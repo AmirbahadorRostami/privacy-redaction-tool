@@ -569,14 +569,18 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 ### A08 — Qwen adapter and evidence grounding
 
 - State: IN_PROGRESS. Owner: `/root` (implementation). Accountable human: Amir.
-- Updated: 2026-11-19T14:59:14-05:00 (America/Toronto).
+- Updated: 2026-11-19T15:06:07-05:00 (America/Toronto).
 - Branch: `task/a08-qwen-adapter`. Managed worktree: `/Users/amirbahadorrostami/.codex/worktrees/a08-qwen-adapter/privacy-redaction-tool`.
-- Base: `16bc34a7e50f27c4132eaa9e9002dcac93aa7b02`, freshly fetched from `origin/main`. No open PR or competing task branch found.
-- PR URL: pending publication of this claim.
-- Scope and dependencies: A02 and H04 are complete. Build the local pinned Qwen adapter, reuse the verified full-prompt schema and strict literal occurrence grounding, return shared Unicode spans and provide source-derived context for preview consumers. Keep legacy probe archives compatible. A10 owns preview wiring.
-- Verification: locked offline baseline with `uv run --locked --offline --no-sync pytest -q -p no:cacheprovider` and the existing repository environment (arm64 Python 3.11, `PYTHONPATH=src`): 393 passed, zero skipped. Task RED/GREEN and real-model verification pending.
-- Reviewer and reviewed commit: pending. Unresolved findings: none reported. Merge and cleanup: pending.
-- Next action: publish the draft PR, test grounding and adapter failure handling first, then verify the pinned local GGUF.
+- Base: `16bc34a7e50f27c4132eaa9e9002dcac93aa7b02`, freshly fetched from `origin/main`. No open PR or competing A08 branch found before the claim.
+- PR: [#27](https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/27).
+- Scope and dependencies: A02 and H04 are complete. [Local Qwen adapter](qwen-adapter.md) reuses the H04 prompt, four-field schema, scanner-independent discovery and exact quote/occurrence validation. Display context is derived on demand for the active input. Legacy probe archives retain their format. A10 owns the shared entry point for all detectors.
+- RED: `uv run --locked --offline --no-sync pytest -q -p no:cacheprovider tests/test_qwen.py --tb=line` yielded 25 behavioral failures against a callable empty adapter. The matching `tests/test_qwen_runtime.py` command yielded 13 failures against a callable no-op SDK boundary. A targeted malformed-JSON regression then failed with an uncaught `RecursionError` before the decoder guard.
+- GREEN: locked offline focused adapter, runtime, and probe suites pass. Full `uv run --locked --offline --no-sync pytest -q -p no:cacheprovider` with the existing locked project environment and `PYTHONPATH=src` passed 432 tests with zero skips, versus 393 at baseline. Offline lock, whitespace and ignore checks passed.
+- Legacy replay: five retained H04 runs preserved all original parsed fields and validity results. The first two runs were 10 valid and 10 invalid each. The clarified and context runs were 18 valid and 2 invalid each.
+- Real pinned verification: two fresh arm64 Python 3.11.15 processes under `sandbox-exec` with network denied and loopback EPERM verified. Both loaded the pinned GGUF with llama-cpp-python 0.3.36 and initialized Apple M2 Max Metal. The H04 approval assertion and unchanged fictional input hashes matched. Both reported 18 COMPLETE and 2 INVALID_RESPONSE (smoke-17 and smoke-20), 13 READY and 5 REVIEW_REQUIRED previews, 14 REDACT and 6 REVIEW findings, and 2 valid empty responses. Normalized records matched across runs (SHA-256 `2d02bdc8c1e5b8896d8e2ce41738471d69af8a3cd4989ec6bdbcf700d250aad1`). Prompt usage was 2501–2524 tokens and output usage 6–98 tokens. Both oversized checks returned TOKEN_LIMIT with zero generation calls. Counts reflect development validity, with no accuracy scoring. The verification script and metadata summaries are retained locally under ignored `runs/local-smoke/a08-qwen-adapter/`.
+- Rulings and limits: retain the H04 default template variables and `/no_think`; explicit thinking suppression is unverified. JSON-escape literal `<|` in user text before tokenization to preserve message framing. Metal initialization and requested offload were observed; no claim about every operation's device. Network denial is process-scoped. No H06/H09 approval, export testing, benchmark labels or held-out access.
+- Reviewer and reviewed commit: pending exact-head handoff. Unresolved findings: none reported. Merge and cleanup: pending.
+- Next action: publish verified implementation and begin independent review in a separate worktree.
 
 ### HS03 — Stretch decision
 

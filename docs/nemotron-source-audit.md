@@ -6,7 +6,8 @@
 
 ## 1. Immutable source and inventory
 
-- Repository: [`nvidia/Nemotron-PII`](https://huggingface.co/datasets/nvidia/Nemotron-PII), pinned at Git revision `b70ffaffff39e9776134c5fb4381f0a9fd1ed`.
+- Repository: [`nvidia/Nemotron-PII`](https://huggingface.co/datasets/nvidia/Nemotron-PII), pinned at Git revision `b70ffaf5ff39e079776134c5bf4381f00a9fd1ed`.
+- In A04, the previously recorded revision failed to resolve. The corrected revision above resolves on Hugging Face, and both downloaded Parquet files match the SHA-256 hashes below.
 - Published dataset-card license indicated in the existing [dataset research](dataset-research.md): **CC BY 4.0**. Preserve attribution, the license notice, source link, revision, and modification notes for any redistributed derivative. This audit did not independently reverify the full license text at the pinned commit.
 - `data/train-00000-of-00001.parquet`: **156,334,329 bytes**, SHA-256 `9cb1a88c339ab84ddbc35ccdde4f6bb713300f5585881f9e02b8db1e0dfdbece`; **100,000 rows**, 100 row groups (row counts/schema from user's Mac `pyarrow` report).
 - `data/test-00000-of-00001.parquet`: **150,968,398 bytes**, SHA-256 `1a4b0512ecb5370f0992d29d0f9c07351e6de13f0d7ea33bb18cecb984780247`; **100,000 rows**, 100 row groups (row counts/schema from user's Mac `pyarrow` report).
@@ -100,7 +101,7 @@ Required A04/A05 controls before project benchmark acceptance:
 
 ### References
 
-- [Pinned Nemotron-PII dataset](https://huggingface.co/datasets/nvidia/Nemotron-PII/tree/b70ffaffff39e9776134c5fb4381f0a9fd1ed)
+- [Pinned Nemotron-PII dataset](https://huggingface.co/datasets/nvidia/Nemotron-PII/tree/b70ffaf5ff39e079776134c5bf4381f00a9fd1ed)
 - [Dataset selection and alternatives](dataset-research.md)
 - [Privacy Redaction Policy v1.0](privacy-policy.md)
 - [Project backlog](project-backlog.md)

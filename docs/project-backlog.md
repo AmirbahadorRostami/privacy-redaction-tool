@@ -49,7 +49,7 @@ The critical paths converge at H10. Runtime runs from H04 through A06–A12 and 
 | TODO | **A05** | **Build split validation and annotation tools.** Rohan | A04 | Group related documents, templates, near-duplicates and variants before partitioning. Validate unique IDs, bounds and group separation across dev, test and optional training. Export inputs separately from independent labels, adjudicated labels and safe-detail rationales. Report counts by family, split, stratum and category. |
 | DONE | **A06** | **Implement scanner and rules baseline.** Amir | A02 | The scanner proposes bounded candidates and reports origin/rule IDs. The rules adapter resolves REDACT, KEEP and REVIEW. Verify personal/public contacts, birthday/deadline, full address including unit and unsupported formats. Verify rules run with model assets absent. |
 | DONE | **A07** | **Implement the base Laya adapter.** Amir | A06, H04 | Load pinned general English Laya locally. Serialize the original prompt, one marked occurrence, policy and three fixed choices. Keep scanner offsets and validate the returned action. Unknown actions, errors and token overflow produce ERROR. Expose scanner coverage and decision diagnostics for synthetic runs. |
-| IN_PROGRESS | **A08** | **Implement the Qwen adapter and evidence grounding.** Amir | A02, H04 | Use the pinned Qwen3-4B GGUF and validated schema. Ground each exact quotation and one-based occurrence in the original prompt. Tests cover unknown or repeated quotes, invalid occurrence, malformed/truncated output and valid empty findings. |
+| AGENT_REVIEW | **A08** | **Implement the Qwen adapter and evidence grounding.** Amir | A02, H04 | Use the pinned Qwen3-4B GGUF and validated schema. Ground each exact quotation and one-based occurrence in the original prompt. Tests cover unknown or repeated quotes, invalid occurrence, malformed/truncated output and valid empty findings. |
 | DONE | **A09** | **Implement span resolution and rendering.** Amir | A02 | Deduplicate findings, merge overlapping removals, send conflicting actions to review and preserve adjacent independent spans. Assign stable placeholders, replace right to left and expose the union of removed original positions. Preserve untouched text. |
 | TODO | **A10** | **Connect the minimal preview and smoke command.** Amir | A02, A09 | UI or smoke command dispatches through all three adapters via the same validation and preview path. Show the original and proposed output, detector, spans and review/error status. Start against stubs and connect real adapters as A06–A08 land. |
 | TODO | **A11** | **Implement local privacy controls.** Amir | A01, A10 | Bind Streamlit to loopback, disable telemetry and automatic online model fetches, keep interactive text in memory and keep prompt content out of normal and error logs. Provide a fictional sentinel fixture and offline verification steps for H09. |
@@ -568,8 +568,8 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 
 ### A08 — Qwen adapter and evidence grounding
 
-- State: IN_PROGRESS. Owner: `/root` (implementation). Accountable human: Amir.
-- Updated: 2026-11-19T15:06:07-05:00 (America/Toronto).
+- State: AGENT_REVIEW. Owner: `/root` (implementation). Accountable human: Amir.
+- Updated: 2026-11-19T15:06:32-05:00 (America/Toronto).
 - Branch: `task/a08-qwen-adapter`. Managed worktree: `/Users/amirbahadorrostami/.codex/worktrees/a08-qwen-adapter/privacy-redaction-tool`.
 - Base: `16bc34a7e50f27c4132eaa9e9002dcac93aa7b02`, freshly fetched from `origin/main`. No open PR or competing A08 branch found before the claim.
 - PR: [#27](https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/27).
@@ -579,8 +579,8 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Legacy replay: five retained H04 runs preserved all original parsed fields and validity results. The first two runs were 10 valid and 10 invalid each. The clarified and context runs were 18 valid and 2 invalid each.
 - Real pinned verification: two fresh arm64 Python 3.11.15 processes under `sandbox-exec` with network denied and loopback EPERM verified. Both loaded the pinned GGUF with llama-cpp-python 0.3.36 and initialized Apple M2 Max Metal. The H04 approval assertion and unchanged fictional input hashes matched. Both reported 18 COMPLETE and 2 INVALID_RESPONSE (smoke-17 and smoke-20), 13 READY and 5 REVIEW_REQUIRED previews, 14 REDACT and 6 REVIEW findings, and 2 valid empty responses. Normalized records matched across runs (SHA-256 `2d02bdc8c1e5b8896d8e2ce41738471d69af8a3cd4989ec6bdbcf700d250aad1`). Prompt usage was 2501–2524 tokens and output usage 6–98 tokens. Both oversized checks returned TOKEN_LIMIT with zero generation calls. Counts reflect development validity, with no accuracy scoring. The verification script and metadata summaries are retained locally under ignored `runs/local-smoke/a08-qwen-adapter/`.
 - Rulings and limits: retain the H04 default template variables and `/no_think`; explicit thinking suppression is unverified. JSON-escape literal `<|` in user text before tokenization to preserve message framing. Metal initialization and requested offload were observed; no claim about every operation's device. Network denial is process-scoped. No H06/H09 approval, export testing, benchmark labels or held-out access.
-- Reviewer and reviewed commit: pending exact-head handoff. Unresolved findings: none reported. Merge and cleanup: pending.
-- Next action: publish verified implementation and begin independent review in a separate worktree.
+- Reviewer and reviewed commit: fresh independent reviewer requested against the PR head carrying substantive commit `ade625a3c79608c14010a3a8c646214eefe390f0`. Unresolved findings: none reported. Merge and cleanup: pending.
+- Next action: independently verify the published head in a separate managed worktree and record any findings.
 
 ### HS03 — Stretch decision
 

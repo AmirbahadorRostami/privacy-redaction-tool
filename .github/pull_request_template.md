@@ -25,4 +25,4 @@ Describe the problem, resulting behavior, and acceptance criteria satisfied.
 - [ ] Shared-file conflicts are resolved and relevant checks rerun.
 - [ ] Sensitive data, secrets, model assets, and unrelated changes are absent.
 
-Human final review and merge are required. Keep the branch and worktrees until merge is confirmed. The coordinator then verifies the integrated result, cleans up task workspaces/branches, and submits the status-only backlog closeout PR. Do not mark the task DONE before that evidence exists.
+Human final review and merge are required. Keep the branch and worktrees until merge is confirmed. The coordinator then verifies the integrated result, deletes the remote task branch, and completes the required worktree and local branch cleanup under `AGENTS.md`. Chat-attached local worktrees and their checked-out branches may remain. Record the verification and required cleanup in the status-only backlog closeout PR before marking the task DONE.

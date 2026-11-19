@@ -36,7 +36,7 @@ Use these values in each task table's State column:
 | HUMAN_REVIEW | Independent review has no outstanding requests; awaiting a human's final approval. |
 | MERGED | PR is confirmed merged into `main`; cleanup remains. |
 | CLEANUP_PENDING | A specific cleanup or closeout action is blocked or still outstanding. |
-| DONE | Merge, worktree/branch cleanup, and the completion record are verified. |
+| DONE | The merge, required cleanup, and completion record are verified. Chat-attached local worktrees and their checked-out branches may remain. |
 
 For every active task, add a Task activity entry in the backlog with: task ID, owner, current state, date/time with timezone, branch, absolute worktree path, base revision, PR URL, scope and dependencies, verification commands/results, reviewer identity and reviewed commit, unresolved findings, next action, and ultimately merge revision and cleanup results. Update only your task's row and activity entry. Never replace the backlog from a stale copy or reset another task's state. Human tasks use these states where applicable, but require the accountable human's evidence and acceptance.
 
@@ -74,9 +74,11 @@ Approval applies only to the reviewed product/configuration diff. Subsequent beh
 
 After a human merges, confirm the PR reports merged and record its merge/squash revision; branch ancestry alone is insufficient for squash merges. Fetch `origin`, verify the integrated result with appropriate checks, and record MERGED. If the merge result fails verification, preserve the workspaces, report the problem, and open a separate corrective task; do not report DONE.
 
-Inventory implementation and reviewer worktrees for uncommitted, unpushed, untracked, and needed ignored files. Preserve anything required before cleanup. Remove only worktrees and branches owned by this task, using the platform archive tool for managed worktrees or `git worktree remove` for manual ones. Never use force removal to discard unrecorded work. Delete the remote task branch and local task/reviewer branches after confirming their changes are merged or otherwise safely recorded. For squash merges, verify the PR head and merge result explicitly before deleting a branch that Git does not recognize as merged. If cleanup fails, record CLEANUP_PENDING with what remains.
+Keep local worktrees attached to Codex chats and their checked-out branches. These can remain after task completion.
 
-The merged PR cannot contain facts learned after its merge. Therefore the coordinator records merge revision, integrated verification, and actual cleanup outcomes in a small **status-only closeout PR**, from a separate bookkeeping branch/worktree. Set DONE only when cleanup is complete; otherwise retain CLEANUP_PENDING. Closeout PRs require independent agent review and human approval, but do not create new product task IDs or recursively require another closeout PR. After their own merge, clean up their workspaces/branches and record that administrative cleanup in the closeout PR conversation. Never push status changes directly to `main`.
+Inventory the other task-owned implementation and reviewer worktrees for uncommitted, unpushed, untracked, and needed ignored files. Preserve anything required before cleanup. Remove those worktrees using the platform archive tool for managed worktrees or `git worktree remove` for manual ones. Never use force removal to discard unrecorded work. Delete the remote task branch and the remaining task-owned local branches after confirming their changes are merged or otherwise safely recorded. For squash merges, verify the PR head and merge result explicitly before deleting a branch that Git does not recognize as merged. If required cleanup fails, record CLEANUP_PENDING with what remains.
+
+The merged PR cannot contain facts learned after its merge. Therefore the coordinator records the merge revision, integrated verification, and actual cleanup outcomes in a small **status-only closeout PR**, from a separate bookkeeping branch/worktree. Set DONE when required cleanup is complete. If required cleanup remains, record CLEANUP_PENDING. Closeout PRs require independent agent review and human approval, but do not create new product task IDs or recursively require another closeout PR. After their own merge, apply the same cleanup rules and record the result in the closeout PR conversation. Never push status changes directly to `main`.
 
 ## Repository hygiene
 

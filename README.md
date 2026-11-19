@@ -17,7 +17,7 @@ See the [base Laya adapter API](docs/base-laya-adapter.md) for lazy local loadin
 
 ## Development
 
-Read [AGENTS.md](AGENTS.md) before taking a task. Each implementation agent owns a task-specific branch and worktree, updates the backlog throughout the task, develops with test-first cycles, and opens a PR against `main`. A new agent reviews in a separate worktree. Changes return to the implementer until no review requests remain; a human then reviews and merges. Worktrees and branches are cleaned up after confirmed merge, with a status-only closeout PR recording completion.
+Read [AGENTS.md](AGENTS.md) before taking a task. Each implementation agent owns a task-specific branch and worktree, updates the backlog throughout the task, develops with test-first cycles, and opens a PR against `main`. A new agent reviews in a separate worktree. Changes return to the implementer until no review requests remain; a human then reviews and merges. After a confirmed merge, remove the task's remote branch and clean up worktrees and local branches according to AGENTS.md. Chat-attached local worktrees and their checked-out branches may remain. A status-only closeout PR records completion.
 
 The target is arm64 Python 3.11 on an M2 Max. Confirmed leads: Amir (runtime), Rohan (data and policy), and Amerta (evaluation).
 

@@ -38,25 +38,25 @@ Use a `LocalLayaRuntime(model_dir, assets_path, *, device='mps')` boundary with 
 **Files:** create `src/redact/detectors/laya.py`, `tests/test_laya.py`.
 **Interfaces:** `serialize_candidate(text, Candidate, Policy) -> dict`; `detect(...) -> Detection`; `LAYA_REVISION = 'laya-base-v1'`. Runtime boundary: `check_budget(state, questions, *, max_len, head_max_len)` and `predict(state, questions, *, max_len, head_max_len)`.
 
-- [ ] Write focused tests for unchanged payload, all actions/categories, repeated Unicode occurrences, scanner equality, no gold/supplied candidates, validated preview and clean path.
-- [ ] Run tests against callable empty baselines; observe missing-behavior failures.
-- [ ] Implement minimal serializer/detection path; run targeted/full suite and record RED/GREEN.
-- [ ] Add tests first for invalid response/usage, late failure, preflight-all ordering, invalid pins/limits/caller identities and silent runtime failures; observe RED, implement guards, verify GREEN and commit.
+- [x] Write focused tests for unchanged payload, all actions/categories, repeated Unicode occurrences, scanner equality, no gold/supplied candidates, validated preview and clean path.
+- [x] Run tests against callable empty baselines; observe missing-behavior failures.
+- [x] Implement minimal serializer/detection path; run targeted/full suite and record RED/GREEN.
+- [x] Add tests first for invalid response/usage, late failure, preflight-all ordering, invalid pins/limits/caller identities and silent runtime failures; observe RED, implement guards, verify GREEN and commit.
 
 ### Task 2: Pinned optional runtime
 
 **Files:** create `src/redact/laya_runtime.py`, `tests/test_laya_runtime.py`.
 **Interfaces:** `LocalLayaRuntime`, `TokenOverflow`, `RuntimeFailure`; supports Task 1 runtime protocol, lazy load and exact token preflight.
 
-- [ ] Write boundary tests with fake installed SDK for lazy/one-time local load, fixed pins, strict inventory, offline flags, package mismatch, token overflow, head collapse, changed files and no content logs.
-- [ ] Observe intended behavioral RED with callable baselines; implement minimum boundary, verify tests/full suite and commit.
-- [ ] Run real pinned MPS integration in fresh process with network denied, actual shared scanner/validation/preview, including clean text, repeated occurrences, all categories and deliberately small token budget. Verify source/asset hashes and sanitized diagnostic summary; preserve raw fictional evidence locally.
+- [x] Write boundary tests with fake installed SDK for lazy/one-time local load, fixed pins, strict inventory, offline flags, package mismatch, token overflow, head collapse, changed files and no content logs.
+- [x] Observe intended behavioral RED with callable baselines; implement minimum boundary, verify tests/full suite and commit.
+- [x] Run real pinned MPS integration in fresh process with network denied, actual shared scanner/validation/preview, including clean text, repeated occurrences, all categories and deliberately small token budget. Verify source/asset hashes and sanitized diagnostic summary; preserve raw fictional evidence locally.
 
 ### Task 3: Documentation and review
 
 **Files:** create `docs/base-laya-adapter.md`; update README and only A07 backlog row/activity; curated synthetic integration summary under `runs/archive/base-laya-adapter/`.
 
-- [ ] Document configuration, runtime API, errors, diagnostic limitations and real verification; update this plan.
+- [x] Document configuration, runtime API, errors, diagnostic limitations and real verification; update this plan.
 - [ ] Run full locked available suite, offline lock, links, scope/privacy/whitespace checks and fresh-main reconciliation. Distinguish fakes from actual model checks and disclose limitations.
 - [ ] Publish AGENT_REVIEW and request fresh exact-head review in separate review branch/worktree, including independent full suite and model integration.
 - [ ] Resolve findings with RED/GREEN and re-review as required by AGENTS.md. Publish HUMAN_REVIEW, mark PR ready, retain workspaces and hand off; do not merge.

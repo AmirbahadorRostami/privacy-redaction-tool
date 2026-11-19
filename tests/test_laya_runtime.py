@@ -1,5 +1,4 @@
 """Fake SDK boundary tests; real pinned integration is recorded separately."""
-from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -160,3 +159,10 @@ def test_unsupported_device_is_rejected_without_loading(installation, device):
     root, inventory, agent, loads = installation
     with pytest.raises(ContractError):LocalLayaRuntime(root, inventory, device=device)
     assert loads == []
+
+
+def test_sdk_cannot_silently_change_the_requested_device(installation):
+    root, inventory, agent, loads = installation
+    agent.device = 'cpu'
+    with pytest.raises(RuntimeFailure):check(LocalLayaRuntime(root, inventory, device='mps'))
+    assert agent.forward_count == 0

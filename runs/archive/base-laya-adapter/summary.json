@@ -1,0 +1,73 @@
+{
+  "purpose": "A07 fictional-development real pinned runtime integration; no accuracy scoring",
+  "python": "3.11.15",
+  "architecture": "arm64",
+  "laya_version": "0.4.31",
+  "device": "mps",
+  "backend": "eager",
+  "network_denial": "macOS sandbox-exec deny network*; loopback EPERM confirmed",
+  "inputs_sha256": "372f380f1c0cd856833616be203744f953b8da1491cca6910a9acb494f1ac0b5",
+  "policy_revision": "eb04171b42caef2f93ad84af061dbec459962ef80998683fdc93bbd7b4da0d80",
+  "source_sha256": {
+    "src/redact/detectors/laya.py": "9a202794d881bf8f9afa1804d099f3dc970c137c9894b6784281a7a2458a96bf",
+    "src/redact/laya_runtime.py": "d1f41e80046b53d7e6ab2243c91867b4ff41e9a5e742d6ea1dd8f54b75a4d851",
+    "src/redact/scanner.py": "31e4b14257c07044c9a81dcd5e8ecc12f081e7dd601ec5c1cf6a983686c50827",
+    "src/redact/smoke.py": "f7f8a8062ebb7376fc07da6d9dd05a2d11457093f4a06a9c1f39ed28ba6894e5",
+    "src/redact/smoke_probe.py": "cd8accc7525ef4a8768fc317548663549af0ec5552e9992f739fad147cf77a78",
+    "src/redact/context.py": "33d68b8cc0e83abe4e5a461ccde80d35f79dc16387c23620185898005be0626b",
+    "src/redact/contracts.py": "630e457c8883f709b7978ce7624231a0d1bea000958d79f2095ab4f2883f8627",
+    "src/redact/policy.py": "59f6a4dc8136126066acaa4dcc1b9b1ff200a5ef6245fcf3cf905906c6fcef05",
+    "src/redact/render.py": "866370a707c63ddaa656a327d13219f970aba2ea1eee30000c5b1bb00142b218"
+  },
+  "asset_sha256": {
+    "model.safetensors": "891102d372688fc2a094dac56a384bc537b87c63f21f9f3dac0be2b7cbc8d86c",
+    "rl_agent_config.json": "ae287b56bbcf5f8c4f4541ae9dfd00c914c4c48b940b8398c3058af37ba92bbd",
+    "config.json": "7add7c041b53f7091e65908553af79ab3f077946e5f2312d510ae13b17c7c134",
+    "encoder/config.json": "bf3ab80598fdccf414855a2ce80f22859e4492d06ca8a62ddd1cfb63972f8979",
+    "tokenizer/tokenizer.json": "6c8aaa9a542084f2457eab775d4eeb51f92a70c0fd9de28d5edb0ddec3c08d30",
+    "tokenizer/tokenizer_config.json": "50044de60daaa73df97d262e15a40d4faf0160e7d742df64b377877a1320dd12",
+    "README.md": "135828ba3ae068893a419f4498cff10a0b37097c85130142573069ba3ade7876"
+  },
+  "model_revision": "e333cb7c823cd1787276228260f56d02fbf5180b",
+  "attempts": 20,
+  "statuses": {
+    "COMPLETE": 20
+  },
+  "scanner_candidates": 25,
+  "categories": {
+    "PERSON": 7,
+    "EMAIL": 4,
+    "PHONE": 3,
+    "HOME_ADDRESS": 5,
+    "DOB": 6
+  },
+  "actions": {
+    "KEEP": 24,
+    "REVIEW": 1
+  },
+  "preview_statuses": {
+    "READY": 19,
+    "REVIEW_REQUIRED": 1
+  },
+  "clean_path_without_load": true,
+  "small_token_budget": {
+    "status": "ERROR",
+    "error_code": "TOKEN_LIMIT",
+    "model_forward_calls": 0
+  },
+  "elapsed_seconds_including_load": 17.309653292002622,
+  "process_peak_rss_bytes": 2940977152,
+  "limitations": [
+    "Development fixtures, not held-out quality or scanner recall.",
+    "Actions are preserved even when poor; no gold scoring or output repair.",
+    "H04 supplied smoke approval assertion, not independently authenticated human approval.",
+    "Network denial is process-scoped; no H09 UI/host privacy acceptance.",
+    "RSS does not measure total unified/GPU memory."
+  ],
+  "evidence": {
+    "initial_local_json_sha256": "caae01d643c2a8a0bd5ceeedc24bcbc110d8d4407e10a7191de5ae4748bfbcfa",
+    "final_local_json_sha256": "b85836cbc07936acf6ec71322f8cba6ec19d05f555bc7840f7b005c7b30f95b1",
+    "verification_script_sha256": "ded65a76c9eb6ca38adf6e3a0264aa1976386a79f7e7865db09b8f561fa971bc",
+    "initial_and_final_decisions_identical": true
+  }
+}

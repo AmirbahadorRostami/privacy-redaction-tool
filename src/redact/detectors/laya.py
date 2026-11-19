@@ -30,7 +30,7 @@ def serialize_candidate(text, candidate, policy):
 
 
 def _action(raw):
-    _require(type(raw) is dict, 'runtime response')
+    _require(type(raw) is dict and 'error' not in raw, 'runtime response')
     answers = raw.get('answers');usage = raw.get('usage')
     _require(type(answers) is dict and set(answers) == {'action'}
              and type(usage) is dict, 'typed response')
@@ -82,10 +82,14 @@ def detect(text, policy, config, *, input_revision, runtime,
         return error('CONFIGURATION_MISMATCH')
     if config.revision != LAYA_REVISION:
         return error('UNSUPPORTED_CONFIGURATION')
-    if not (policy.policy_id == 'privacy-policy-v1.0' and policy.version == '1.0'
-            and policy.revision == _POLICY_REVISION and policy.categories == CATEGORIES
-            and policy.actions == ACTIONS and type(policy.instruction_text) is str
-            and sha256(_utf8(policy.instruction_text, 'policy instructions')).hexdigest() == _POLICY_TEXT_HASH):
+    try:
+        supported = (policy.policy_id == 'privacy-policy-v1.0' and policy.version == '1.0'
+                     and policy.revision == _POLICY_REVISION and policy.categories == CATEGORIES
+                     and policy.actions == ACTIONS and type(policy.instruction_text) is str
+                     and sha256(_utf8(policy.instruction_text, 'policy instructions')).hexdigest() == _POLICY_TEXT_HASH)
+    except ContractError:
+        supported = False
+    if not supported:
         return error('UNSUPPORTED_POLICY')
     if any(type(v) is not int or v <= 0 for v in (max_len, head_max_len)):
         return error('INVALID_LIMITS')

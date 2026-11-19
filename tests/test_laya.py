@@ -289,3 +289,16 @@ assert not set(sys.modules) & {'torch','laya','transformers','huggingface_hub'}
     assert process.returncode == 0, process.stderr
     assert process.stdout == '' and process.stderr == ''
     assert list(tmp_path.iterdir()) == []
+
+
+def test_forged_unencodable_policy_fails_closed():
+    policy = replace(POLICY, instruction_text='\ud800')
+    runtime = ScriptedRuntime()
+    d = detect('My birthday is May 12.', policy, CONFIG, input_revision='fixture', runtime=runtime)
+    assert d.status == 'ERROR' and d.error_code == 'UNSUPPORTED_POLICY' and runtime.events == []
+
+
+def test_contradictory_error_response_fails_closed():
+    raw = response('KEEP');raw['error'] = 'fictional-private-sentinel'
+    d = run('My birthday is May 12.', ScriptedRuntime(raw))
+    assert d.status == 'ERROR' and d.error_code == 'INVALID_RESPONSE' and d.findings == ()

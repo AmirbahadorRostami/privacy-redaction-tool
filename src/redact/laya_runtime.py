@@ -90,6 +90,7 @@ class LocalLayaRuntime:
                 os.environ[key] = '1'
             agent = importlib.import_module('laya').load(str(self._model_dir.resolve()),
                                                         device=self._device, backend='eager')
+            _require(str(agent.device) == self._device, 'Laya device mismatch')
             self._verify_assets()
         except Exception:
             raise RuntimeFailure('Local Laya runtime unavailable') from None

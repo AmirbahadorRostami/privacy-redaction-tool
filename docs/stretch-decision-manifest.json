@@ -1,0 +1,24 @@
+{
+  "task_id": "HS03",
+  "decision": "NO-GO",
+  "decision_owners": [
+    "Amir",
+    "Rohan",
+    "Amerta"
+  ],
+  "confirmed_by": "Amir",
+  "confirmation_date": "2026-11-19",
+  "timezone": "America/Toronto",
+  "gate_evidence": {
+    "H06_core_preview_acceptance": "open in the project backlog",
+    "HS01_independent_label_audit": "open in the project backlog",
+    "HS02_local_training_pilot": "open in the project backlog",
+    "pre_freeze_capacity_estimate": "no qualifying estimate recorded in the project backlog"
+  },
+  "core_configurations": [
+    "rules",
+    "laya-base",
+    "qwen"
+  ],
+  "include_stretch_in_comparison": false
+}

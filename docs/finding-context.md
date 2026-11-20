@@ -27,7 +27,7 @@ Occurrence 1 would receive `My birthday is May 12.` instead. A quotation crossin
 - Ground every raw quote/occurrence and validate every finding before returning any enriched result. The strict raw JSON schema is unchanged. Unexpected model-supplied context is rejected.
 - Context never repairs an invalid occurrence, changes the quote/category/action, widens a redaction or establishes a correct policy decision. An invalid response still has `parsed: null` in its ERROR attempt; no partial context is returned.
 - `raw_response` remains the untouched model response. Empty findings remain `{"findings":[]}`. Laya's typed-choice probe output and the shared immutable Finding/Detection contracts are unchanged.
-- This is probe review metadata, ready for later A08/A10 integration; it does not implement the UI or export gates. Consumers must continue using validated original evidence spans for redaction and evaluation.
+- The shared smoke command displays current Qwen context keyed by finding ID. Automatic rendering and scoring use validated original evidence spans.
 - Context can contain surrounding private text. Apply the existing in-memory/session and export restrictions, and keep interactive source out of logs. The persisted development evidence uses approved fictional inputs only.
 
 ## Sentence helper

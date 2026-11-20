@@ -1,6 +1,6 @@
 """Run an automatic preview on a fictional development smoke prompt."""
 import argparse
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import json
 from pathlib import Path
 import sys
@@ -19,7 +19,7 @@ def _runtime(args):
     if args.detector == "laya-base":
         from .laya_runtime import LocalLayaRuntime
 
-        return LocalLayaRuntime(args.model, args.assets, device=args.device)
+        return LocalLayaRuntime(args.model, args.assets, device=args.device or "mps")
 
     from .qwen_runtime import LocalQwenRuntime
 
@@ -27,6 +27,9 @@ def _runtime(args):
 
 
 def _smoke(args):
+    if args.device is not None and args.detector != "laya-base":
+        raise ContractError("--device is available only for laya-base")
+
     prompts = load_inputs(args.inputs)
     prompt = next((p for p in prompts if p["prompt_id"] == args.prompt_id), None)
     if prompt is None:
@@ -36,6 +39,8 @@ def _smoke(args):
     revision = prompt["prompt_id"]
     policy = load_policy(args.policy)
     config = make_config(args.detector, policy)
+    if args.device == "cpu":
+        config = replace(config, config_id="laya-base-cpu")
     runtime = _runtime(args)
     try:
         detection, preview = analyze(text, policy, config, detector_id=args.detector,
@@ -75,7 +80,7 @@ def main(argv=None):
     smoke.add_argument("--policy", type=Path, default=Path("config/privacy-policy-v1.0.json"))
     smoke.add_argument("--model", type=Path, help="Pinned local Laya directory or Qwen GGUF.")
     smoke.add_argument("--assets", type=Path, help="Local model inventory.")
-    smoke.add_argument("--device", choices=("mps", "cpu"), default="mps", help="Laya device.")
+    smoke.add_argument("--device", choices=("mps", "cpu"), help="Laya device (default: mps).")
     args = parser.parse_args(argv)
     try:
         return _smoke(args)

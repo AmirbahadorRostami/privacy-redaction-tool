@@ -217,3 +217,38 @@ def test_unknown_smoke_id_is_rejected_without_echoing_it(capsys):
     assert exit_code == 2
     assert captured.out == ""
     assert captured.err == "Invalid smoke prompt ID\n"
+
+
+@pytest.mark.parametrize(
+    ("option", "expected_device", "config_id"),
+    [([], "mps", "laya-base"), (["--device", "mps"], "mps", "laya-base"),
+     (["--device", "cpu"], "cpu", "laya-base-cpu")],
+)
+def test_laya_smoke_device_has_a_distinct_configuration(
+    monkeypatch, capsys, option, expected_device, config_id
+):
+    from redact import laya_runtime
+
+    def local_runtime(model, assets, *, device):
+        assert device == expected_device
+        return object()
+
+    monkeypatch.setattr(laya_runtime, "LocalLayaRuntime", local_runtime)
+    exit_code = cli.main(["smoke", "--detector", "laya-base", "--prompt-id", "smoke-10",
+                          "--model", "local-model", "--assets", "inventory.json", *option])
+    captured = capsys.readouterr()
+    assert exit_code == 0
+    assert not captured.err
+    result = json.loads(captured.out)
+    assert result["status"] == "READY" and not result["findings"]
+    assert result["config"]["config_id"] == config_id
+
+
+@pytest.mark.parametrize("detector", ["rules", "qwen"])
+def test_smoke_device_flag_requires_laya(capsys, detector):
+    exit_code = cli.main(["smoke", "--detector", detector, "--prompt-id", "smoke-10",
+                          "--device", "cpu"])
+    captured = capsys.readouterr()
+    assert exit_code == 2
+    assert captured.out == ""
+    assert captured.err == "--device is available only for laya-base\n"

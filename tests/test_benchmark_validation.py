@@ -143,6 +143,7 @@ def annotation(row, *, kind="independent"):
         "schema_version": 1, "kind": kind, "policy_id": POLICY, "policy_revision": REVISION,
         "examples": [{
             "prompt_id": row["prompt_id"], "text_sha256": sha256(text.encode()).hexdigest(),
+            "task_instruction_sha256": sha256(row["task_instruction"].encode()).hexdigest(),
             "reviewed": True,
             "spans": [{"start": start, "end": start + 3, "quote": "Ada", "category": "PERSON", "action": "REDACT"}],
             "safe_details": [{"start": due, "end": due + 6, "quote": "June 3", "rationale": "The repair deadline."}],
@@ -321,6 +322,7 @@ def test_template_is_split_scoped_unreviewed_and_has_no_gold(tmp_path, labeled):
     assert draft["policy_revision"] == REVISION
     assert draft["examples"] == [{
         "prompt_id": "a", "text_sha256": sha256(prompts["prompts"][0]["text"].encode()).hexdigest(),
+        "task_instruction_sha256": sha256(prompts["prompts"][0]["task_instruction"].encode()).hexdigest(),
         "reviewed": False, "spans": [], "safe_details": [],
     }]
     with pytest.raises(ContractError, match="reviewed annotation"):
@@ -364,3 +366,33 @@ def test_cli_groups_pre_split_candidates(tmp_path, capsys):
     path = write_json(tmp_path / "curation.json", rows)
     assert benchmark.main(["groups", "--prompts", path]) == 0
     assert json.loads(capsys.readouterr().out) == {"groups": [["a", "b"]]}
+
+
+def test_annotation_is_stale_when_only_task_instruction_changes(labeled):
+    prompts, labels = labeled
+    prompts["prompts"][0]["task_instruction"] = "Describe the building layout."
+    with pytest.raises(ContractError, match="stale annotation task instruction"):
+        benchmark.validate_annotations(prompts, labels)
+
+
+@pytest.mark.parametrize("start,end", [(2, 5), (4, 7)])
+def test_adjudication_rejects_exact_and_partial_overlaps_with_conflicting_actions(labeled, start, end):
+    prompts, _ = labeled
+    row = prompts["prompts"][0]
+    labels = annotation(row, kind="adjudicated")
+    labels["examples"][0]["spans"].append(dict(
+        start=start, end=end, quote=row["text"][start:end], category="PHONE", action="KEEP",
+    ))
+    with pytest.raises(ContractError, match="conflicting adjudicated spans"):
+        benchmark.validate_annotations(prompts, labels)
+
+
+def test_adjudication_allows_same_action_overlap_and_touching_spans(labeled):
+    prompts, _ = labeled
+    row = prompts["prompts"][0]
+    labels = annotation(row, kind="adjudicated")
+    labels["examples"][0]["spans"].extend([
+        dict(start=3, end=5, quote=row["text"][3:5], category="PHONE", action="REDACT"),
+        dict(start=5, end=7, quote=row["text"][5:7], category="PERSON", action="KEEP"),
+    ])
+    assert benchmark.validate_annotations(prompts, labels)["examples"] == 1

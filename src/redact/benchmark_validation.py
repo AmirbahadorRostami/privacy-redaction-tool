@@ -189,7 +189,9 @@ def _prompt_report(by_id, group_count):
 
 
 _ANNOTATION_FIELDS = ("schema_version", "kind", "policy_id", "policy_revision", "examples")
-_EXAMPLE_FIELDS = ("prompt_id", "text_sha256", "reviewed", "spans", "safe_details")
+_EXAMPLE_FIELDS = (
+    "prompt_id", "text_sha256", "task_instruction_sha256", "reviewed", "spans", "safe_details",
+)
 _LOCATION_FIELDS = ("start", "end", "quote")
 
 
@@ -206,13 +208,17 @@ def _validate_location(item, text):
     return start, end
 
 
-def _validate_example_spans(example, text):
+def _overlaps(left, right):
+    return left[0] < right[1] and right[0] < left[1]
+
+
+def _validate_example_spans(example, text, *, adjudicated):
     spans, details = example["spans"], example["safe_details"]
     _require(type(spans) is list, "annotation spans")
     _require(type(details) is list, "safe-detail spans")
 
     seen = set()
-    protected = []
+    decisions = []
     for span in spans:
         _fields(span, (*_LOCATION_FIELDS, "category", "action"), "annotation span fields")
         start, end = _validate_location(span, text)
@@ -221,8 +227,14 @@ def _validate_example_spans(example, text):
         identity = (start, end, span["category"])
         _require(identity not in seen, "duplicate annotation span")
         seen.add(identity)
-        if span["action"] in ("REDACT", "REVIEW"):
-            protected.append((start, end))
+        decisions.append(((start, end), span["action"]))
+
+    if adjudicated:
+        for (left, left_action), (right, right_action) in combinations(decisions, 2):
+            _require(left_action == right_action or not _overlaps(left, right),
+                     "conflicting adjudicated spans")
+
+    protected = [bounds for bounds, action in decisions if action in ("REDACT", "REVIEW")]
 
     seen_details = set()
     for detail in details:
@@ -231,8 +243,7 @@ def _validate_example_spans(example, text):
         _nonblank(detail["rationale"], "safe-detail rationale")
         _require((start, end) not in seen_details, "duplicate safe-detail span")
         seen_details.add((start, end))
-        _require(not any(start < blocked_end and blocked_start < end
-                         for blocked_start, blocked_end in protected),
+        _require(not any(_overlaps((start, end), bounds) for bounds in protected),
                  "safe detail overlaps protected span")
 
 
@@ -278,9 +289,12 @@ def _annotation_report(by_id, annotations):
                  "annotation policy mismatch")
         _hash(example["text_sha256"], "annotation source hash")
         _require(example["text_sha256"] == _text_digest(row["text"]), "stale annotation source")
+        _hash(example["task_instruction_sha256"], "annotation task instruction hash")
+        _require(example["task_instruction_sha256"] == _text_digest(row["task_instruction"]),
+                 "stale annotation task instruction")
         if kind == "adjudicated":
             _nonblank(example["rationale"], "adjudication rationale")
-        _validate_example_spans(example, row["text"])
+        _validate_example_spans(example, row["text"], adjudicated=kind == "adjudicated")
         span_categories = Counter(span["category"] for span in example["spans"])
         categories.update(span_categories)
         split_categories[row["split"]].update(span_categories)
@@ -336,6 +350,7 @@ def _template(rows, reviewer):
         "policy_id": policy_id, "policy_revision": policy_revision,
         "examples": [{
             "prompt_id": row["prompt_id"], "text_sha256": _text_digest(row["text"]),
+            "task_instruction_sha256": _text_digest(row["task_instruction"]),
             "reviewed": False, "spans": [], "safe_details": [],
         } for row in rows],
     }

@@ -75,9 +75,9 @@ uv run --locked python -m redact.benchmark_validation annotation-template \
   --output data/local/dev-reviewer-one-draft.json
 ```
 
-The template records an input text hash and policy pin. Complete each example using the exact original prompt. Spans use inclusive `start` and exclusive `end` in Python Unicode code points. In `spans`, use `start`, `end`, `quote`, `category`, and `action`. The allowed categories and actions come from the approved policy. In `safe_details`, use `start`, `end`, `quote`, and a nonblank `rationale` explaining why the task needs the detail. Keep safe details clear of REDACT and REVIEW spans. Set `reviewed` to `true` after completing the prompt, including explicitly reviewed clean prompts with empty arrays. File validation accepts completed subsets for batch work.
+The template records hashes of the input text and task instruction, and the policy pin. Complete each example using the exact original prompt. Spans use inclusive `start` and exclusive `end` in Python Unicode code points. In `spans`, use `start`, `end`, `quote`, `category`, and `action`. The allowed categories and actions come from the approved policy. In `safe_details`, use `start`, `end`, `quote`, and a nonblank `rationale` explaining why the task needs the detail. Keep safe details clear of REDACT and REVIEW spans. Set `reviewed` to `true` after completing the prompt, including explicitly reviewed clean prompts with empty arrays. File validation accepts completed subsets for batch work.
 
-Preserve original independent files. In a separate adjudicated file, use kind `adjudicated` and a `reviewer_ids` array of the two distinct original reviewer IDs in place of `reviewer_id`. Add a nonblank `rationale` to each example for the final decision. Keep each version as its own artifact.
+Preserve original independent files. In a separate adjudicated file, use kind `adjudicated` and a `reviewer_ids` array of the two distinct original reviewer IDs in place of `reviewer_id`. Resolve overlapping spans with different actions before export. Add a nonblank `rationale` to each example for the final decision. Keep each version as its own artifact.
 
 ```sh
 uv run --locked python -m redact.benchmark_validation validate \

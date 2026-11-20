@@ -18,6 +18,32 @@ ERROR_MESSAGES = {
 }
 
 
+# Streamlit's text area API has no spellcheck option. Its documented keyed
+# CSS class scopes this static script to our prompt field.
+PROMPT_PRIVACY_HTML = """
+<style>
+.st-key-prompt textarea:not([spellcheck="false"]) { visibility: hidden; }
+</style>
+<script>
+(() => {
+    const root = document.documentElement;
+    if (root.dataset.redactPromptPrivacy) return;
+    root.dataset.redactPromptPrivacy = "ready";
+
+    const disableSpellcheck = () => {
+        for (const input of root.querySelectorAll('.st-key-prompt textarea:not([spellcheck="false"])')) {
+            input.spellcheck = false;
+        }
+    };
+    new MutationObserver(disableSpellcheck).observe(root, {
+        childList: true, subtree: true, attributes: true, attributeFilter: ["spellcheck"]
+    });
+    disableSpellcheck();
+})();
+</script>
+"""
+
+
 def _clear_preview():
     st.session_state.pop("result", None)
     st.session_state.pop("analysis_error", None)
@@ -48,6 +74,7 @@ def _analyze(text, detector_id):
 def main():
     st.set_page_config(page_title="Privacy redaction tool")
     st.title("Privacy redaction tool")
+    st.html(PROMPT_PRIVACY_HTML, unsafe_allow_javascript=True)
     detector_id = st.selectbox("Detector", pipeline.DETECTOR_IDS, format_func=DETECTOR_NAMES.__getitem__,
                                key="detector", on_change=_clear_preview)
     text = st.text_area("Original prompt", max_chars=MAX_INPUT_CHARS, key="prompt",

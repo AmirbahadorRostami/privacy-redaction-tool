@@ -57,6 +57,19 @@ def app():
     return testing.AppTest.from_string("").run()
 
 
+def test_browser_privacy_script_is_static_and_targets_the_prompt(app):
+    html = app.get("html")
+    assert len(html) == 1
+    assert html[0].proto.unsafe_allow_javascript
+    script = html[0].proto.body
+    assert ".st-key-prompt textarea" in script
+    assert "spellcheck" in script and "false" in script
+
+    app.text_area[0].set_value(SENTINEL.read_text(encoding="utf-8")).run()
+    app.button[0].click().run()
+    assert app.get("html")[0].proto.body == script
+
+
 def _local_workspace(tmp_path, monkeypatch):
     policy = Path("config/privacy-policy-v1.0.json")
     destination = tmp_path / policy

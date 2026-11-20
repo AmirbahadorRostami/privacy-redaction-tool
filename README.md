@@ -230,7 +230,7 @@ See [rendering API](docs/span-rendering.md) for validated overlap groups, review
 
 ### Local Streamlit preview
 
-Install the locked UI extra while online, then launch from the repository root:
+Install the locked UI extra while online, then launch from the repository root. The prompt-field safeguard uses the locked Streamlit 1.67 release.
 
 ```sh
 uv sync --locked --extra ui
@@ -243,7 +243,7 @@ Rules run with the UI extra alone. To use the models, follow [manual local model
 
 #### H09 offline privacy check
 
-1. Finish dependency and model setup and stop the app. Configure an outbound network control that keeps loopback available and records permitted and denied connection attempts by process. If the control lacks event logs, use a process-aware connection trace alongside it. Start recording before launch. Use a fresh browser profile with extensions and cloud input aids disabled, and open its Network panel before navigating.
+1. Finish dependency and model setup and stop the app. Configure an outbound network control to block non-loopback connections, permit loopback, and record allowed and denied attempts by process. If the control lacks event logs, use a process-aware connection trace alongside it. Start recording before launch. Use a fresh browser profile with extensions and cloud input aids disabled, and open its Network panel before navigating.
 2. Restart with the launch command above and capture server stdout and stderr to an ignored local log, for example `python -m redact.cli ui > runs/a11-privacy.log 2>&1` with the prepared environment active. Use `lsof -nP -iTCP:8501 -sTCP:LISTEN` to check that the listener is `127.0.0.1:8501`. Verify that page requests and the WebSocket target loopback. Inspect the prompt field in Elements and verify `spellcheck="false"` before typing and after reload. Review allowed and denied outbound connection events for both the server and browser processes, including any model subprocesses.
 3. Paste the [fictional sentinel](data/smoke/privacy-sentinel.txt). Run Rules and confirm the private email is masked and the workshop code survives. Repeat with each installed model and record the preview or sanitized failure for that detector. Check that prompt edits clear prior results.
 4. In a separate checkout with the UI dependencies installed and the local model inventory absent, repeat the launch and submit the same sentinel using **Base Laya**. Confirm the app shows a local model error, preserves the entered prompt, and clears the proposed text. Check browser Network and Console and the server logs on both paths for `PRIVACY_A11_FICTIONAL` and `ava.private@example.invalid`. The loopback WebSocket carries the prompt as part of normal app operation. Check for either string in diagnostic output or in requests to other origins.

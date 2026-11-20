@@ -832,7 +832,7 @@ requires-dist = [
     { name = "laya", marker = "extra == 'laya'", specifier = ">=0.4,<0.5" },
     { name = "llama-cpp-python", marker = "extra == 'qwen'", specifier = ">=0.3,<0.4" },
     { name = "pyarrow", marker = "extra == 'dataset'", specifier = ">=26,<27" },
-    { name = "streamlit", marker = "extra == 'ui'", specifier = ">=1.45,<2" },
+    { name = "streamlit", marker = "extra == 'ui'", specifier = ">=1.67,<2" },
 ]
 provides-extras = ["dataset", "ui", "laya", "qwen"]
 

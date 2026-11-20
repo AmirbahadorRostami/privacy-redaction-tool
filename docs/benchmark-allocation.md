@@ -12,7 +12,7 @@ H05 candidate for Rohan’s approval and Amerta’s independent verification. Th
 
 The core contains 54 original fictional families and six adapted from the pinned [Nemotron-PII source](nemotron-source-audit.md#1-immutable-source-and-inventory), with five distinct prompts per family. The adapted examples are in the sensitive stratum. Development has two adapted families and held-out test has four. Each adaptation preserves a complete source passage or a contiguous excerpt, with the task instruction prefixed and its transformation recorded. Original variants change instructions, ordering, or layout while retaining scenario cues. Four additional original families, one per stratum, are reserved outside both core splits. The [recorded NO-GO](stretch-decision-manifest.json) applies to training.
 
-The repository’s validator grouped all candidates before split assignment. It returned 64 connected groups of five, each confined to a single scenario family, with no cross-split links after assignment. The seed was `20261120`. Within each stratum, sorted family IDs were sampled without replacement, allocating two of the six adapted families to development and filling the development quota from original families. Prompt lengths span 180–490 Unicode code points, including the task instruction.
+The repository’s validator grouped all candidates before split assignment. It returned 64 connected groups of five, each confined to a single scenario family, with no cross-split links after assignment. The seed was `20261120`. Within each stratum, sorted family IDs were sampled without replacement, allocating two of the six adapted families to development and filling the development quota from original families. Prompt lengths span 180–465 Unicode code points, including the task instruction.
 
 | Planned category representation | Development families | Held-out families |
 | --- | ---: | ---: |
@@ -28,9 +28,9 @@ These counts use provisional scenario coverage cues. Human action and required-s
 
 | Artifact | SHA-256 |
 | --- | --- |
-| Curation manifest | `d4691dc52d49a3710d4383c58d100508c0d560cc9fefa6045d258ccf8662fc3f` |
-| Development inputs | `8472dfb67fe35cfca46532822f955824ec92be211118fe1a4518f2c79aa7e653` |
-| Held-out inputs | `3671280a652aae834b284b7091de23b422132c5e549be4069a4f2c0c92fc3150` |
+| Curation manifest | `f76501752f2771dc22e530e07ab01d88f6054a9b2207feafbd160c4cf0f5c6ff` |
+| Development inputs | `2d75d687c561c919157408b0f60b97f3d5d52ac11d8ab03d9f0ba0a50662333d` |
+| Held-out inputs | `a024185c604400a767de0be6919a6a0baaa6dcbe9006be9f28fba14f07703c6d` |
 
 The local packet under ignored `data/local/h05/candidate/` contains the grouped prompt review, input-only exports, source provenance and aggregate validation. The preparer reran the allocation byte for byte, verified both exports, and confirmed that the validator rejected a deliberately split family. The pinned Nemotron file and candidate prompt text stay local.
 

@@ -1,8 +1,10 @@
-"""Run an automatic preview on a fictional development smoke prompt."""
+"""Launch the local app or preview a fictional development smoke prompt."""
 import argparse
 from dataclasses import asdict, replace
 import json
+import os
 from pathlib import Path
+import subprocess
 import sys
 
 from .contracts import ContractError
@@ -70,9 +72,34 @@ def _smoke(args):
     return int(preview.status == "ERROR")
 
 
+def _ui():
+    environment = dict(os.environ, HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1",
+                       HF_HUB_DISABLE_TELEMETRY="1")
+    command = [
+        sys.executable, "-m", "streamlit", "run",
+        str(Path(__file__).with_name("streamlit_app.py").resolve()),
+        "--server.address=127.0.0.1",
+        "--browser.serverAddress=127.0.0.1",
+        "--server.headless=true",
+        "--browser.gatherUsageStats=false",
+        "--server.enableStaticServing=false",
+        "--server.enableCORS=true",
+        "--server.enableXsrfProtection=true",
+        "--server.fileWatcherType=none",
+        "--client.showErrorDetails=none",
+        "--client.showErrorLinks=false",
+        "--client.toolbarMode=minimal",
+    ]
+    try:
+        return subprocess.run(command, env=environment, check=False).returncode
+    except KeyboardInterrupt:
+        return 130
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("ui", help="Launch the loopback-only Streamlit app.")
     smoke = commands.add_parser("smoke", help="Preview one fictional development prompt.")
     smoke.add_argument("--detector", choices=DETECTOR_IDS, required=True)
     smoke.add_argument("--prompt-id", required=True)
@@ -82,6 +109,8 @@ def main(argv=None):
     smoke.add_argument("--assets", type=Path, help="Local model inventory.")
     smoke.add_argument("--device", choices=("mps", "cpu"), help="Laya device (default: mps).")
     args = parser.parse_args(argv)
+    if args.command == "ui":
+        return _ui()
     try:
         return _smoke(args)
     except ContractError as error:

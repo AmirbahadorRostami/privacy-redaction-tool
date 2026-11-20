@@ -32,6 +32,7 @@ src/redact/detectors/rules.py  standard-library-only context rules
 src/redact/detectors/laya.py   candidate-by-candidate typed decisions
 src/redact/detectors/qwen.py   full-prompt extraction and grounding
 src/redact/render.py           overlap groups and stable placeholders
+src/redact/pipeline.py         shared detector dispatch, validation and preview
 src/redact/session.py          revision, review, edit and export states
 src/redact/cli.py              smoke, validate-data, evaluate, report
 src/redact/benchmark.py        source import, provenance and split checks

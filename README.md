@@ -32,7 +32,7 @@ uv run --locked python -c "import platform, sys; print(sys.version); print(platf
 uv run --locked pytest
 ```
 
-The interpreter must report Python 3.11 and `arm64` on the study Mac. `.python-version` selects the 3.11 series; record its exact patch version in study manifests. The dev group installs pytest, build and jsonschema. Tests currently check the asset inventory schema, including missing provenance and malformed hashes. Shared record and policy-loader checks also cover Unicode offsets, repeated occurrences and stale revisions. No redaction command or UI exists yet; A10–A12 supply the workflow and interface.
+The interpreter must report Python 3.11 and `arm64` on the study Mac. `.python-version` selects the 3.11 series; record its exact patch version in study manifests. The dev group installs pytest, build and jsonschema. Tests currently check the asset inventory schema, including missing provenance and malformed hashes. Shared record and policy-loader checks also cover Unicode offsets, repeated occurrences and stale revisions. Use the [shared smoke command](#shared-smoke-preview) to see automatic previews on the fictional development set.
 
 ### Minimal installation and optional dependencies
 
@@ -227,3 +227,24 @@ See [scanner and rules API](docs/scanner-rules.md) for candidate discovery, occu
 ### Span resolution and automatic previews
 
 See [rendering API](docs/span-rendering.md) for validated overlap groups, review conflicts, stable placeholders and original-position removal unions. Run `uv run --locked pytest -q tests/test_render.py` for fictional rendering checks, including actual rules-to-preview integration. Rendering requires no model assets or optional packages. A READY automatic preview still needs the future session/export gates.
+
+### Shared smoke preview
+
+From the repository root, preview one of the fictional development prompts with the rules baseline:
+
+```sh
+uv run --locked python -m redact.cli smoke --detector rules --prompt-id smoke-17
+```
+
+After [setting up the pinned local models and inventories](#manual-local-model-setup), run the same prompt through either model:
+
+```sh
+uv run --locked --no-sync python -m redact.cli smoke --detector laya-base --prompt-id smoke-17 \
+  --model model-assets/laya-english --assets config/local.laya-assets.json
+uv run --locked --no-sync python -m redact.cli smoke --detector qwen --prompt-id smoke-17 \
+  --model model-assets/qwen/Qwen3-4B-Q4_K_M.gguf --assets config/local.qwen-assets.json
+```
+
+The smoke command prints the fictional original and proposed text, detector and configuration, original Unicode span offsets, and review or error status. Qwen's derived context is keyed separately by finding ID. To test Laya on CPU, pass `--device cpu`. That run is recorded as `laya-base-cpu`. Use fictional fixtures for this console output. An attempt with status `ERROR` has null proposed text and exits 1. Invalid command arguments or unreadable fixture or policy files exit 2. A preview that needs review is displayed with its unresolved IDs and exits 0.
+
+Other callers can use `redact.pipeline.make_config(detector_id, policy)` with `redact.pipeline.analyze(text, policy, config, detector_id=detector_id, input_revision=revision, runtime=runtime)`. The latter returns the shared `Detection` and `Preview` records, including the removed original positions for scoring. Pass a pinned local runtime for the selected model and reuse it for serial requests. The shared entry point enforces the scanner's 1,200-character limit across all three detectors. Model runtimes also enforce their own token budgets.

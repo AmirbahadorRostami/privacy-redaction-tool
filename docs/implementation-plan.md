@@ -147,7 +147,7 @@ python -m redact.cli smoke --config config/pilot.yaml
 python -m redact.cli validate-data --dataset data/
 python -m redact.cli evaluate --split test --config config/frozen.yaml
 python -m redact.cli report --run runs/<run_id>
-streamlit run app.py --server.address 127.0.0.1
+uv run --locked --offline --no-sync python -m redact.cli ui
 ```
 
 - [ ] Run the frozen core quality evaluation serially for `rules`, `laya-base` and `qwen`. Check for exactly 600 unique attempted configuration/prompt records, explicit failures, and the expected dataset and model hashes.

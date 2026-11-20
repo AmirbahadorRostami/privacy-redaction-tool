@@ -228,6 +228,27 @@ See [scanner and rules API](docs/scanner-rules.md) for candidate discovery, occu
 
 See [rendering API](docs/span-rendering.md) for validated overlap groups, review conflicts, stable placeholders and original-position removal unions. Run `uv run --locked pytest -q tests/test_render.py` for fictional rendering checks, including actual rules-to-preview integration. Rendering requires no model assets or optional packages. A READY automatic preview still needs the future session/export gates.
 
+### Local Streamlit preview
+
+Install the locked UI extra while online, then launch from the repository root:
+
+```sh
+uv sync --locked --extra ui
+uv run --locked --offline --no-sync python -m redact.cli ui
+```
+
+Open `http://127.0.0.1:8501`. Paste a prompt, choose a detector, and select **Analyze**. The launcher binds Streamlit to loopback, disables usage reporting, and sets the model libraries to offline mode before startup. The prompt and preview live in the browser and server session memory. Changing the prompt or detector clears the previous result.
+
+Rules run with the UI extra alone. To use the models, follow [manual local model setup](#manual-local-model-setup) and include `--extra ui` when syncing the selected model extras. The app reads the pinned files and local inventories from the paths in those instructions. Missing or invalid assets give an error for the selected detector.
+
+#### H09 offline privacy check
+
+1. Finish dependency and model setup, stop the app, and block outbound traffic on the study Mac while keeping loopback available. Record the network control used. Open a fresh browser profile or private window with extensions disabled and open its Network panel before navigating.
+2. Restart with the launch command above and capture server stdout and stderr to an ignored local log, for example `python -m redact.cli ui > runs/a11-privacy.log 2>&1` with the prepared environment active. Use `lsof -nP -iTCP:8501 -sTCP:LISTEN` to check that the listener is `127.0.0.1:8501`. Verify that page requests and the WebSocket target loopback. Inspect attempted requests as well as completed ones.
+3. Paste the [fictional sentinel](data/smoke/privacy-sentinel.txt). Run Rules and confirm the private email is masked and the workshop code survives. Repeat with each installed model and record the preview or sanitized failure for that detector. Check that prompt edits clear prior results.
+4. In a separate checkout with the UI dependencies installed and the local model inventory absent, repeat the launch and submit the same sentinel using **Base Laya**. Confirm the app shows a local model error, preserves the entered prompt, and clears the proposed text. Check browser Network and Console and the server logs on both paths for `PRIVACY_A11_FICTIONAL` and `ava.private@example.invalid`. The loopback WebSocket carries the prompt as part of normal app operation. Check for either string in diagnostic output or in requests to other origins.
+5. Stop both processes. Record the exact revision, runtime pins, listener address, network observations, outcomes, and log-check results with H09 evidence.
+
 ### Shared smoke preview
 
 From the repository root, preview one of the fictional development prompts with the rules baseline:

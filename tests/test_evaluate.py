@@ -40,7 +40,9 @@ def example(prompt_id, text, *, sensitive=(), safe=(), split="dev", stratum="mix
     return row, label
 
 
-def score(examples, records, configs=CONFIGS[:1], *, kind="adjudicated", split="dev"):
+def score(examples, records, configs=None, *, kind="adjudicated", split="dev"):
+    if configs is None:
+        configs = {CONFIGS[0]: "rules"}
     rows, labels = zip(*examples)
     bundle = {"schema_version": 1, "kind": kind, "policy_id": POLICY_ID,
               "policy_revision": POLICY_REVISION, "examples": list(labels)}
@@ -128,7 +130,7 @@ def test_complete_case_bounds_and_blocked_coverage(birthday):
         attempt(birthday[0], BIRTHDAY, config=CONFIGS[2]),
         attempt(clean[0], config=CONFIGS[2]),
     ]
-    report = score([birthday, clean], reversed(records), CONFIGS)
+    report = score([birthday, clean], reversed(records), {config: config.config_id for config in CONFIGS})
     common = report["common_valid_previews"]
     assert common["prompt_ids"] == ["clean"]
     assert common["excluded_prompt_ids"] == ["birthday"]
@@ -219,7 +221,7 @@ def test_rejects_unreliable_scoring_inputs(birthday, violation, message):
                            {"schema_version": 1, "kind": "adjudicated", "policy_id": POLICY_ID,
                             "policy_revision": POLICY_REVISION,
                             "reviewer_ids": ["fixture-one", "fixture-two"], "examples": [original_label]},
-                           records, configurations=CONFIGS[:1], split="dev")
+                           records, configurations={CONFIGS[0]: "rules"}, split="dev")
         return
     elif violation == "unknown":
         records = [replace(item, prompt_id="other")]
@@ -237,3 +239,23 @@ def test_rejects_unreliable_scoring_inputs(birthday, violation, message):
         examples[0][1]["text_sha256"] = "c" * 64
     with pytest.raises(ContractError, match=message):
         score(examples, records, kind=kind)
+
+
+def test_rejects_uniformly_substituted_detector_arm(birthday):
+    qwen = CONFIGS[2]
+    record = attempt(birthday[0], BIRTHDAY, config=qwen)
+    substituted = replace(record, detection=replace(record.detection, detector_id="rules"))
+    with pytest.raises(ContractError, match="attempt detector identity"):
+        score([birthday], [substituted], {qwen: "qwen"})
+
+
+def test_accepts_custom_configuration_id_bound_to_expected_detector(birthday):
+    qwen = replace(CONFIGS[2], config_id="qwen-frozen")
+    record = attempt(birthday[0], BIRTHDAY, config=qwen)
+    record = replace(record, detection=replace(record.detection, detector_id="qwen"))
+    report = score([birthday], [record], {qwen: "qwen"})
+    assert report["attempts"][0]["detector_id"] == "qwen"
+    assert report["configurations"]["qwen-frozen"]["valid_preview_scores"]["residual_exposure"] == rate(0, 1)
+
+    with pytest.raises(ContractError, match="attempt detector identity"):
+        score([birthday], [record], {qwen: "rules"})

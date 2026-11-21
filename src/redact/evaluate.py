@@ -1,15 +1,19 @@
 """Score archived automatic previews against separate adjudicated annotations."""
 
+from collections.abc import Mapping
+
 from .benchmark_validation import SPLITS, _annotation_report, _validated_splits
-from .contracts import CATEGORIES, DetectorConfig, RunRecord, _require, validate
+from .contracts import CATEGORIES, DetectorConfig, RunRecord, _label, _require, validate
 from .render import preview
 
 
-def score_previews(prompts, annotations, records, *, configurations, split):
+def score_previews(prompts, annotations, records, *,
+                   configurations: Mapping[DetectorConfig, str], split):
     """Return JSON-ready prompt counts and summaries for one benchmark split.
 
     Use a benchmark manifest, an adjudicated annotation bundle, one RunRecord
-    for every selected prompt and configuration, and the frozen DetectorConfigs.
+    for every selected prompt and configuration. Pass frozen DetectorConfigs
+    mapped to their expected detector IDs from the run plan.
     Archived failures are explicit ERROR attempts. An incomplete or inconsistent
     archive raises ContractError. This function consumes artifacts already
     loaded by the caller and does not invoke detectors or read label files.
@@ -25,27 +29,27 @@ def score_previews(prompts, annotations, records, *, configurations, split):
     labels = {item["prompt_id"]: item for item in annotations["examples"]}
     _require(selected.keys() <= labels.keys(), "annotation coverage")
 
-    configurations = tuple(configurations)
-    _require(bool(configurations) and all(type(config) is DetectorConfig
-                                          for config in configurations), "configurations")
-    configs = {config.config_id: config for config in configurations}
-    _require(len(configs) == len(configurations), "duplicate configuration ID")
-    _require(all((config.policy_id, config.policy_revision) ==
-                 (annotations["policy_id"], annotations["policy_revision"])
-                 for config in configurations), "configuration policy mismatch")
+    _require(isinstance(configurations, Mapping) and bool(configurations), "configurations")
+    configs = {}
+    policy = (annotations["policy_id"], annotations["policy_revision"])
+    for config, detector_id in configurations.items():
+        _require(type(config) is DetectorConfig, "configuration")
+        _label(detector_id, "expected detector ID")
+        _require(config.config_id not in configs, "duplicate configuration ID")
+        _require((config.policy_id, config.policy_revision) == policy,
+                 "configuration policy mismatch")
+        configs[config.config_id] = (config, detector_id)
 
     by_config = {config_id: {} for config_id in sorted(configs)}
-    detector_ids = {}
     for record in records:
         _require(type(record) is RunRecord, "run record")
         prompt_id = record.prompt_id
         _require(prompt_id in selected, "attempt outside scoring split")
         config = record.detection.config
         config_id = config.config_id
-        _require(configs.get(config_id) == config, "attempt configuration")
-        detector_id = record.detection.detector_id
-        _require(detector_ids.setdefault(config_id, detector_id) == detector_id,
-                 "attempt detector identity")
+        expected_config, expected_detector = configs.get(config_id, (None, None))
+        _require(config == expected_config, "attempt configuration")
+        _require(record.detection.detector_id == expected_detector, "attempt detector identity")
         _require(prompt_id not in by_config[config_id], "duplicate attempt")
         by_config[config_id][prompt_id] = _score_attempt(selected[prompt_id], labels[prompt_id],
                                                          record, config)

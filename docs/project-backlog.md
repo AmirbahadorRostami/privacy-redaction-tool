@@ -732,7 +732,7 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 ### A13 — Scoring and known-answer tests
 
 - Owner: Codex under Amerta's evaluation responsibility. State: CHANGES_REQUESTED. Claimed 2026-11-21T00:21:14+05:30 (Asia/Kolkata).
-- Branch: 	ask/a13-scoring. Managed worktree: $((Get-Location).Path). Base: $baseRevision.
+- Branch: `task/a13-scoring`. Managed worktree: `C:/Users/sonim/.codex/worktrees/a13-scoring/privacy-redaction-tool`. Base: `7d08b93ebd8eb7a63211b9f352e6f2049ab11eaa`.
 - PR: [#38](https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/38). Scope: original-offset scoring of automatic previews, complete-case comparison, failure bounds, workflow and category counts using fictional fixtures. A02 and A09 are DONE on fetched main. The open PR list shows only the H05 branch.
 - Verification: fetched origin and installed the locked development dependencies using CPython 3.11.15 on Windows x64. RED: `uv run --locked --offline --no-sync pytest -q tests/test_evaluate.py` failed all 20 tests against the callable scaffold because scores and validation were missing. GREEN: the same 20 tests passed after implementation. The full Windows suite hit five collection errors from the pre-existing Unix-only `resource` import. A diagnostic run omitting those files hit pre-existing platform issues, including CP1252 decoding and CRLF policy hashes (342 passed, 69 failed, 4 Streamlit skips). The offline lock check passed.
 - Merge revision and cleanup: pending.

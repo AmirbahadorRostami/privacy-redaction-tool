@@ -1,4 +1,4 @@
-"""Launch the local app or preview a fictional development smoke prompt."""
+"""Launch the local app, preview smoke inputs, or run benchmark commands."""
 import argparse
 from dataclasses import asdict, replace
 import json
@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 
+from . import batch
 from .contracts import ContractError
 from .pipeline import DETECTOR_IDS, analyze, make_config
 from .policy import load_policy
@@ -108,11 +109,17 @@ def main(argv=None):
     smoke.add_argument("--model", type=Path, help="Pinned local Laya directory or Qwen GGUF.")
     smoke.add_argument("--assets", type=Path, help="Local model inventory.")
     smoke.add_argument("--device", choices=("mps", "cpu"), help="Laya device (default: mps).")
+    batch.add_commands(commands)
     args = parser.parse_args(argv)
     if args.command == "ui":
         return _ui()
     try:
-        return _smoke(args)
+        if args.command == "smoke":
+            return _smoke(args)
+        return batch.run_command(args)
+    except KeyboardInterrupt:
+        print("Interrupted", file=sys.stderr)
+        return 130
     except ContractError as error:
         print(error, file=sys.stderr)
         return 2

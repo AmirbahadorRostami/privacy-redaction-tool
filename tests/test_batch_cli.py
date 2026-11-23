@@ -98,3 +98,113 @@ def test_timing_uses_fixed_subset_and_three_warm_repetitions(tmp_path):
     with (run_dir / "attempts.jsonl").open("a", encoding="utf-8") as stream:
         stream.write("{}\n")
     assert main(["archive", "--run-dir", str(run_dir)]) == 2
+
+
+def test_timing_rotates_detector_order_and_retains_failed_loads(tmp_path):
+    args, run_dir = request(tmp_path, detectors=[
+        {"id": "rules"},
+        {"id": "laya-base", "model": "missing-laya", "assets": "missing-laya.json"},
+        {"id": "qwen", "model": "missing-qwen.gguf", "assets": "missing-qwen.json"},
+    ])
+    subset = write_json(tmp_path / "subset.json", {"schema_version": 1, "prompt_ids": ["fiction-01"]})
+    assert main(["timing", *args, "--subset", str(subset)]) == 0
+    manifest = read_json(run_dir / "manifest.json")
+    assert manifest["configurations"]["laya-base"]["max_len"] == 4096
+    assert manifest["configurations"]["qwen"]["output_tokens"] == 512
+    assert [load["error_code"] for load in manifest["initial_loads"]] == [
+        None, "RUNTIME_UNAVAILABLE", "RUNTIME_UNAVAILABLE",
+    ]
+    attempts = records(run_dir)
+    assert [row["config_id"] for row in attempts] == [
+        "rules", "laya-base", "qwen", "laya-base", "qwen", "rules", "qwen", "rules", "laya-base",
+    ]
+    for row in attempts:
+        if row["config_id"] != "rules":
+            assert (row["status"], row["error_code"], row["wall_ms"]) == (
+                "ERROR", "RUNTIME_UNAVAILABLE", None,
+            )
+
+
+def test_interruption_keeps_finished_rows_and_cannot_feed_scoring(tmp_path, monkeypatch):
+    import pytest
+    from redact.batch import DetectorWorker
+    from redact.batch_archive import load_quality_records
+    from redact.contracts import ContractError
+
+    args, run_dir = request(tmp_path, rows=[{}, {"prompt_id": "fiction-02"}])
+    run_attempt = DetectorWorker.attempt
+
+    def interrupt(worker, revision, text, timeout):
+        if revision == "fiction-02":
+            raise KeyboardInterrupt
+        return run_attempt(worker, revision, text, timeout)
+
+    monkeypatch.setattr(DetectorWorker, "attempt", interrupt)
+    assert main(["evaluate", *args]) == 130
+    manifest = read_json(run_dir / "manifest.json")
+    assert (manifest["status"], manifest["attempt_count"]) == ("INCOMPLETE", 1)
+    assert manifest["finished_at"]
+    assert len(records(run_dir)) == 1
+    assert main(["archive", "--run-dir", str(run_dir)]) == 1
+    with pytest.raises(ContractError, match="complete quality archive"):
+        load_quality_records(run_dir)
+
+
+def test_scoring_round_trip_reuses_shared_records(tmp_path):
+    from redact.batch_archive import load_quality_records
+    from redact.evaluate import score_previews
+
+    args, run_dir = request(tmp_path)
+    assert main(["evaluate", *args]) == 0
+    manifest, attempts = load_quality_records(run_dir)
+    assert manifest["config_sha256"] == sha256((tmp_path / "config.json").read_bytes()).hexdigest()
+    row = json.loads((tmp_path / "inputs.jsonl").read_text())
+    example = {
+        "prompt_id": row["prompt_id"],
+        "text_sha256": sha256(row["text"].encode()).hexdigest(),
+        "task_instruction_sha256": sha256(row["task_instruction"].encode()).hexdigest(),
+        "spans": [], "safe_details": [], "reviewed": True,
+    }
+    # A13 validates all annotation metadata. Use a round-tripped contract record
+    # from the archive and a fictional adjudication for the existing scorer.
+    example["rationale"] = "Fictional fixture."
+    bundle = {
+        "schema_version": 1, "kind": "adjudicated", "policy_id": row["policy_id"],
+        "policy_revision": row["policy_revision"], "examples": [example],
+        "reviewer_ids": ["fixture-a", "fixture-b"],
+    }
+    score = score_previews({"schema_version": 1, "prompts": [row]}, bundle, attempts,
+                           configurations={attempts[0].detection.config: "rules"}, split="dev")
+    assert score["common_valid_previews"]["prompt_count"] == 1
+
+
+def test_interruption_during_write_retains_only_complete_attempts(tmp_path, monkeypatch):
+    from redact.batch_archive import ArchiveWriter
+
+    args, run_dir = request(tmp_path, rows=[{}, {"prompt_id": "fiction-02"}])
+    append = ArchiveWriter.append
+
+    def interrupt(writer, payload):
+        if payload["prompt_id"] == "fiction-02":
+            writer.stream.write(b'{"run_id":')
+            raise KeyboardInterrupt
+        append(writer, payload)
+
+    monkeypatch.setattr(ArchiveWriter, "append", interrupt)
+    assert main(["evaluate", *args]) == 130
+    assert main(["archive", "--run-dir", str(run_dir)]) == 1
+    assert [row["prompt_id"] for row in records(run_dir)] == ["fiction-01"]
+
+
+def test_archive_verifies_timing_status_even_with_matching_hash(tmp_path):
+    args, run_dir = request(tmp_path)
+    subset = write_json(tmp_path / "subset.json", {"schema_version": 1, "prompt_ids": ["fiction-01"]})
+    assert main(["timing", *args, "--subset", str(subset)]) == 0
+    attempts = records(run_dir)
+    attempts[0]["status"] = "UNEXPECTED"
+    raw = "".join(json.dumps(row) + "\n" for row in attempts).encode()
+    (run_dir / "attempts.jsonl").write_bytes(raw)
+    manifest = read_json(run_dir / "manifest.json")
+    manifest["attempts_sha256"] = sha256(raw).hexdigest()
+    write_json(run_dir / "manifest.json", manifest)
+    assert main(["archive", "--run-dir", str(run_dir)]) == 2

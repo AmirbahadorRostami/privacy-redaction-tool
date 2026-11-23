@@ -145,7 +145,9 @@ The following are planned CLI entry points to implement. A teammate should be ab
 ```text
 python -m redact.cli smoke --config config/pilot.yaml
 python -m redact.cli validate-data --dataset data/
-python -m redact.cli evaluate --split test --config config/frozen.yaml
+python -m redact.cli evaluate --split test --config config/frozen.json --inputs data/local/test-inputs.jsonl --run-dir runs/core-quality
+python -m redact.cli timing --split test --config config/frozen.json --inputs data/local/test-inputs.jsonl --subset data/local/timing-subset.json --run-dir runs/core-timing
+python -m redact.cli archive --run-dir runs/core-quality
 python -m redact.cli report --run runs/<run_id>
 uv run --locked --offline --no-sync python -m redact.cli ui
 ```

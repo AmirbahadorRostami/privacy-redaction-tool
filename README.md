@@ -222,11 +222,11 @@ The [local runtime feasibility record](docs/local-runtime-verification.md) repor
 
 ### Scanner and rules baseline
 
-See [scanner and rules API](docs/scanner-rules.md) for candidate discovery, occurrence-specific decisions, supported formats, exact policy/configuration pins and error boundaries. Run `uv run --locked pytest -q tests/test_scanner.py tests/test_rules.py` for its fictional behavior checks. The rules path needs no model assets or optional dependencies. It produces findings for the shared renderer; review controls and export remain separate backlog tasks.
+See [scanner and rules API](docs/scanner-rules.md) for candidate discovery, occurrence-specific decisions, supported formats, exact policy/configuration pins and error boundaries. Run `uv run --locked pytest -q tests/test_scanner.py tests/test_rules.py` for its fictional behavior checks. The rules path needs no model assets or optional dependencies. It produces findings for the shared renderer.
 
 ### Span resolution and automatic previews
 
-See [rendering API](docs/span-rendering.md) for validated overlap groups, review conflicts, stable placeholders and original-position removal unions. Run `uv run --locked pytest -q tests/test_render.py` for fictional rendering checks, including actual rules-to-preview integration. Rendering requires no model assets or optional packages. A READY automatic preview still needs the future session/export gates.
+See [rendering API](docs/span-rendering.md) for validated overlap groups, review conflicts, stable placeholders and original-position removal unions. Run `uv run --locked pytest -q tests/test_render.py` for fictional rendering checks, including actual rules-to-preview integration. Rendering requires no model assets or optional packages. The interactive session checks the current preview before export.
 
 ### Local Streamlit preview
 
@@ -237,7 +237,11 @@ uv sync --locked --extra ui
 uv run --locked --offline --no-sync python -m redact.cli ui
 ```
 
-Open `http://127.0.0.1:8501`. Paste a prompt, choose a detector, and select **Analyze**. The launcher binds Streamlit to loopback, disables usage reporting, and sets the model libraries to offline mode before startup. The app stores the prompt and preview in browser and server session memory. Changing the prompt or detector clears the previous result. The prompt field disables native spellcheck. For private text, use a browser profile with cloud input aids and extensions disabled. [Chrome spell check settings](https://support.google.com/chrome/answer/12027911?hl=en-GB).
+Open `http://127.0.0.1:8501`. Paste a prompt, choose a detector, and select **Analyze**. The launcher binds Streamlit to loopback, disables usage reporting, and sets the model libraries to offline mode before startup. The app stores the prompt and preview in browser and server session memory. The prompt and exact quotation fields disable native spellcheck. For private text, use a browser profile with cloud input aids and extensions disabled. [Chrome spell check settings](https://support.google.com/chrome/answer/12027911?hl=en-GB).
+
+Use **Keep finding** or **Redact finding** to resolve or change the proposed action for a highlighted span. Overlapping findings share one decision. To mask a missed span, enter its exact text, its one-based occurrence from the start of the original prompt, and its category, then select **Add redaction**. Exact matches are case-sensitive and can overlap.
+
+Select **Download redacted text** to save the current preview as a UTF-8 text file. The download is available after all findings are resolved. Changing the prompt or detector invalidates the preview. **Clear** removes the prompt, findings, corrections, and preview from the session.
 
 Rules run with the UI extra alone. To use the models, follow [manual local model setup](#manual-local-model-setup) and include `--extra ui` when syncing the selected model extras. The app reads the pinned files and local inventories from the paths in those instructions. Missing or invalid assets give an error for the selected detector.
 
@@ -245,7 +249,7 @@ Rules run with the UI extra alone. To use the models, follow [manual local model
 
 1. Finish dependency and model setup and stop the app. Configure an outbound network control to block non-loopback connections, permit loopback, and record allowed and denied attempts by process. If the control lacks event logs, use a process-aware connection trace alongside it. Start recording before launch. Use a fresh browser profile with extensions and cloud input aids disabled, and open its Network panel before navigating.
 2. Restart with the launch command above and capture server stdout and stderr to an ignored local log, for example `python -m redact.cli ui > runs/a11-privacy.log 2>&1` with the prepared environment active. Use `lsof -nP -iTCP:8501 -sTCP:LISTEN` to check that the listener is `127.0.0.1:8501`. Verify that page requests and the WebSocket target loopback. Inspect the prompt field in Elements and verify `spellcheck="false"` before typing and after reload. Review allowed and denied outbound connection events for both the server and browser processes, including any model subprocesses.
-3. Paste the [fictional sentinel](data/smoke/privacy-sentinel.txt). Run Rules and confirm the private email is masked and the workshop code survives. Repeat with each installed model and record the preview or sanitized failure for that detector. Check that prompt edits clear prior results.
+3. Paste the [fictional sentinel](data/smoke/privacy-sentinel.txt). Run Rules and confirm the private email is masked and the workshop code survives. Repeat with each installed model and record the preview or sanitized failure for that detector. Use an ambiguous date such as “The date is May 12.” to check that unresolved review blocks download. Resolve the finding using the keyboard, download the current preview, then edit the prompt and verify the previous result and export are unavailable. Check that **Clear** empties the prompt and corrections.
 4. In a separate checkout with the UI dependencies installed and the local model inventory absent, repeat the launch and submit the same sentinel using **Base Laya**. Confirm the app shows a local model error, preserves the entered prompt, and clears the proposed text. Check browser Network and Console and the server logs on both paths for `PRIVACY_A11_FICTIONAL` and `ava.private@example.invalid`. The loopback WebSocket carries the prompt as part of normal app operation. Check for either string in diagnostic output or in requests to other origins.
 5. Stop both processes. Record the exact revision, runtime pins, listener address, network control and its logging coverage, preview outcomes, and log-check results with H09 evidence. Record browser-page requests and process-level connection attempts separately. Include any limits of the connection evidence.
 

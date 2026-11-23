@@ -40,7 +40,7 @@ Findings are sorted by original start, exclusive end and finding ID. Strict over
 | One category | Use that category. |
 | Multiple categories | Use generic ENTITY for the component; source Finding categories remain unchanged. |
 
-For a conflict, `finding_ids` includes all members, including REDACT/KEEP findings promoted into the unresolved component. `Preview.unresolved_ids` flattens these IDs in component/evidence order. A future correction must resolve the entire component's conflicting evidence; resolving only its originally REVIEW-labeled member is insufficient. IDs are tied to the detection's source/configuration identity.
+For a conflict, `finding_ids` includes all members, including REDACT/KEEP findings promoted into the unresolved component. `Preview.unresolved_ids` flattens these IDs in component/evidence order. A12 applies a manual decision to every finding in the component. IDs are tied to the detection's source/configuration identity.
 
 A KEEP or REVIEW interval bridging two removals makes the whole connected component REVIEW. Independent removals elsewhere still render. There is no automatic choice of a winning action or silent partial removal inside a conflict.
 
@@ -58,7 +58,7 @@ Apply replacements right to left using original Python Unicode code-point offset
 - Unresolved components produce REVIEW_REQUIRED; their source text remains visible and unremoved.
 - An ERROR detection produces an ERROR preview with the same error code/identity, empty rendered text, no removals and no unresolved IDs. Errors are never converted into successful empty previews. `resolve` rejects ERROR detections with `ContractError` because an empty component tuple would hide the failure.
 
-READY only describes the automatic preview's review state. A10 owns dispatch/presentation; A12 owns revision-bound corrections, stale-result handling, explicit export and its gates. This A09 API accepts no override payload; A12 will extend the workflow. Automatic scoring remains separate from manual corrections. Source preservation in an unresolved preview is intentional and must be reflected in exposure metrics.
+READY only describes the automatic preview's review state. A10 owns dispatch/presentation; A12 owns revision-bound corrections, stale-result handling, explicit export and its gates. The review session applies overrides to a separate set of findings and calls the renderer again with the original text. The automatic detection and scoring inputs retain the original decisions. Source preservation in an unresolved preview is intentional and must be reflected in exposure metrics.
 
 ## Verification
 

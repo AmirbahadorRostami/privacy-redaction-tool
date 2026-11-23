@@ -158,7 +158,7 @@ def test_review_blocks_export_until_explicitly_kept(app):
     assert app.warning[0].value == "Review required"
     assert not _download(app)
 
-    _click(app, "Keep")
+    _click(app, "Keep finding 1")
     assert not app.exception
     assert not app.warning
     assert app.text[0].value == "🔎 The date is May 12."

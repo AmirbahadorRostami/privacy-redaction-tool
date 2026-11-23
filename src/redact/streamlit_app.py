@@ -24,7 +24,11 @@ PROMPT_PRIVACY_HTML = """
 <style>
 .st-key-prompt textarea:not([spellcheck="false"]),
 .st-key-manual_quote textarea:not([spellcheck="false"]) { visibility: hidden; }
-[data-redaction-stale] { display: none !important; }
+[data-redaction-stale], [data-redaction-pending] { display: none !important; }
+[data-redaction-progress] { display: none; }
+[class*="st-key-redaction_review_"]:has([data-redaction-pending]) [data-redaction-progress] {
+    display: block;
+}
 </style>
 <script>
 (() => {
@@ -35,13 +39,13 @@ PROMPT_PRIVACY_HTML = """
     const promptSelector = ".st-key-prompt textarea";
     const detectorSelector = ".st-key-detector [role=combobox]";
     const reviewPrefix = "st-key-redaction_review_";
-    const exportPrefix = "st-key-redaction_export_";
+    const controlsPrefix = "st-key-redaction_controls_";
     const reviewSelector = '[class*="' + reviewPrefix + '"]';
-    const exportSelector = '[class*="' + exportPrefix + '"]';
+    const controlsSelector = '[class*="' + controlsPrefix + '"]';
     const manualActionSelector = '[class*="st-key-review_"] button, .st-key-submit_redaction button';
     let inputsChanged = false;
     let supersededView;
-    let supersededExport;
+    let pendingControls;
 
     const widgetKey = (widget, prefix) =>
         widget && [...widget.classList].find(key => key.startsWith(prefix));
@@ -57,9 +61,9 @@ PROMPT_PRIVACY_HTML = """
             view.toggleAttribute("data-redaction-stale",
                                  inputsChanged || widgetKey(view, reviewPrefix) === supersededView);
         }
-        for (const button of root.querySelectorAll(exportSelector)) {
-            button.toggleAttribute("data-redaction-stale",
-                                   widgetKey(button, exportPrefix) === supersededExport);
+        for (const controls of root.querySelectorAll(controlsSelector)) {
+            controls.toggleAttribute("data-redaction-pending",
+                                     widgetKey(controls, controlsPrefix) === pendingControls);
         }
     };
     const invalidate = () => {
@@ -71,7 +75,7 @@ PROMPT_PRIVACY_HTML = """
     }, true);
     root.addEventListener("click", event => {
         const target = event.target;
-        if (target.closest("[data-redaction-stale]")) {
+        if (target.closest("[data-redaction-stale], [data-redaction-pending]")) {
             event.preventDefault();
             event.stopImmediatePropagation();
             return;
@@ -86,8 +90,8 @@ PROMPT_PRIVACY_HTML = """
             invalidate();
         }
         if (target.closest(manualActionSelector)) {
-            // Hold the download until the server publishes the submitted view.
-            supersededExport = widgetKey(root.querySelector(exportSelector), exportPrefix);
+            // The current controls include export and await a new server view.
+            pendingControls = widgetKey(target.closest(controlsSelector), controlsPrefix);
             refresh();
         }
         if (target.closest(".st-key-analyze")) {
@@ -168,7 +172,6 @@ def _add_redaction(view_id):
 
 
 def _show_review(session, result):
-    request = result.request
     current = result.preview
     if current.status == "ERROR":
         st.error(ERROR_MESSAGES.get(current.error_code, ERROR_MESSAGE))
@@ -179,7 +182,13 @@ def _show_review(session, result):
     st.subheader("Proposed text")
     # Prompt-derived values stay literal, including Markdown, URLs and HTML.
     st.text(current.rendered_text)
+    st.html('<div data-redaction-progress role="status">Applying correction…</div>')
+    with st.container(key=f"redaction_controls_{result.view_id}"):
+        _show_controls(session, result)
 
+
+def _show_controls(session, result):
+    request = result.request
     if result.groups:
         st.subheader("Findings")
     else:
@@ -204,7 +213,7 @@ def _show_review(session, result):
 
     if "manual_error" in st.session_state:
         st.error(st.session_state.manual_error)
-    if current.status == "READY":
+    if result.preview.status == "READY":
         # Defer the payload so the server rechecks the view when the download runs.
         view_id = result.view_id
         st.download_button("Download redacted text", data=lambda: session.export(view_id),

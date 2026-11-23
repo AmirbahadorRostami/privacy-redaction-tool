@@ -880,6 +880,6 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 ### A14 — Batch, timing and archival commands
 
 - 2026-11-23T17:19:41-05:00 (America/Toronto). State: IN_PROGRESS. Implementation owner: Codex (`/root`), assigned by Amir. Accountable teammate: Amerta.
-- Branch: `task/a14-batch-archive`. Isolated checkout: `/tmp/a14-batch-archive.IJ4hxR/checkout`. Base: `1a0dd00b0ca72158e48d9cdf6b672d5218857832`. Draft PR pending. The managed worktree tool failed and the source Git metadata is read-only, so the checkout is a separate clone.
+- Branch: `task/a14-batch-archive`. Isolated checkout: `/tmp/a14-batch-archive.IJ4hxR/checkout`. Base: `1a0dd00b0ca72158e48d9cdf6b672d5218857832`. [Draft PR #46](https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/46). The managed worktree tool failed and the source Git metadata is read-only, so the checkout is a separate clone.
 - A02, A05 and A10 are DONE. GitHub showed no open PR or A14 branch before this claim. Scope: input-only batch evaluation, serial timing, failure and interruption records, and versioned run archives for A15/A16. No held-out labels are needed.
 - Next action: publish the draft claim, then exercise the archive contract with fictional inputs before implementing the CLI. No implementation tests or independent review have run.

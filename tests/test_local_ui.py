@@ -233,3 +233,10 @@ def test_late_automatic_response_cannot_replace_current_revision(app, monkeypatc
     assert not app.exception
     assert not app.text
     assert not _download(app)
+
+
+def test_review_workflow_provides_accessible_pending_feedback(app):
+    app.text_area(key="prompt").set_value("The date is May 12.").run()
+    _click(app, "Analyze")
+    assert any('role="status"' in html.proto.body and "Applying correction" in html.proto.body
+               for html in app.get("html"))

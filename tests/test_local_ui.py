@@ -184,10 +184,14 @@ def test_manual_correction_targets_the_selected_unicode_occurrence(app):
     assert _download(app)
 
     app.text_area(key="manual_quote").set_value("nova")
+    prior_view = app.session_state.review_session.result.view_id
     app.number_input[0].set_value(3)
     app.selectbox(key="manual_category").select("PERSON")
     _click(app, "Add redaction")
     assert app.error[0].value == "Choose a category and an occurrence of exact text in the original prompt."
+    session = app.session_state.review_session
+    assert session.result.view_id != prior_view
+    assert session.export(session.result.view_id) == "🔎 nova and [PERSON_1]."
     assert app.text[0].value == "🔎 nova and [PERSON_1]."
 
 

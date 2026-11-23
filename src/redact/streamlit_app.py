@@ -35,11 +35,16 @@ PROMPT_PRIVACY_HTML = """
     const promptSelector = ".st-key-prompt textarea";
     const detectorSelector = ".st-key-detector [role=combobox]";
     const reviewPrefix = "st-key-redaction_review_";
+    const exportPrefix = "st-key-redaction_export_";
     const reviewSelector = '[class*="' + reviewPrefix + '"]';
+    const exportSelector = '[class*="' + exportPrefix + '"]';
+    const manualActionSelector = '[class*="st-key-review_"] button, .st-key-submit_redaction button';
     let inputsChanged = false;
     let supersededView;
+    let supersededExport;
 
-    const viewKey = view => view && [...view.classList].find(key => key.startsWith(reviewPrefix));
+    const widgetKey = (widget, prefix) =>
+        widget && [...widget.classList].find(key => key.startsWith(prefix));
     const refresh = () => {
         for (const input of root.querySelectorAll(
             promptSelector + ', .st-key-manual_quote textarea'
@@ -50,7 +55,11 @@ PROMPT_PRIVACY_HTML = """
         }
         for (const view of root.querySelectorAll(reviewSelector)) {
             view.toggleAttribute("data-redaction-stale",
-                                 inputsChanged || viewKey(view) === supersededView);
+                                 inputsChanged || widgetKey(view, reviewPrefix) === supersededView);
+        }
+        for (const button of root.querySelectorAll(exportSelector)) {
+            button.toggleAttribute("data-redaction-stale",
+                                   widgetKey(button, exportPrefix) === supersededExport);
         }
     };
     const invalidate = () => {
@@ -76,8 +85,13 @@ PROMPT_PRIVACY_HTML = """
              option.getAttribute("aria-selected") !== "true")) {
             invalidate();
         }
+        if (target.closest(manualActionSelector)) {
+            // Hold the download until the server publishes the submitted view.
+            supersededExport = widgetKey(root.querySelector(exportSelector), exportPrefix);
+            refresh();
+        }
         if (target.closest(".st-key-analyze")) {
-            supersededView = viewKey(root.querySelector(reviewSelector));
+            supersededView = widgetKey(root.querySelector(reviewSelector), reviewPrefix);
             inputsChanged = false;
             refresh();
         }
@@ -139,14 +153,16 @@ def _set_action(view_id, finding_ids, action):
 
 
 def _add_redaction(view_id):
+    session = st.session_state.review_session
     try:
-        st.session_state.review_session.add_redaction(
+        session.add_redaction(
             view_id, st.session_state.manual_quote, st.session_state.manual_occurrence,
             st.session_state.manual_category,
         )
     except ContractError:
-        st.session_state.manual_error = ("Choose a category and an occurrence "
-                                         "of exact text in the original prompt.")
+        if session.renew_view(view_id):
+            st.session_state.manual_error = ("Choose a category and an occurrence "
+                                             "of exact text in the original prompt.")
     else:
         st.session_state.pop("manual_error", None)
 
@@ -178,12 +194,13 @@ def _show_review(session, result):
                           key=f"review_{result.view_id}_{number}_{action}",
                           on_click=_set_action, args=(result.view_id, group.finding_ids, action))
 
-    with st.form(f"add_redaction_{request.revision}", clear_on_submit=True):
+    with st.form(f"add_redaction_{request.revision}", clear_on_submit=True, enter_to_submit=False):
         st.text_area("Exact text to redact", max_chars=MAX_INPUT_CHARS, key="manual_quote")
         st.number_input("Occurrence from the start", min_value=1, max_value=MAX_INPUT_CHARS,
                         value=1, step=1, key="manual_occurrence")
         st.selectbox("Category", CATEGORIES, index=None, key="manual_category")
-        st.form_submit_button("Add redaction", on_click=_add_redaction, args=(result.view_id,))
+        st.form_submit_button("Add redaction", key="submit_redaction",
+                              on_click=_add_redaction, args=(result.view_id,))
 
     if "manual_error" in st.session_state:
         st.error(st.session_state.manual_error)

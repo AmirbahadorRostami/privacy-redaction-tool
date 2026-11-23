@@ -82,6 +82,15 @@ class ReviewSession:
                               category, "REDACT", "manual")
             self._update(request, result, (*result.corrected.findings, finding))
 
+    def renew_view(self, view_id: str) -> bool:
+        """Publish the current preview again after a rejected manual submission."""
+        with self._lock:
+            result = self.result
+            if result is None or result.view_id != view_id:
+                return False
+            self.result = replace(result, view_id=uuid4().hex)
+            return True
+
     def export(self, view_id: str) -> str:
         """Return text only for the current, fully resolved view."""
         with self._lock:

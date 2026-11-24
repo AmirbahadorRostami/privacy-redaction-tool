@@ -925,6 +925,6 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 ### A16 — Reproducible metrics tables and plots
 
 - 2026-11-25T00:01:55+05:30 (Asia/Kolkata). State: IN_PROGRESS. Accountable owner: Amerta. Implementation owner and coordinator: Codex (root), at the user's request.
-- Branch "task/a16-reporting", managed worktree "C:\Users\sonim\.codex\worktrees\a16-reporting\privacy-redaction-tool", base "8a8adfedbc0a96064de2c4248bdb0b4e3135c26a". Draft PR: pending publication.
+- Branch "task/a16-reporting", managed worktree "C:\Users\sonim\.codex\worktrees\a16-reporting\privacy-redaction-tool", base "8a8adfedbc0a96064de2c4248bdb0b4e3135c26a". Draft PR: [#49](https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/49).
 - A13 and A14 are DONE on verified GitHub main. No open A16 PR or remote task branch at claim. Scope: verified archive reporting, count and rate tables, family-paired intervals, timing, failure and review coverage, and reproducible plots tested on fictional fixtures.
 - Verification: ownership and base checked. Product RED/GREEN and independent review are pending. No held-out data or labels were accessed. Next action: publish the draft and add known-answer reporting tests.

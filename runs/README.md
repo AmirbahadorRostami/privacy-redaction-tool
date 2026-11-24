@@ -105,10 +105,10 @@ input, software, and configuration fingerprints. The report includes:
   counts, valid-preview coverage, per-category exposure, and full-split bounds.
 - `paired.csv` and `bootstrap.csv` with pooled differences in percentage points
   (left minus right) and 2,000 paired family draws. The bootstrap draws whole
-  families represented in the all-detector valid-preview intersection, with
-  replacement. It uses seed 0 by default. Draws with zero relevant spans are
-  unevaluable for that metric. The interval uses the 2.5th and 97.5th percentiles
-  of the evaluable draws.
+  families from the archived split with replacement. Each draw counts prompts
+  in the all-detector valid-preview intersection. It uses seed 0 by default.
+  Draws with zero relevant spans are unevaluable for that metric. The interval
+  uses the 2.5th and 97.5th percentiles of the evaluable draws.
 - `privacy-utility.svg` and its CSV with common-set rates and coverage counts.
 - With timing, `timing-attempts.csv` and `warm-latency.svg` with its CSV. Median
   and p95 use valid warm attempts with a measured wall time. Initial loads,

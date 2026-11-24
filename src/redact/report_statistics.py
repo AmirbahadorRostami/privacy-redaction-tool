@@ -29,7 +29,8 @@ def paired_comparisons(attempts, common_prompt_ids, configurations, seed):
                 field: row[field] for fields in PRIMARY.values() for field in fields
             })
 
-    families = sorted({family for family, _ in counts})
+    # Keep all archived families in the sample frame, even if their valid counts are zero.
+    families = sorted({row["family_id"] for row in attempts})
     comparisons = [(left, right, metric) for left, right in combinations(sorted(configurations), 2)
                    for metric in PRIMARY]
     random = Random(seed)

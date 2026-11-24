@@ -127,15 +127,19 @@ def test_report_cli_reproduces_clustered_metrics_and_chart_data(tmp_path, archiv
     assert float(pair["difference_pp"]) == 50
     assert float(pair["lower_95_pp"]) == -100
     assert float(pair["upper_95_pp"]) == 100
-    assert int(pair["evaluable_draws"]) == 2000
+    assert int(pair["family_count"]) == 3
+    assert int(pair["evaluable_draws"]) == 1922
     bootstrap = _csv(output / "bootstrap.csv")
     assert len(bootstrap) == 12000
     sampled = [row for row in bootstrap if (row["left"], row["right"], row["metric"]) ==
                ("laya-base", "rules", "residual_exposure")]
-    assert {float(row["difference_pp"]) for row in sampled} == {-100, 50, 100}
+    assert {float(row["difference_pp"]) for row in sampled if row["difference_pp"]} == {
+        -100, 20, 50, 500 / 7, 100,
+    }
+    assert sum(row["difference_pp"] == "" for row in sampled) == 78
     damage = next(row for row in pairs if (row["left"], row["right"], row["metric"]) ==
                   ("laya-base", "rules", "required_detail_damage"))
-    assert 0 < int(damage["evaluable_draws"]) < 2000
+    assert int(damage["evaluable_draws"]) == 1388
     assert float(damage["difference_pp"]) == -100
     assert any(row["category"] == "EMAIL" and row["rate"] == "" for row in _csv(output / "metrics.csv"))
     assert len(_csv(output / "attempts.csv")) == 12

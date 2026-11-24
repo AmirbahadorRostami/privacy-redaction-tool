@@ -61,7 +61,7 @@ def run_command(args):
             schema_version=1, quality_archive=_provenance(quality),
             annotations_sha256=sha256(raw_labels).hexdigest(), timing=timing,
             bootstrap={"seed": args.seed, "draws": DRAWS, "family_count": family_count,
-                       "population": "families represented in the common valid previews",
+                       "population": "all families in the archived split; count common valid previews",
                        "interval": "95% percentile, linear interpolation",
                        "difference": "left minus right, percentage points"},
             paired_differences=pairs,

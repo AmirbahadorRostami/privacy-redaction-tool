@@ -51,7 +51,8 @@ warmup per loaded configuration, then three serial repetitions with detector
 order rotated across prompts and repetitions. Warm wall time covers scanning,
 inference, validation, and rendering inside the worker. Display context, process
 startup, and archival I/O are excluded. Initial loads and any recovery loads
-are recorded separately. The timeout starts at dispatch. A worker that times
+are recorded separately. A failed warmup is recorded as an error and its
+scheduled timing rows have no warm wall time. The timeout starts at dispatch. A worker that times
 out is stopped before another attempt. Peak RSS is per worker process and
 does not measure aggregate GPU allocation.
 
@@ -62,7 +63,9 @@ error with a null preview. Timing rows add a repetition ID and omit text.
 The manifest records the schedule, cold loads, timeouts, configurations, input,
 configuration and subset hashes, pinned asset hashes, and the final attempt
 count and digest. Model pin verification is reflected in the load outcome.
-The verifier checks the archive without opening the source export or labels.
+The verifier checks archive structure, attempt counts, and the attempt digest
+without opening the source export or labels. Compare the manifest fingerprints
+with the original frozen inputs and configuration as part of study verification.
 For scoring, `redact.batch_archive.load_quality_records` verifies a complete
 quality archive and reconstructs the shared records for
 `redact.evaluate.score_previews`.

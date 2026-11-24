@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .benchmark_validation import _fields, _load_json, _unique_fields, _version_one
 from .contracts import (ContractError, Detection, DetectorConfig, Finding, Preview,
-                        RunRecord, _finite_number, _require)
+                        RunRecord, _finite_number, _hash, _require)
 
 
 def _json(value):
@@ -122,6 +122,32 @@ def _validate_timing(payload):
              "timing attempt status")
 
 
+def _validate_fingerprints(manifest):
+    _hash(manifest["inputs_sha256"], "archived input hash")
+    _hash(manifest["config_sha256"], "archived run configuration hash")
+    if manifest["mode"] == "timing":
+        _hash(manifest["subset_sha256"], "archived timing subset hash")
+    else:
+        _require(manifest["subset_sha256"] is None, "quality archive timing subset")
+
+    loaded = {row["config_id"] for row in manifest["initial_loads"] if row["error_code"] is None}
+    for config_id, planned in manifest["configurations"].items():
+        config = DetectorConfig(**planned["config"])
+        _require(config.config_id == config_id, "archived configuration identity")
+        detector = planned["detector_id"]
+        _require(detector in ("rules", "laya-base", "qwen"), "archived detector identity")
+        assets = planned["asset_sha256"]
+        inventory = planned["asset_inventory_sha256"]
+        _require(type(assets) is dict and bool(assets) == (detector != "rules"), "asset hashes")
+        for name, digest in assets.items():
+            _require(type(name) is str and bool(name), "asset name")
+            _hash(digest, "asset hash")
+        if detector == "rules":
+            _require(inventory is None, "rules asset inventory")
+        elif inventory is not None or config_id in loaded:
+            _hash(inventory, "asset inventory hash")
+
+
 def read_archive(directory: Path):
     """Return a verified manifest and its attempt payloads, including error rows."""
     try:
@@ -138,6 +164,7 @@ def read_archive(directory: Path):
         _require(bool(prompt_ids) and len(prompt_ids) == len(set(prompt_ids))
                  and bool(order) and len(order) == len(set(order)) and configs.keys() == set(order),
                  "archive schedule")
+        _validate_fingerprints(manifest)
         expected = list(schedules(mode, order, prompt_ids))
         _require(manifest["expected_attempts"] == len(expected), "archive expected count")
         if status == "RUNNING":

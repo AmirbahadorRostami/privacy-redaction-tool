@@ -208,3 +208,49 @@ def test_archive_verifies_timing_status_even_with_matching_hash(tmp_path):
     manifest["attempts_sha256"] = sha256(raw).hexdigest()
     write_json(run_dir / "manifest.json", manifest)
     assert main(["archive", "--run-dir", str(run_dir)]) == 2
+
+
+def test_archive_rejects_missing_and_invalid_manifest_fingerprints(tmp_path):
+    args, run_dir = request(tmp_path, detectors=[
+        {"id": "rules"},
+        {"id": "laya-base", "model": "missing-laya", "assets": "missing-laya.json"},
+    ])
+    assert main(["evaluate", *args]) == 0
+    path = run_dir / "manifest.json"
+    original = path.read_bytes()
+    for field in ("config_sha256", "inputs_sha256", "subset_sha256"):
+        manifest = json.loads(original)
+        del manifest[field]
+        write_json(path, manifest)
+        assert main(["archive", "--run-dir", str(run_dir)]) == 2
+
+    manifest = json.loads(original)
+    manifest["configurations"]["laya-base"]["asset_sha256"] = {"model": "invalid"}
+    write_json(path, manifest)
+    assert main(["archive", "--run-dir", str(run_dir)]) == 2
+
+
+def test_failed_warmup_is_not_measured_as_warm_timing(tmp_path, monkeypatch):
+    from redact.batch_worker import DetectorWorker
+    from redact.contracts import validate
+    from redact.render import preview
+
+    args, run_dir = request(tmp_path)
+    subset = write_json(tmp_path / "subset.json", {"schema_version": 1, "prompt_ids": ["fiction-01"]})
+    calls = []
+
+    def attempt(worker, revision, text, timeout):
+        calls.append(revision)
+        detection = worker.error(revision, text, "TOKEN_LIMIT")
+        config = detection.config
+        checked = validate(text, detection, input_revision=revision, config=config)
+        result = preview(text, checked, input_revision=revision, config=config)
+        return detection, result, 0.2, 2000
+
+    monkeypatch.setattr(DetectorWorker, "attempt", attempt)
+    assert main(["timing", *args, "--subset", str(subset)]) == 0
+    assert calls == ["batch-warmup"]
+    assert read_json(run_dir / "manifest.json")["warmups"][0]["error_code"] == "TOKEN_LIMIT"
+    assert [(row["status"], row["error_code"], row["wall_ms"]) for row in records(run_dir)] == [
+        ("ERROR", "TOKEN_LIMIT", None),
+    ] * 3

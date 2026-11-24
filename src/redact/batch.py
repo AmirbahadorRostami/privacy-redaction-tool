@@ -182,9 +182,7 @@ def _warm(worker, config_id, manifest, archive):
         "wall_ms": wall_ms, "peak_rss_bytes": memory,
     })
     archive.checkpoint()
-    if preview is None:
-        return detection.error_code
-    return None
+    return detection.error_code
 
 
 def _execute(run_dir, manifest, workers, rows):

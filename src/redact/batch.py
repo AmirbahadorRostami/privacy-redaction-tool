@@ -100,16 +100,16 @@ def _inputs(path, split, policy):
     return by_id, sha256(raw).hexdigest()
 
 
-def _prompt_ids(rows, subset):
+def _prompt_ids(rows, subset, *, purpose="timing"):
     if subset is None:
         return sorted(rows), None
     raw = subset.read_bytes()
     document = json.loads(raw, object_pairs_hook=_unique_fields)
-    _fields(document, ("schema_version", "prompt_ids"), "timing subset fields")
+    _fields(document, ("schema_version", "prompt_ids"), f"{purpose} subset fields")
     _version_one(document)
     ids = document["prompt_ids"]
     _require(type(ids) is list and bool(ids) and all(type(key) is str and key in rows for key in ids)
-             and len(ids) == len(set(ids)), "unique timing subset prompt IDs")
+             and len(ids) == len(set(ids)), f"unique {purpose} subset prompt IDs")
     return ids, sha256(raw).hexdigest()
 
 

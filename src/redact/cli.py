@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from . import batch, report
+from . import batch, report, utility_review
 from .contracts import ContractError
 from .pipeline import DETECTOR_IDS, analyze, make_config
 from .policy import load_policy
@@ -111,6 +111,7 @@ def main(argv=None):
     smoke.add_argument("--device", choices=("mps", "cpu"), help="Laya device (default: mps).")
     batch.add_commands(commands)
     report.add_command(commands)
+    utility_review.add_commands(commands)
     args = parser.parse_args(argv)
     if args.command == "ui":
         return _ui()
@@ -119,6 +120,8 @@ def main(argv=None):
             return _smoke(args)
         if args.command == "report":
             return report.run_command(args)
+        if args.command in ("utility-packets", "utility-ratings"):
+            return utility_review.run_command(args)
         return batch.run_command(args)
     except KeyboardInterrupt:
         print("Interrupted", file=sys.stderr)

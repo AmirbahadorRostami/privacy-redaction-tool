@@ -61,8 +61,9 @@ quality attempt is keyed by configuration and prompt ID. It stores the shared
 detection, automatic preview and original removed positions, or an explicit
 error with a null preview. Timing rows add a repetition ID and omit text.
 The manifest records the schedule, cold loads, timeouts, configurations, input,
-configuration and subset hashes, pinned asset hashes, and the final attempt
-count and digest. Model pin verification is reflected in the load outcome.
+configuration and subset hashes, source and lockfile fingerprints, pinned asset
+hashes, and the final attempt count and digest. Installed copies without Git
+metadata or a lockfile record those fields as null and still hash Python sources. Model pin verification is reflected in the load outcome.
 The verifier checks archive structure, attempt counts, and the attempt digest
 without opening the source export or labels. Compare the manifest fingerprints
 with the original frozen inputs and configuration as part of study verification.

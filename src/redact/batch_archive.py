@@ -6,6 +6,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import re
 
 from .benchmark_validation import _fields, _load_json, _unique_fields, _version_one
 from .contracts import (ContractError, Detection, DetectorConfig, Finding, Preview,
@@ -122,7 +123,30 @@ def _validate_timing(payload):
              "timing attempt status")
 
 
+def _validate_hashes(hashes, field):
+    _require(type(hashes) is dict, field)
+    for name, digest in hashes.items():
+        _require(type(name) is str and bool(name), field)
+        _hash(digest, field)
+
+
+def _validate_software(software):
+    _fields(software, ("git_revision", "source_sha256", "lockfile_sha256"),
+            "archived software fields")
+    revision = software["git_revision"]
+    if revision is not None:
+        _require(type(revision) is str and re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", revision)
+                 is not None, "archived Git revision")
+    lock = software["lockfile_sha256"]
+    if lock is not None:
+        _hash(lock, "archived lockfile hash")
+    sources = software["source_sha256"]
+    _require(bool(sources), "archived source hashes")
+    _validate_hashes(sources, "archived source hashes")
+
+
 def _validate_fingerprints(manifest):
+    _validate_software(manifest["software"])
     _hash(manifest["inputs_sha256"], "archived input hash")
     _hash(manifest["config_sha256"], "archived run configuration hash")
     if manifest["mode"] == "timing":
@@ -138,10 +162,8 @@ def _validate_fingerprints(manifest):
         _require(detector in ("rules", "laya-base", "qwen"), "archived detector identity")
         assets = planned["asset_sha256"]
         inventory = planned["asset_inventory_sha256"]
-        _require(type(assets) is dict and bool(assets) == (detector != "rules"), "asset hashes")
-        for name, digest in assets.items():
-            _require(type(name) is str and bool(name), "asset name")
-            _hash(digest, "asset hash")
+        _validate_hashes(assets, "asset hashes")
+        _require(bool(assets) == (detector != "rules"), "asset hashes")
         if detector == "rules":
             _require(inventory is None, "rules asset inventory")
         elif inventory is not None or config_id in loaded:

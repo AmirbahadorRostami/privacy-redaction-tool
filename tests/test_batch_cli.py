@@ -254,3 +254,30 @@ def test_failed_warmup_is_not_measured_as_warm_timing(tmp_path, monkeypatch):
     assert [(row["status"], row["error_code"], row["wall_ms"]) for row in records(run_dir)] == [
         ("ERROR", "TOKEN_LIMIT", None),
     ] * 3
+
+
+def test_archive_requires_valid_software_fingerprints(tmp_path):
+    args, run_dir = request(tmp_path)
+    assert main(["evaluate", *args]) == 0
+    path = run_dir / "manifest.json"
+    original = path.read_bytes()
+
+    missing = json.loads(original)
+    del missing["software"]
+    write_json(path, missing)
+    assert main(["archive", "--run-dir", str(run_dir)]) == 2
+
+    for field, invalid in (
+        ("source_sha256", {"cli.py": "invalid"}),
+        ("lockfile_sha256", "invalid"),
+        ("git_revision", "invalid"),
+    ):
+        manifest = json.loads(original)
+        manifest["software"][field] = invalid
+        write_json(path, manifest)
+        assert main(["archive", "--run-dir", str(run_dir)]) == 2
+
+    installed = json.loads(original)
+    installed["software"].update(git_revision=None, lockfile_sha256=None)
+    write_json(path, installed)
+    assert main(["archive", "--run-dir", str(run_dir)]) == 0

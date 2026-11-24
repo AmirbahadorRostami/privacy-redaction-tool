@@ -83,12 +83,17 @@ def _plan(path):
     return document, policy, specs, sha256(raw).hexdigest()
 
 
-def _inputs(path, split, policy):
-    raw = path.read_bytes()
+def _read_input_rows(raw):
     rows = [json.loads(line, object_pairs_hook=_unique_fields) for line in raw.splitlines()]
     for row in rows:
         _fields(row, _INPUT_FIELDS, "input-only benchmark fields")
-    by_id = _read_prompts({"schema_version": 1, "prompts": rows}, require_split=True)
+    return _read_prompts({"schema_version": 1, "prompts": rows}, require_split=True)
+
+
+def _inputs(path, split, policy):
+    raw = path.read_bytes()
+    by_id = _read_input_rows(raw)
+    rows = by_id.values()
     _require(all(row["split"] == split for row in rows), "benchmark input split")
     _require(all((row["policy_id"], row["policy_revision"]) ==
                  (policy.policy_id, policy.revision) for row in rows), "benchmark input policy")

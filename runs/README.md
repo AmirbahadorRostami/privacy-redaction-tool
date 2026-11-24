@@ -3,7 +3,7 @@
 Use the locked environment and an input-only JSONL export from
 `redact.benchmark_validation export-inputs`. Use development fixtures to test
 the commands. After the study is frozen, run the held-out inputs locally under
-the agreed protocol. None of these commands accepts gold labels.
+the agreed protocol. The batch and archive commands use input-only exports.
 
 Create an ignored `config/local.batch.json` with schema version 1. Paths are
 relative to the configuration file unless absolute. A Rules-only example needs
@@ -83,3 +83,37 @@ fictional identifiers. Only deliberately curated fictional evidence belongs
 under `archive/`. Keep interactive prompts, model weights, secrets, and gold
 labels out of these run archives. Join gold only after prediction archives
 have been verified and accepted.
+
+## Report a verified run
+
+After prediction archives are accepted, generate the report locally using the
+exact input export that produced the quality archive and separate, adjudicated
+labels. For development, use fictional inputs and development labels.
+
+```sh
+uv run --locked --offline --no-sync python -m redact.cli report \
+  --run runs/dev-quality --inputs data/local/dev-inputs.jsonl \
+  --annotations data/local/dev-adjudicated.json --timing-run runs/dev-timing \
+  --output-dir runs/dev-report
+```
+
+Use a new output directory. Omit `--timing-run` for a quality-only report. If
+provided, the timing archive must be complete and match the quality split,
+input, software, and configuration fingerprints. The report includes:
+
+- `summary.json`, `metrics.csv`, and `attempts.csv` with fingerprints, workflow
+  counts, valid-preview coverage, per-category exposure, and full-split bounds.
+- `paired.csv` and `bootstrap.csv` with pooled differences in percentage points
+  (left minus right) and 2,000 paired family draws. The bootstrap draws whole
+  families represented in the all-detector valid-preview intersection, with
+  replacement. It uses seed 0 by default. Draws with zero relevant spans are
+  unevaluable for that metric. The interval uses the 2.5th and 97.5th percentiles
+  of the evaluable draws.
+- `privacy-utility.svg` and its CSV with common-set rates and coverage counts.
+- With timing, `timing-attempts.csv` and `warm-latency.svg` with its CSV. Median
+  and p95 use valid warm attempts with a measured wall time. Initial loads,
+  errors, timeouts and observed peak process RSS are reported separately.
+
+CSV cells with undefined rates are blank and JSON uses null. The exports carry
+prompt and family IDs and aggregate counts without source text, quotes, or
+rendered previews.

@@ -10,6 +10,8 @@ from ..scanner import Candidate, MAX_INPUT_CHARS, scan
 from ..smoke import laya_payload
 
 LAYA_REVISION = 'laya-base-v1'
+MAX_LEN = 4096
+HEAD_MAX_LEN = 192
 _POLICY_REVISION = 'eb04171b42caef2f93ad84af061dbec459962ef80998683fdc93bbd7b4da0d80'
 _POLICY_TEXT_HASH = 'a1b2bdd3a07fa905dab312fe5bae27ac8d05213ba008a2b3b51d86506e2a6ef0'
 
@@ -50,7 +52,7 @@ def _action(raw):
 
 
 def detect(text, policy, config, *, input_revision, runtime,
-           max_len=4096, head_max_len=192, diagnostics=None):
+           max_len=MAX_LEN, head_max_len=HEAD_MAX_LEN, diagnostics=None):
     """Return a shared Detection, with no partial findings on any operational error.
 
     Runtime is an explicit optional-SDK boundary (normally LocalLayaRuntime).

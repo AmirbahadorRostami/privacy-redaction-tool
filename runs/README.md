@@ -117,3 +117,47 @@ input, software, and configuration fingerprints. The report includes:
 CSV cells with undefined rates are blank and JSON uses null. The exports carry
 prompt and family IDs and aggregate counts without source text, quotes, or
 rendered previews.
+
+## Prepare and collect blinded utility reviews
+
+After the quality archive is verified and accepted, use the same input-only
+JSONL export and the utility subset prespecified in H08. The subset uses the
+timing subset format, with schema version 1 and a `prompt_ids` array. A test
+subset has 30 prompts across the four strata, with counts of 8, 8, 7, and 7.
+Use a smaller fictional development subset to rehearse the workflow.
+
+```sh
+uv run --locked --offline --no-sync python -m redact.cli utility-packets \
+  --run runs/core-quality --inputs data/local/test-inputs.jsonl \
+  --subset data/local/utility-subset.json --output-dir runs/core-utility
+```
+
+Give each reviewer only their own `reviewer-1/` or `reviewer-2/` directory.
+Each `packet.json` shows the original task instruction and independently
+shuffled automatic outputs. The packet uses opaque case and output IDs and
+omits detector metadata and display context. Approve this context presentation
+with the H08 protocol. A null output marks a missing preview and has no rating
+row. Reviewers independently fill their `ratings.json` with `retained`,
+`partly_retained`, or `lost` for every available output, using the packet
+rubric. Keep the issued packet and the original submitted file from each
+reviewer.
+
+Keep `coordinator/` private. Its `decode-key.json` maps output IDs to archived
+prompt and configuration IDs and records the archive and subset fingerprints.
+Generate the packets once per release and retain the key with them. New runs
+use fresh random IDs and orders. Use the blind `rating-index.json` to collect
+the two submissions before adjudication or unblinding.
+
+```sh
+uv run --locked --offline --no-sync python -m redact.cli utility-ratings \
+  --index runs/core-utility/coordinator/rating-index.json \
+  --ratings runs/utility-inbox/reviewer-1.json runs/utility-inbox/reviewer-2.json \
+  --output-dir runs/core-utility-ratings
+```
+
+The ratings directory contains both original submissions and `agreement.json`
+with the paired count, exact agreements, disagreements, and missing output IDs.
+The rate is null if no outputs could be rated. Keep these records through
+adjudication and use the decode key only after the independent judgments are
+recorded. Both commands require new output directories. Keep the packets,
+submissions and key in ignored local storage.

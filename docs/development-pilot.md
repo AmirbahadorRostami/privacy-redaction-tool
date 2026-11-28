@@ -1,0 +1,48 @@
+# H09 development pilot
+
+The November 28, 2026 pilot used the 100 approved development prompts from 20 families and the separate, jointly accepted H07 development labels. It ran on the Apple M2 Max with 32 GB unified memory, macOS 27.2.1, and arm64 CPython 3.11.15. The Mac was on AC power with Low Power Mode off. Ambient desktop workload was uncontrolled. Laya 0.4.31 used MPS and llama-cpp-python 0.3.36 used Metal with the pinned Qwen GGUF. The [H04 runtime record](local-runtime-verification.md) identifies the model assets.
+
+## Archive and scoring
+
+The pilot used code at `6d58019a373ab3536fa7640839b43117de5b48b3` and the [approved H05 development input fingerprint](benchmark-allocation.md#candidate-identity-and-handoff). The [batch procedure](../runs/README.md) ran all three detectors with a macOS sandbox profile that denied network access. It assigned eight development prompts to timing by taking the first prompt of each of the first two sorted families per stratum. The pilot subset is separate from H08's prespecified study subset.
+
+Both archives passed the CLI verifier before the report command read the adjudicated development labels. A separate offset calculation agreed with the report on the two primary counts for all 300 attempted previews, including missing scores on failed attempts. The paired comparison has 58 prompts with valid previews for all three configurations. The following counts use each detector's own valid previews.
+
+| Detector | Valid previews | Review required | Automatic export | Sensitive spans exposed | Required details damaged |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Rules | 100/100 | 85 | 15 | 110/135 | 0/240 |
+| Base Laya | 100/100 | 0 | 100 | 115/135 | 5/240 |
+| Qwen | 58/100 | 14 | 44 | 16/69 | 46/143 |
+
+Qwen returned 42 `INVALID_RESPONSE` errors in the quality run. The lower Qwen denominators reflect those explicit failures. The figures describe development behavior and are intended to inform freeze decisions.
+
+| Local archive | Scheduled attempts | SHA-256 of attempt records |
+| --- | ---: | --- |
+| `h09-dev-quality` | 300 | `1be002990ca657391e9e52b0415a52371e031bfec67a79b87c58cd78731aa519` |
+| `h09-dev-timing` | 72 | `deba12801fe6e9c2deb5836fffc65ecc9c8fd3fb59ae35d1cfbf8d258faf96c0` |
+
+## Limits and timing
+
+Development inputs ranged from 186 to 428 Unicode code points within the shared 1,200-code-point limit. All 250 Laya candidate encodings fit the pinned preflight at 2,604–2,705 total tokens with a 4,096 total and 192 head-token limit. Qwen's actual chat template produced 2,553–2,604 input tokens across all 100 prompts. An eight-prompt diagnostic replay produced 65–145 completion tokens under its 512-token generation cap and 4,096-token context. Four of those eight responses failed validation after stopping normally.
+
+The pilot set a 120-second load timeout and a 60-second attempt timeout. The longest quality attempts were 3.27 ms for Rules, 3.73 s for Laya, and 12.34 s for Qwen. Peak worker RSS in the quality run was approximately 28 MB, 2.92 GB, and 3.50 GB, respectively. RSS reflects the worker processes and excludes total GPU and system allocation.
+
+Rules and Laya each recorded 24 warm measurements. Rules had a 0.30 ms median and 0.42 ms p95. Laya had a 1.13 s median and 2.25 s p95. Qwen loaded in 6.35 s, then failed its fixed warmup with `INVALID_RESPONSE`. The runner retained all 24 scheduled Qwen errors with null wall times. An offline replay identified invalid quotation occurrence after a normal stop at 69 completion tokens. The failure requires a warmup or timing protocol decision and a rerun before H10 can record comparable warm latency.
+
+The existing fictional fixture `smoke-02` produced a ready preview on all three detectors when replayed through the shared smoke command in fresh network-denied processes. It is a candidate for a revised warmup. The original timing archive preserves the observed failure.
+
+## Browser privacy and export
+
+The [local Streamlit launcher and privacy procedure](../README.md#h09-offline-privacy-check) were exercised in two fresh Streamlit and Chrome sessions. The model-free checkout contained neither model runtimes nor assets. Rules masked the fictional private email and preserved the workshop code. Keyboard interaction verified that unresolved review blocked download, a resolved finding exported the exact expected UTF-8 bytes, editing the prompt immediately hid the previous preview and download, and Clear reset the session. Selecting Base Laya with the inventory absent produced the fixed local-model error, kept the entered prompt, and cleared the preview and download.
+
+In the fresh model-enabled session Base Laya produced a valid preview that retained the email and workshop code. Qwen displayed the fixed invalid-response error. Rules again masked the email and kept the code. Both sessions verified disabled spellcheck before input and after reload, a listener bound to `127.0.0.1:8501`, and 196 page HTTP requests and two WebSockets to loopback. Neither sentinel string appeared in browser console diagnostics, server or browser stdout/stderr, or the captured Chrome NetLogs.
+
+The macOS process profile allowed loopback IP and local Unix sockets. A controlled non-loopback connection failed with a permissions error. A disposable Chrome profile used the external process restriction because Chrome's nested sandbox could not initialize under it. Chrome NetLog separately recorded non-loopback socket attempt starts and access-denied outcomes. The rules-only NetLog ended without its closing delimiter and was counted through its last complete event. The server's Python socket audit recorded its loopback bind. Native model and browser subprocess connection attempts require an additional process-aware trace. macOS unified logs did not expose the controlled denial, and packet capture could not open the BPF device without administrator access.
+
+## H10 handoff
+
+- Resolve the Qwen warmup failure, rerun development timing, and verify all three detectors have measured warm attempts before finalizing the comparison protocol.
+- Complete a privileged process-aware connection trace covering the browser and server process families, then have Amir and Amerta record H09 acceptance.
+- Keep the pilot archives separate from the frozen study. The pilot used the existing adapter token caps and provisional timeouts.
+
+The full locked offline suite passed all 610 tests on arm64 CPython 3.11.15 with the UI and dataset extras. The focused scoring, report, UI and review suite passed all 41 tests. The offline lock check passed.

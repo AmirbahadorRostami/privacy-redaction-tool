@@ -83,28 +83,33 @@ def _plan(path):
     return document, policy, specs, sha256(raw).hexdigest()
 
 
-def _inputs(path, split, policy):
-    raw = path.read_bytes()
+def _read_input_rows(raw):
     rows = [json.loads(line, object_pairs_hook=_unique_fields) for line in raw.splitlines()]
     for row in rows:
         _fields(row, _INPUT_FIELDS, "input-only benchmark fields")
-    by_id = _read_prompts({"schema_version": 1, "prompts": rows}, require_split=True)
+    return _read_prompts({"schema_version": 1, "prompts": rows}, require_split=True)
+
+
+def _inputs(path, split, policy):
+    raw = path.read_bytes()
+    by_id = _read_input_rows(raw)
+    rows = by_id.values()
     _require(all(row["split"] == split for row in rows), "benchmark input split")
     _require(all((row["policy_id"], row["policy_revision"]) ==
                  (policy.policy_id, policy.revision) for row in rows), "benchmark input policy")
     return by_id, sha256(raw).hexdigest()
 
 
-def _prompt_ids(rows, subset):
+def _prompt_ids(rows, subset, *, purpose="timing"):
     if subset is None:
         return sorted(rows), None
     raw = subset.read_bytes()
     document = json.loads(raw, object_pairs_hook=_unique_fields)
-    _fields(document, ("schema_version", "prompt_ids"), "timing subset fields")
+    _fields(document, ("schema_version", "prompt_ids"), f"{purpose} subset fields")
     _version_one(document)
     ids = document["prompt_ids"]
     _require(type(ids) is list and bool(ids) and all(type(key) is str and key in rows for key in ids)
-             and len(ids) == len(set(ids)), "unique timing subset prompt IDs")
+             and len(ids) == len(set(ids)), f"unique {purpose} subset prompt IDs")
     return ids, sha256(raw).hexdigest()
 
 

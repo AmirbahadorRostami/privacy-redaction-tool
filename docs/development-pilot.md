@@ -27,9 +27,19 @@ Development inputs ranged from 186 to 428 Unicode code points within the shared 
 
 The pilot set a 120-second load timeout and a 60-second attempt timeout. The longest quality attempts were 3.27 ms for Rules, 3.73 s for Laya, and 12.34 s for Qwen. Peak worker RSS in the quality run was approximately 28 MB, 2.92 GB, and 3.50 GB, respectively. RSS reflects the worker processes and excludes total GPU and system allocation.
 
-Rules and Laya each recorded 24 warm measurements. Rules had a 0.30 ms median and 0.42 ms p95. Laya had a 1.13 s median and 2.25 s p95. Qwen loaded in 6.35 s, then failed its fixed warmup with `INVALID_RESPONSE`. The runner retained all 24 scheduled Qwen errors with null wall times. An offline replay identified invalid quotation occurrence after a normal stop at 69 completion tokens. The failure requires a warmup or timing protocol decision and a rerun before H10 can record comparable warm latency.
+In the original timing run, Rules and Laya each recorded 24 warm measurements. Rules had a 0.30 ms median and 0.42 ms p95. Laya had a 1.13 s median and 2.25 s p95. Qwen loaded in 6.35 s, then failed its fixed warmup with `INVALID_RESPONSE`. The runner retained all 24 scheduled Qwen errors with null wall times. An offline replay identified invalid quotation occurrence after a normal stop at 69 completion tokens.
 
-The existing fictional fixture `smoke-02` produced a ready preview on all three detectors when replayed through the shared smoke command in fresh network-denied processes. It is a candidate for a revised warmup. The original timing archive preserves the observed failure.
+### November 30 timing rerun
+
+The timing runner uses the existing fictional `smoke-02` prompt as the common warmup. The local rerun at `1ac609aa24d6f9a78e278aade6856c01c5dd875c` used the same eight development prompts, run configuration, and network-denied M2 Max setup. All three warmups returned `READY`. A fresh offline Qwen smoke run rendered “My personal email is [EMAIL_1]. Rewrite my request politely.”
+
+| Detector | Dispatched | Valid timed previews | Validation errors | Median warm time | p95 warm time |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Rules | 24 | 24 | 0 | 0.40 ms | 1.33 ms |
+| Base Laya | 24 | 24 | 0 | 1.90 s | 3.61 s |
+| Qwen | 24 | 12 | 12 | 5.00 s | 6.08 s |
+
+The medians and p95 times use valid previews. Both the original timing archive and the verified rerun `h09-dev-timing-smoke-02` are retained. The rerun attempt-record SHA-256 is `2837865d9459548edfa9f7878f55cfc206bdfbe6c6b506f898e41db2b8a6ffa7`.
 
 ## Browser privacy and export
 
@@ -41,7 +51,7 @@ The macOS process profile allowed loopback IP and local Unix sockets. A controll
 
 ## H10 handoff
 
-- Resolve the Qwen warmup failure, rerun development timing, and verify all three detectors have measured warm attempts before finalizing the comparison protocol.
+- Record the verified common warmup, settings, and development timing evidence in the H10 freeze.
 - Complete a privileged process-aware connection trace covering the browser and server process families, then have Amir and Amerta record H09 acceptance.
 - Keep the pilot archives separate from the frozen study. The pilot used the existing adapter token caps and provisional timeouts.
 

@@ -47,12 +47,25 @@ The [local Streamlit launcher and privacy procedure](../README.md#h09-offline-pr
 
 In the fresh model-enabled session Base Laya produced a valid preview that retained the email and workshop code. Qwen displayed the fixed invalid-response error. Rules again masked the email and kept the code. Both sessions verified disabled spellcheck before input and after reload, a listener bound to `127.0.0.1:8501`, and 196 page HTTP requests and two WebSockets to loopback. Neither sentinel string appeared in browser console diagnostics, server or browser stdout/stderr, or the captured Chrome NetLogs.
 
-The macOS process profile allowed loopback IP and local Unix sockets. A controlled non-loopback connection failed with a permissions error. A disposable Chrome profile used the external process restriction because Chrome's nested sandbox could not initialize under it. Chrome NetLog separately recorded non-loopback socket attempt starts and access-denied outcomes. The rules-only NetLog ended without its closing delimiter and was counted through its last complete event. The server's Python socket audit recorded its loopback bind. Native model and browser subprocess connection attempts require an additional process-aware trace. macOS unified logs did not expose the controlled denial, and packet capture could not open the BPF device without administrator access.
+The macOS process profile allowed loopback IP and local Unix sockets. A controlled non-loopback connection failed with a permissions error. A disposable Chrome profile used the external process restriction because Chrome's nested sandbox could not initialize under it. Chrome NetLog separately recorded non-loopback socket attempt starts and access-denied outcomes. The original rules-only NetLog ended without its closing delimiter and was counted through its last complete event. The server's Python socket audit recorded its loopback bind.
+
+### November 30 native network replay
+
+With System Integrity Protection enabled, DTrace exposed no matching connection probes. Instruments System Trace could not connect to its recording service from this session. An administrator-enabled `fs_usage` control recorded a successful loopback connection and a deliberately blocked connection with errno 1 (`EPERM`). The native replay used `fs_usage` filtered to the disposable Chrome and Streamlit process IDs. Both workflows made a controlled browser request to a reserved test address before entering the sentinel. Chrome NetLog recorded access denied, and native Chrome helper calls returned `EPERM` in each control window. The Streamlit process recorded successful accepts.
+
+| Replay | Process IDs in filter | Late Chrome process IDs | Native trace rows | Streamlit accepts | Chrome helper `EPERM` connects |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Rules and missing model | 13 | 2 | 7,158 | 2 | 181 |
+| Model-enabled | 12 | 3 | 7,301 | 8 | 156 |
+
+Both replays repeated the expected preview, review, export, and error behaviors. Each recorded 292 HTTP requests and three WebSockets in the browser harness, including the deliberately blocked HTTP control. All sentinel workflow requests and WebSockets targeted loopback. Neither sentinel string appeared in the native traces, Chrome NetLogs, browser diagnostics, or server and browser stdout/stderr. The full traces and process IDs remain local.
+
+The native capture began after application and browser startup and before sentinel entry. Its PID list was fixed at capture start, so it did not observe native calls from Chrome helpers created later. The recorded Python launcher and Streamlit process were within the PID filter, and sampling observed no late Python process or model worker. Startup and the late Chrome processes remain outside the verified native coverage. Browser NetLog and the loopback-only enforcement provide separate evidence for the test configuration.
 
 ## H10 handoff
 
 - Record the verified common warmup, settings, and development timing evidence in the H10 freeze.
-- Complete a privileged process-aware connection trace covering the browser and server process families, then have Amir and Amerta record H09 acceptance.
+- Review the documented native startup and late-helper coverage gaps with Amir and Amerta before recording H09 acceptance.
 - Keep the pilot archives separate from the frozen study. The pilot used the existing adapter token caps and provisional timeouts.
 
 The full locked offline suite passed all 610 tests on arm64 CPython 3.11.15 with the UI and dataset extras. The focused scoring, report, UI and review suite passed all 41 tests. The offline lock check passed.

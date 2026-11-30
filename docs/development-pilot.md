@@ -58,7 +58,7 @@ With System Integrity Protection enabled, DTrace exposed no matching connection 
 | Rules and missing model | 13 | 2 | 7,158 | 2 | 181 |
 | Model-enabled | 12 | 3 | 7,301 | 8 | 156 |
 
-Both replays repeated the expected preview, review, export, and error behaviors. Each recorded 292 HTTP requests and three WebSockets in the browser harness, including the deliberately blocked HTTP control. All sentinel workflow requests and WebSockets targeted loopback. Neither sentinel string appeared in the native traces, Chrome NetLogs, browser diagnostics, or server and browser stdout/stderr. The full traces and process IDs remain local.
+The rules-only replay verified keyboard review, UTF-8 export, stale export blocking, Clear, and the missing-model error. The model-enabled replay exercised Rules, Base Laya, and Qwen and reproduced the sanitized Qwen validation error. Each browser capture recorded 292 HTTP requests, including the deliberately blocked HTTP control, and three WebSockets. All sentinel workflow requests and WebSockets targeted loopback. Neither sentinel string appeared in the native traces, Chrome NetLogs, browser diagnostics, or server and browser stdout/stderr. The full traces and process IDs remain local.
 
 The native capture began after application and browser startup and before sentinel entry. Its PID list was fixed at capture start, so it did not observe native calls from Chrome helpers created later. The recorded Python launcher and Streamlit process were within the PID filter, and sampling observed no late Python process or model worker. Startup and the late Chrome processes remain outside the verified native coverage. Browser NetLog and the loopback-only enforcement provide separate evidence for the test configuration.
 

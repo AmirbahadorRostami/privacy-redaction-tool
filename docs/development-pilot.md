@@ -62,10 +62,12 @@ Both replays repeated the expected preview, review, export, and error behaviors.
 
 The native capture began after application and browser startup and before sentinel entry. Its PID list was fixed at capture start, so it did not observe native calls from Chrome helpers created later. The recorded Python launcher and Streamlit process were within the PID filter, and sampling observed no late Python process or model worker. Startup and the late Chrome processes remain outside the verified native coverage. Browser NetLog and the loopback-only enforcement provide separate evidence for the test configuration.
 
+On November 30, 2026 (Toronto), Amir confirmed that he and Amerta accept the documented native trace limits for H09. Use these coverage limits when citing the replay in H10 and the report.
+
 ## H10 handoff
 
 - Record the verified common warmup, settings, and development timing evidence in the H10 freeze.
-- Review the documented native startup and late-helper coverage gaps with Amir and Amerta before recording H09 acceptance.
+- Carry the accepted native startup and late-helper coverage limits into the freeze record.
 - Keep the pilot archives separate from the frozen study. The pilot used the existing adapter token caps and provisional timeouts.
 
 The full locked offline suite passed all 610 tests on arm64 CPython 3.11.15 with the UI and dataset extras. The focused scoring, report, UI and review suite passed all 41 tests. The offline lock check passed.

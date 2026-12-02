@@ -80,10 +80,25 @@ def test_evaluate_rejects_duplicates_and_annotation_fields_before_writing(tmp_pa
     assert not run_dir.exists()
 
 
-def test_timing_uses_fixed_subset_and_three_warm_repetitions(tmp_path):
+def test_timing_uses_fixed_subset_and_three_warm_repetitions(tmp_path, monkeypatch):
+    from redact.batch_worker import DetectorWorker
+    from redact.smoke import load_inputs
+
     args, run_dir = request(tmp_path, rows=[{}, {"prompt_id": "fiction-02"}])
     subset = write_json(tmp_path / "subset.json", {"schema_version": 1, "prompt_ids": ["fiction-02"]})
+    warmup = next(prompt["text"] for prompt in load_inputs(ROOT / "data/smoke/inputs.json")
+                  if prompt["prompt_id"] == "smoke-02")
+    dispatched_warmups = []
+    run_attempt = DetectorWorker.attempt
+
+    def observe_attempt(worker, revision, text, timeout):
+        if revision == "batch-warmup":
+            dispatched_warmups.append(text)
+        return run_attempt(worker, revision, text, timeout)
+
+    monkeypatch.setattr(DetectorWorker, "attempt", observe_attempt)
     assert main(["timing", *args, "--subset", str(subset)]) == 0
+    assert dispatched_warmups == [warmup]
     manifest = read_json(run_dir / "manifest.json")
     assert manifest["mode"] == "timing"
     assert manifest["initial_loads"][0]["wall_ms"] >= 0

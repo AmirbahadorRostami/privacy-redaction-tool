@@ -17,8 +17,8 @@ from .contracts import ContractError, DetectorConfig, RunRecord, _finite_number,
 from .pipeline import DETECTOR_IDS, make_config
 from .policy import load_policy
 
-WARMUP_TEXT = ("Summarize the meeting request. My personal email is ada@example.invalid. "
-               "The meeting is on June 3 at 2 p.m.")
+# Keep the pilot-verified smoke-02 text available in installed copies.
+WARMUP_TEXT = "My personal email is maya@example.com. Rewrite my request politely."
 
 
 @dataclass(frozen=True)

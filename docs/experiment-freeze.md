@@ -1,10 +1,10 @@
 # H10 experiment freeze
 
-**Candidate for team approval.** The study team has yet to sign this freeze. Amerta records the actual approval date and time with timezone and archives the signed manifest before H11. The November 24 planning target has passed.
+**Freeze recorded December 8, 2026 at 12:54:10 EST (America/Toronto).** Amir reported all three teammates' approval of the pinned study settings and confirmed the evaluation team's label verification and custody. This is the recorded freeze time. The planning target was November 24.
 
 ## Code, policy, and benchmark
 
-The candidate study revision is `cd796bdbd797ede69e214377721d1cffcffd4cc6`, the December 7 `main` revision. Run H11 from that exact revision. Its source, lockfile, policy, and fictional warmup fixture match the integrated H09 tree.
+The frozen study revision is `cd796bdbd797ede69e214377721d1cffcffd4cc6`, the December 7 `main` revision. Run H11 from that exact revision. Its source, lockfile, policy, and fictional warmup fixture match the integrated H09 tree.
 
 | Artifact | Revision or contents | SHA-256 |
 | --- | --- | --- |
@@ -16,13 +16,13 @@ The candidate study revision is `cd796bdbd797ede69e214377721d1cffcffd4cc6`, the 
 | Timing subset | H08, 60 ordered IDs, 15 per stratum | `5ee596855cc9e3b92bbf47944de810aa42f70d99f9ed005bf8718c0f4681b87c` |
 | Blinded utility subset | H08, 30 ordered IDs, quotas 8/8/7/7 | `510af29f54cc0cba291d8ccdc4855ca949e4684f9fc0753422c560eca3492440` |
 | [Evaluation protocol](evaluation-protocol.md) | H08, integrated at `4922bb615dcb99569657e8fa5441ea3dc68e3999` | `5a61c9ee0ea2d1a8c77a8ccf0e8f38d54010b09e80ad83bc8a9a27aa5db16bad` |
-| Candidate batch configuration | Study Mac, file `data/local/h10/batch-config.json` | `826eac9644d36dc4d8c3c5140971bf0fc1006e67bc928c8f57c4bbc8bed2da46` |
+| Frozen batch configuration | Study Mac, file `data/local/h10/batch-config.json` | `826eac9644d36dc4d8c3c5140971bf0fc1006e67bc928c8f57c4bbc8bed2da46` |
 
 The [H05 allocation](benchmark-allocation.md) supplies the input-only exports. The [H08 closeout](project-backlog.md#h08--evaluation-protocol-and-subsets) records Amerta's protocol sign-off as reported on December 2 and the team's December 7 confirmation that held-out outputs had yet to be inspected. The original H08 approval timestamp is unavailable. The H10 preflight regenerated both ordered subsets from the approved input-only export and matched the archived bytes.
 
 ## Detectors and operating settings
 
-| Configuration | Candidate settings |
+| Configuration | Frozen settings |
 | --- | --- |
 | `rules` | `rules-v1`, shared scanner and policy, no model assets |
 | `laya-base` | `laya-base-v1`, general English model at `e333cb7c823cd1787276228260f56d02fbf5180b`, Laya 0.4.31, Torch 2.15.0, eager MPS, 4,096 total tokens and 192 head tokens |
@@ -36,7 +36,7 @@ The Qwen chat template SHA-256 is `57f1fd00f0013a2be96aa79b857391f27e23df5b5f847
 | Qwen inventory | `0a8b3290cc7c0cda5dbab006dffb81d22c2bd88cec146c259a99892aabcbd921` |
 | Qwen GGUF | `7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5` |
 
-Use the study M2 Max with 32 GB unified memory, arm64 CPython 3.11.15, network denied, AC power, Low Power Mode off, a quiet background workload, and serial workers. Confirm and record the actual OS and power/workload settings on run day. The candidate retains H09's 1,200-Unicode-code-point input limit, 120-second load timeout, 60-second attempt timeout, and shared fictional `smoke-02` warmup. H10 verified that the three configurations return READY on that fixture in fresh network-denied processes.
+Use the study M2 Max with 32 GB unified memory, arm64 CPython 3.11.15, network denied, AC power, Low Power Mode off, a quiet background workload, and serial workers. Confirm and record the actual OS and power/workload settings on run day. The freeze retains H09's 1,200-Unicode-code-point input limit, 120-second load timeout, 60-second attempt timeout, and shared fictional `smoke-02` warmup. H10 verified that the three configurations return READY on that fixture in fresh network-denied processes.
 
 Follow the [evaluation protocol](evaluation-protocol.md#timing) for rotating detector order, three warm repetitions, and reporting initial and recovery loads separately. Warm latency excludes display-context derivation, process startup, and archive I/O. Preserve every validation failure and timeout. H09 recorded 42 Qwen quality validation failures in 100 development prompts and 12 in 24 scheduled attempts in the warmup rerun. Keep those results in the [development pilot](development-pilot.md) and carry forward its accepted native trace limits for startup and late Chrome helpers.
 
@@ -44,14 +44,14 @@ The optional Laya comparison is [NO-GO](stretch-decision-manifest.json). H11 cov
 
 ## Owner approval and archive
 
-| Owner | Decision to record | H10 status |
-| --- | --- | --- |
-| Rohan | Confirm the H07 label revisions for the approved splits. Confirm the final adjudicated export hashes and record the restricted archive and access arrangements with Amerta. | Pending |
-| Amir | Approve the pinned study revision, runtimes, warmup, operating limits, and M2 Max run conditions. | Pending |
-| Amerta | Approve protocol and subset fingerprints, archive and scoring gates, and record all three approvals against this manifest. | Pending |
+| Owner | Approval reported by Amir in the H10 chat |
+| --- | --- |
+| Rohan | Approved the freeze settings and confirmed the final H07 export hashes and restricted access with Amerta. |
+| Amir | Approved the pinned study revision, runtimes, warmup, operating limits, and M2 Max run conditions. |
+| Amerta | Approved the freeze settings and confirmed the final H07 export hashes and restricted access with Rohan. H08 already records protocol and subset approval. |
 
-The local H07 handoff metadata records candidate SHA-256 values for both adjudicated exports and describes the handoff as pending study sign-off. Rohan and Amerta should reconcile those digests against the final restricted exports and the separately recorded H07 sign-off.
+Amir confirmed that Rohan and Amerta reconciled the SHA-256 values in the H07 handoff metadata with both final adjudicated exports. The evaluation team controls access to the archived held-out labels. The local H10 archive records the confirmed digests in `label-fingerprints.json`.
 
-Keep held-out gold in restricted evaluation-team storage. Record fingerprints and a restricted archive reference through the custodian. The detector runner receives only the H05 input-only export. The H10 preflight read neither held-out gold nor held-out predictions.
+The H07 labels stay in the evaluation team's restricted study archive. The detector runner receives only the H05 input-only export. The H10 preflight read neither held-out gold nor held-out predictions.
 
-After approval, preserve the signed freeze record, its commit or digest, candidate configuration, inventories, and ordered subsets in study storage. Record the actual freeze timestamp and the signed record's location in the H10 activity entry. Apply the [batch procedures](../runs/README.md) to produce and verify 600 unique quality attempts and 540 scheduled warm timing attempts on the approved revision and configuration. Verify both archives and obtain archive acceptance before joining held-out gold or issuing blinded utility review packets.
+The study Mac retains the approved manifest, pinned policy, batch configuration, inventories, ordered subsets, and label-fingerprint record in ignored `data/local/h10/`. After H10 merges, apply the [batch procedures](../runs/README.md) to produce and verify 600 unique quality attempts and 540 scheduled warm timing attempts on the approved revision and configuration. Verify both archives and obtain archive acceptance before joining held-out gold or issuing blinded utility review packets.

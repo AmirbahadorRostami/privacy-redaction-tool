@@ -46,9 +46,11 @@ The optional Laya comparison is [NO-GO](stretch-decision-manifest.json). H11 cov
 
 | Owner | Decision to record | H10 status |
 | --- | --- | --- |
-| Rohan | Confirm the H07 label revisions for the approved splits. Provide the SHA-256 of each final adjudicated export and record the restricted archive and access arrangements with Amerta. | Pending |
+| Rohan | Confirm the H07 label revisions for the approved splits. Confirm the final adjudicated export hashes and record the restricted archive and access arrangements with Amerta. | Pending |
 | Amir | Approve the pinned study revision, runtimes, warmup, operating limits, and M2 Max run conditions. | Pending |
 | Amerta | Approve protocol and subset fingerprints, archive and scoring gates, and record all three approvals against this manifest. | Pending |
+
+The local H07 handoff metadata records candidate SHA-256 values for both adjudicated exports and describes the handoff as pending study sign-off. Rohan and Amerta should reconcile those digests against the final restricted exports and the separately recorded H07 sign-off.
 
 Keep held-out gold in restricted evaluation-team storage. Record fingerprints and a restricted archive reference through the custodian. The detector runner receives only the H05 input-only export. The H10 preflight read neither held-out gold nor held-out predictions.
 

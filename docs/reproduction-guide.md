@@ -1,6 +1,6 @@
 # Reproduce the frozen comparison
 
-This guide prepares H15 for Rohan or another teammate who did not run H11. Use the study Mac and the approved [experiment freeze](experiment-freeze.md). Record the H15 run and any discrepancies in a new local evidence folder.
+This guide prepares H15 for Rohan or another teammate who did not run H11. Use the study Mac and the approved [experiment freeze](experiment-freeze.md). Record the H15 run and any discrepancies in a new local evidence folder, using the [evidence template](reproduction-evidence-template.md).
 
 ## Prepare the frozen checkout
 

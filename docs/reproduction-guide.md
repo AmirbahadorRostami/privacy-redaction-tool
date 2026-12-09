@@ -13,8 +13,8 @@ This guide prepares H15 for Rohan or another teammate who did not run H11. Use t
    uv run --locked --offline --no-sync python -c 'import platform, sys; print(platform.machine(), sys.version)'
    ```
 
-3. Obtain the H10 configuration, policy and inventories, the H05 input-only test export, and read access to the accepted quality archive from the study custodian. Keep the original directory layout for `data/local/h10/` and `model-assets/` so the batch configuration's relative paths resolve. In the examples, set `study_root` to the absolute path of the study archive checkout. The input export and original quality archive can be read from that checkout directly. Keep gold with the evaluation team.
-4. Run `uv lock --check --offline` and verify the following bytes against the [H10 freeze manifest](experiment-freeze.md#code-policy-and-benchmark). The batch workers check model-file pins during startup.
+3. Obtain the H10 configuration, policy and inventories, the H05 input-only test export and H08 timing subset, and read access to the accepted quality and AC-only timing archives from the study custodian. Keep the original directory layout for `data/local/h10/` and `model-assets/` so the batch configuration's relative paths resolve. In the examples, set `study_root` to the absolute path of the study archive checkout. The input export and original quality archive can be read from that checkout directly. Keep gold with the evaluation team.
+4. Run `uv lock --check --offline` and verify the input and configuration digests against the [H10 freeze manifest](experiment-freeze.md#code-policy-and-benchmark). Check both accepted archives against the H11 fingerprints below. Stop if any digest differs or either archive is incomplete. The batch workers check model-file pins during startup.
 
    ```sh
    inputs="$study_root/data/local/h05/candidate/test-inputs.jsonl"
@@ -26,6 +26,12 @@ This guide prepares H15 for Rohan or another teammate who did not run H11. Use t
    shasum -a 256 uv.lock "$inputs" "$timing_ids" "$batch" \
      data/local/h10/privacy-policy-v1.0.json \
      data/local/h10/local.laya-assets.json data/local/h10/local.qwen-assets.json
+   printf '%s  %s\n' \
+     7ee4fa9dac650f974d20c6dcd29ff18e27e017295be4f01e6394e7fadfabf072 "$quality/manifest.json" \
+     7f75a1cdee9305d45470eb54b446c92adc42696e07e26dad822b3995ccdbc889 "$quality/attempts.jsonl" \
+     6dc511e06253341b1a45164b87d5f4402f9b341a42bdaf80642b840e5a1315e8 "$timing/manifest.json" \
+     0df9d6e7cb642aa42f0ec12bd994a07840c5c879131a31f5c3e443b07b6012b2 "$timing/attempts.jsonl" |
+     shasum -a 256 -c
    uv run --locked --offline --no-sync python -m redact.cli archive --run-dir "$quality"
    uv run --locked --offline --no-sync python -m redact.cli archive --run-dir "$timing"
    ```
@@ -62,11 +68,13 @@ PY
 uv run --locked --offline --no-sync python -m redact.cli archive --run-dir "$replay/quality"
 ```
 
-Require 12 complete attempts, including explicit errors. Compare attempts by frozen configuration and prompt ID. The following check validates both archives and prints counts and differing attempt keys. It compares original offsets, category/action, status, exact rendering, removed positions and pending review count. Elapsed time and memory measurements are excluded.
+Require 12 complete attempts, including explicit errors. The comparison checks the exact four-prompt input fingerprint and validates both archives. Compare by frozen configuration and prompt ID. The check prints counts and differing attempt keys. It compares original offsets, category/action, status, exact rendering, removed positions and pending review count. Elapsed time and memory measurements are excluded.
 
 ```sh
-uv run --locked --offline --no-sync python - "$quality" "$replay/quality" <<'PY'
+uv run --locked --offline --no-sync python - "$quality" "$replay/quality" "$replay/inputs.jsonl" <<'PY'
 from collections import Counter
+from hashlib import sha256
+import json
 from pathlib import Path
 import sys
 
@@ -85,7 +93,11 @@ original, baseline = load_quality_records(Path(sys.argv[1]))
 replay, rerun = load_quality_records(Path(sys.argv[2]))
 for field in ("software", "config_sha256", "configurations", "detector_order", "split"):
     assert replay[field] == original[field], field
-assert len(replay["prompt_ids"]) == 4 and len(rerun) == 12
+input_bytes = Path(sys.argv[3]).read_bytes()
+expected = "7ab5ff8d3b1df4168c88b28fb405a58a6e962f0dd2017e6bea94ae0952929c5d"
+assert sha256(input_bytes).hexdigest() == replay["inputs_sha256"] == expected
+selected_ids = sorted(json.loads(line)["prompt_id"] for line in input_bytes.splitlines())
+assert replay["prompt_ids"] == selected_ids and len(selected_ids) == 4 and len(rerun) == 12
 reference = {(row.detection.config.config_id, row.prompt_id): row for row in baseline}
 counts = Counter()
 for row in rerun:
@@ -99,15 +111,15 @@ raise SystemExit(bool(counts["different"]))
 PY
 ```
 
-After the replay archive is verified, an authorized evaluator checks the original H07 annotation fingerprint against the restricted H10 record and extracts exactly these four adjudicated examples, preserving bundle metadata. In the evaluation workspace, run `report` on the replay with that subset annotation file and compare `attempts.csv` with the matching H12 rows by configuration and prompt ID. Check sensitive and safe-detail denominators, exposed and damaged counts, review counts and error codes. Keep missing scores blank and retain the original archives. Record the subset input digest, archive digests, exact comparison counts and any backend or decision differences. Use the H15 evidence for the report's reproduction section.
+After the replay archive is verified, an authorized evaluator checks the original H07 annotation fingerprint against the restricted H10 record and extracts exactly these four adjudicated examples, preserving bundle metadata. Give the evaluator read-only access to the verified replay archive and its input-only export. In the restricted evaluation workspace, run `report` and compare `attempts.csv` with the matching H12 rows by configuration and prompt ID. Check sensitive and safe-detail denominators, exposed and damaged counts, review counts and error codes. Keep missing scores blank and retain the original archives. Record the subset input digest, archive digests, exact comparison counts and any backend or decision differences. Use the H15 evidence for the report's reproduction section.
 
 ```sh
 uv run --locked --offline --no-sync python -m redact.cli report \
-  --run "$replay/quality" --inputs "$replay/inputs.jsonl" \
-  --annotations "$subset_annotations" --output-dir "$replay/report"
+  --run "$replay_archive" --inputs "$replay_inputs" \
+  --annotations "$subset_annotations" --output-dir "$report_dir"
 ```
 
-Here `subset_annotations` points to the approved four-example adjudicated bundle in restricted storage. The full-study bootstrap and timing estimates come from H12.
+Set `replay_archive` and `replay_inputs` to the absolute paths of the read-only replay archive and its matching input export. Set `subset_annotations` to the approved four-example adjudicated bundle and `report_dir` to an unused absolute path, both in restricted evaluation storage. Keep the resulting per-prompt scores there. The full-study bootstrap and timing estimates come from H12.
 
 ## Artifact manifest
 

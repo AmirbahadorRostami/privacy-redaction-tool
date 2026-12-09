@@ -1,6 +1,48 @@
 # Frozen core study results and error analysis
 
-Draft for H14. Rohan leads this analysis with Amir. Amir confirmed that he and Rohan handled the scoring work and that Rohan has the verification evidence. The workflow and timing results below come from the accepted H11 archives. The utility ratings come from H13. The H12 aggregate scoring tables and evaluator-verified study examples are still needed for the exposure and required-detail conclusions.
+On the 109 prompts with valid previews from all three configurations, Qwen3-4B left the fewest sensitive spans exposed and damaged the most required details. Rules had the shortest warm latency and the highest review burden. Base Laya required the least review and left the most sensitive spans exposed. Amir confirmed that he and Rohan handled the original scoring and that Rohan has the verification evidence. The results below were regenerated from the frozen inputs and the accepted predictions and labels.
+
+## Sensitive-span exposure and required-detail damage
+
+The common set contains 152 gold REDACT spans and 272 required safe details. Exposure means at least one original code point in a REDACT span remained visible. Damage means at least one code point in a required safe detail was removed. READY and REVIEW_REQUIRED previews both contribute before human corrections. [Scoring protocol](evaluation-protocol.md#scoring-and-failure-accounting)
+
+| Configuration | Common-set exposure | Common-set damage | Exposure on own valid previews | Damage on own valid previews |
+| --- | ---: | ---: | ---: | ---: |
+| Rules | 85/152 (55.9%) | 1/272 (0.4%) | 170/300 (56.7%) | 5/473 (1.1%) |
+| Base Laya | 134/152 (88.2%) | 0/272 (0.0%) | 254/300 (84.7%) | 3/473 (0.6%) |
+| Qwen3-4B | 13/152 (8.6%) | 71/272 (26.1%) | 13/152 (8.6%) | 71/272 (26.1%) |
+
+The paired differences below are left minus right in percentage points. The intervals use 2,000 evaluable bootstrap draws of the 40 test families with seed 0 and scores from common valid previews. The damage difference between base Laya and Rules includes zero. The observed difference is one damaged detail on this set. [Paired analysis protocol](evaluation-protocol.md#scoring-and-failure-accounting)
+
+| Comparison | Exposure difference (95% interval) | Damage difference (95% interval) |
+| --- | ---: | ---: |
+| Base Laya minus Qwen | +79.61 [+69.67, +89.66] | −26.10 [−41.33, −13.01] |
+| Base Laya minus Rules | +32.24 [+16.59, +50.00] | −0.37 [−1.38, 0.00] |
+| Qwen minus Rules | −47.37 [−59.60, −32.79] | +25.74 [+12.54, +40.79] |
+
+### Full-test failure bounds
+
+The lower endpoint counts zero affected spans on failed prompts. The upper endpoint counts every relevant gold span on those prompts. For Qwen, 148 REDACT spans and 201 required details were on prompts without valid previews. Its exposure upper bound was 53.7%, below the Rules point rate of 56.7%, and its damage lower bound was 15.0%, above the other two rates. The ordering on these two full-test metrics therefore survives the failure bounds for this benchmark, while the magnitude of Qwen's results varies widely across the endpoints. Each Qwen validation failure blocked export. [Failure accounting protocol](evaluation-protocol.md#scoring-and-failure-accounting)
+
+| Configuration | Exposure bounds (300 sensitive spans) | Damage bounds (473 required details) |
+| --- | ---: | ---: |
+| Rules | 170–170 (56.7%–56.7%) | 5–5 (1.1%–1.1%) |
+| Base Laya | 254–254 (84.7%–84.7%) | 3–3 (0.6%–0.6%) |
+| Qwen3-4B | 13–161 (4.3%–53.7%) | 71–272 (15.0%–57.5%) |
+
+### Category, stratum, and prompt-level findings
+
+| Category | Rules exposed | Base Laya exposed | Qwen exposed |
+| --- | ---: | ---: | ---: |
+| PERSON | 41/44 | 39/44 | 9/44 |
+| EMAIL | 15/28 | 20/28 | 3/28 |
+| PHONE | 9/25 | 21/25 | 1/25 |
+| HOME_ADDRESS | 16/18 | 18/18 | 0/18 |
+| DOB | 4/37 | 36/37 | 0/37 |
+
+On the common set, Qwen damaged 30/128 required details in harmless lookalikes and 27/55 in mixed or ambiguous prompts. Base Laya exposed all 43 sensitive spans in the mixed stratum. Counts in some slices are small, including 18 home-address spans, and there are no sensitive spans in the harmless-lookalike stratum. Treat the category and stratum observations as descriptive.
+
+Across each detector's valid previews, 115/135 sensitive Rules prompts, 123/135 sensitive base Laya prompts, and 12/69 sensitive Qwen prompts still contained at least one exposed span. Even among sensitive READY prompts, exposure remained in 10/25 for Rules, 120/132 for base Laya, and 8/52 for Qwen. Qwen removed content on 9/37 valid safe-only prompts. Rules and base Laya removed content on 0/50 valid safe-only prompts each. READY indicates workflow eligibility. These leakage counts measure what remained visible at that point. [Secondary metric definitions](evaluation-protocol.md#scoring-and-failure-accounting)
 
 ## Preview availability and review burden
 
@@ -41,22 +83,26 @@ Of 30 scheduled outputs per configuration, Rules had 29 retained and one partly 
 
 H13 used one human-checked, AI-assisted rating pass on the 77 available renderings. Amir accepted the ratings before unblinding. Inter-reviewer agreement is unavailable. Task meaning in the preserved rendering and protection of sensitive spans are distinct outcomes. Use H12 to assess exposure and damage. [Approved H13 deviation](utility-review-results.md#review-procedure-and-deviation)
 
-## Error traces
+## Error traces from the frozen study
 
-These fictional development checks illustrate three distinct stages. Rohan still needs to verify representative frozen-study cases against the accepted evaluation records.
+The examples below compare the archived findings and removal offsets with the jointly accepted labels. Case identifiers, exact offsets, and row-level evidence remain in the restricted study workspace.
 
-- **Candidate discovery.** The shared scanner produced no EMAIL candidate for the fictional spelling `ava [at] example [dot] invalid`. It produced an EMAIL candidate for `ava@example.invalid` in the same sentence. Rules and base Laya both depend on that candidate before they can choose an action. For a frozen case, verify the original scanner offsets against the adjudicated span first. A partial candidate requires checking how much of the labeled span the renderer removed. [Scanner format limits](scanner-rules.md#supported-discovery)
-- **Action selection.** The shared scanner found the EMAIL at Unicode offsets [21, 37) in development fixture `smoke-02`. In the recorded local integration, Rules redacted it and base Laya returned a valid KEEP. The marked occurrence was available to both detectors, so the observed difference arose at action selection. For a study case, confirm the gold action, the archived decision on the same occurrence, and the final removal offsets. [Recorded model replay](project-backlog.md#h06--core-preview-acceptance) · [Base Laya adapter](base-laya-adapter.md)
-- **Response validation.** A controlled Qwen response that requests occurrence 2 of a quotation present once is rejected. Occurrence 1 grounds the same quotation. The H04 development probes also recorded out-of-range occurrences. The H11 archive stores `INVALID_RESPONSE` without the raw response, which locates the archived failures at response validation. The specific schema or quotation check remains unknown for the archived errors. If a subtype is needed, use preserved diagnostic evidence or a separately identified reproduction approved by the evaluation owner. [Qwen validator](qwen-adapter.md) · [Recorded occurrence probes](local-runtime-verification.md#occurrence-guidance-follow-up)
+- **Candidate discovery.** In one case the adjudicated birthday occupied 10 code points. No shared scanner candidate overlapped the labeled span. Rules and base Laya each left all 10 code points visible. Qwen independently discovered and fully masked it. This error occurred before the two configurations' action decisions. [Scanner format limits](scanner-rules.md#supported-discovery)
+- **Action selection.** In a different case both configurations received the exact 14-code-point DOB candidate. Base Laya assigned KEEP, produced READY, and left the whole span visible. Rules fully masked it. The candidate boundaries matched the adjudication, locating base Laya's error at action selection. [Base Laya adapter](base-laya-adapter.md)
+- **Required-detail removal.** In one valid Qwen preview, an exact six-code-point span labeled as required safe detail was assigned DOB/REDACT and fully removed. Rules and base Laya preserved the detail. The validator accepted the exact quotation and the renderer applied the requested removal. The policy error was the REDACT decision on a required detail. [Qwen evidence grounding](qwen-adapter.md)
+- **Response validation.** Each of Qwen's 91 failed quality attempts had `INVALID_RESPONSE`, zero findings, and no preview. Both other configurations produced a valid preview for those same inputs. The frozen archive locates the failure at response validation. Archived error codes do not identify the specific rejected field. A fictional control confirmed that occurrence 2 of a quotation present once is rejected, while occurrence 1 grounds. The earlier H04 probes observed out-of-range occurrences on development fixtures. [Qwen validator](qwen-adapter.md) · [Development occurrence probes](local-runtime-verification.md#occurrence-guidance-follow-up)
 
-For the report, use evaluator-verified fictional exhibits. Retain the underlying case reference, configuration, accepted gold category/action and original offsets, scanner candidates where applicable, archived finding or failure, and final removal intersection in the evaluation workspace. Include a partial masking case or a removed required detail when the accepted evaluator evidence establishes one. [Technical report template](technical-report-template.md#error-analysis)
+## Limitations
 
-## Evidence needed for the privacy and required-detail conclusions
-
-Use the accepted H12 aggregate exports from Amir and Rohan's scoring work for the exposed REDACT spans and damaged required safe spans, per-category counts, and each configuration's full-split failure bounds. The `metrics.csv` and `paired.csv` exports contain the counts, bounds, and paired family-bootstrap intervals. Report raw numerators and denominators on the 109 common valid prompts, then each configuration's valid-preview results and the full-split bounds. The bounds assign zero affected spans or all relevant spans on failed attempts while keeping the same full-test denominator. They quantify how conclusions could change with missing outcomes. [Evaluation protocol](evaluation-protocol.md#scoring-and-failure-accounting)
-
-Use the paired intervals and their evaluable draw counts to describe uncertainty. Small category denominators and the four descriptive stratum slices can make apparent differences unstable. The short English fictional prompts, five categories, one machine, validation failures, and H13 rating procedure limit what can generalize beyond this study. [Evaluation protocol](evaluation-protocol.md#scoring-and-failure-accounting) · [Technical report template](technical-report-template.md#reproduction-and-limitations)
+The paired results apply to the common valid subset, which underrepresents strata with more Qwen validation failures. Full-test failure bounds express uncertainty about hypothetical outcomes for those attempts. Category and stratum counts are exploratory, and the utility ratings came from a single human-checked, AI-assisted pass. Interpret the results in the context of short fictional English prompts, five categories, the frozen configurations, and warm timing on one machine. [Evaluation protocol](evaluation-protocol.md) · [Utility review deviation](utility-review-results.md#review-procedure-and-deviation)
 
 ## Provenance
 
-The quality run is `h11-20261208.c2PRx9EE-quality` and the accepted AC-only timing run is `h11-timing-ac-20261208.hPMcVINM-timing`. The H14 calculation verified both manifests and attempt files against the published digests, matched the input-only export fingerprint, and used the archive reader to verify 600 quality and 540 timing records. Workflow and stratum counts were grouped from archived statuses and input metadata. Timing was calculated with the project's report aggregation and percentile implementation. The development controls use the scanner and quotation validator from the frozen source revision. [Published verification procedure and digests](reproduction-guide.md#prepare-the-frozen-checkout)
+The quality run is `h11-20261208.c2PRx9EE-quality` and the accepted AC-only timing run is `h11-timing-ac-20261208.hPMcVINM-timing`. The H14 calculation verified both manifests and attempt files against the published digests, matched the input-only export fingerprint, and used the archive reader to verify 600 quality and 540 timing records. Workflow and stratum counts were grouped from archived statuses and input metadata. Timing was calculated with the project's report aggregation and percentile implementation. The original H12 report remained in the evaluation workspace. This local regeneration used the same frozen scoring source and lockfile, verified the exact H10 input and adjudicated-export digests, and joined labels only after re-verifying the accepted archive fingerprints. It reproduced the 600 attempts and 109-prompt intersection from the H12 sign-off. The regenerated aggregate tables and case evidence are retained in owner-only storage. [Published verification procedure and digests](reproduction-guide.md#prepare-the-frozen-checkout)
+
+
+| Regenerated aggregate | SHA-256 |
+| --- | --- |
+| `metrics.csv` | `b455dda1a5b7ce50c3e60748b5ee38433c63bb1a36380ba837b8a1dc80bf38aa` |
+| `paired.csv` | `9f634d1b5a7df94c7e57b945c53957493c1cd982c1dc339181d4b663c076ca96` |
+| `bootstrap.csv` | `650349c6edc02a0144aeb7f864ba48f83ab24045ec15a2bae94f42ca52c9a920` |

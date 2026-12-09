@@ -1,6 +1,6 @@
 # Frozen core study results and error analysis
 
-Draft for H14. Rohan leads interpretation with Amerta and Amir. The workflow and timing results below come from the accepted H11 archives. The utility ratings come from H13. The H12 aggregate scoring tables and evaluator-verified study examples are still needed for the exposure and required-detail conclusions.
+Draft for H14. Rohan leads this analysis with Amir. Amir confirmed that he and Rohan handled the scoring work and that Rohan has the verification evidence. The workflow and timing results below come from the accepted H11 archives. The utility ratings come from H13. The H12 aggregate scoring tables and evaluator-verified study examples are still needed for the exposure and required-detail conclusions.
 
 ## Preview availability and review burden
 
@@ -53,7 +53,7 @@ For the report, use evaluator-verified fictional exhibits. Retain the underlying
 
 ## Evidence needed for the privacy and required-detail conclusions
 
-Amerta's accepted H12 aggregate exports are needed for the exposed REDACT spans and damaged required safe spans, per-category counts, and each configuration's full-split failure bounds. Use `metrics.csv` and `paired.csv` plus the paired family-bootstrap interval summary. Report raw numerators and denominators on the 109 common valid prompts, then each configuration's valid-preview results and the full-split bounds. The bounds assign zero affected spans or all relevant spans on failed attempts while keeping the same full-test denominator. They quantify how conclusions could change with missing outcomes. [Evaluation protocol](evaluation-protocol.md#scoring-and-failure-accounting)
+Use the accepted H12 aggregate exports from Amir and Rohan's scoring work for the exposed REDACT spans and damaged required safe spans, per-category counts, and each configuration's full-split failure bounds. The `metrics.csv` and `paired.csv` exports contain the counts, bounds, and paired family-bootstrap intervals. Report raw numerators and denominators on the 109 common valid prompts, then each configuration's valid-preview results and the full-split bounds. The bounds assign zero affected spans or all relevant spans on failed attempts while keeping the same full-test denominator. They quantify how conclusions could change with missing outcomes. [Evaluation protocol](evaluation-protocol.md#scoring-and-failure-accounting)
 
 Use the paired intervals and their evaluable draw counts to describe uncertainty. Small category denominators and the four descriptive stratum slices can make apparent differences unstable. The short English fictional prompts, five categories, one machine, validation failures, and H13 rating procedure limit what can generalize beyond this study. [Evaluation protocol](evaluation-protocol.md#scoring-and-failure-accounting) · [Technical report template](technical-report-template.md#reproduction-and-limitations)
 

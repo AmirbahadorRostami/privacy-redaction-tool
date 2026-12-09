@@ -274,6 +274,14 @@ The smoke command prints the fictional original and proposed text, detector and 
 
 Other callers can use `redact.pipeline.make_config(detector_id, policy)` with `redact.pipeline.analyze(text, policy, config, detector_id=detector_id, input_revision=revision, runtime=runtime)`. The latter returns the shared `Detection` and `Preview` records, including the removed original positions for scoring. Pass a pinned local runtime for the selected model and reuse it for serial requests. The shared entry point enforces the scanner's 1,200-character limit across all three detectors. Model runtimes also enforce their own token budgets.
 
+### Reproduce the frozen comparison and prepare the hand-in
+
+Use the [offline reproduction guide](docs/reproduction-guide.md) to prepare the
+frozen checkout, verify the accepted archives and replay the H15 subset on the
+study Mac. The guide includes the asset manifest and attribution. Use the
+[technical report template](docs/technical-report-template.md) and
+[demonstration checklist](docs/demonstration-checklist.md) for the submission.
+
 ### Batch evaluation and timing
 
 The [batch run guide](runs/README.md) covers input-only evaluation, serial timing,

@@ -23,7 +23,9 @@ Use H14 to select representative scanner misses, wrong actions, partial masking,
 
 ## Reproduction and limitations
 
-Summarize the H15 replay operator, input and archive hashes, backend, exact span and count matches, and differences. Discuss synthetic inputs, short English prompts, one machine, limited information types, sample sizes, output failures and the utility-review deviation. Include the [fine-tuning NO-GO](stretch-decision-manifest.json).
+Report that the four-prompt H15 replay matched the original detector outputs on all 12 attempts and reproduced all 12 H12 scoring rows across the 25 compared fields. Ten attempts had valid previews, and the two Qwen `INVALID_RESPONSE` attempts retained blank exposure and damage scores. Include the replay input and archive hashes, hardware and backend. Amir operated both H11 and H15. The replay ran on an Apple M5, and H15 did not compare timing or memory. [Recorded H15 result](reproduction-guide.md#recorded-h15-result)
+
+Discuss short fictional English prompts, the five information types, sample sizes, failures and the utility-review deviation. Describe the warm timing results in the context of the original M2 Max. Include the [fine-tuning NO-GO](stretch-decision-manifest.json).
 
 ## Conclusion and attachments
 

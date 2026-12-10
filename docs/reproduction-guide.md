@@ -121,6 +121,12 @@ uv run --locked --offline --no-sync python -m redact.cli report \
 
 Set `replay_archive` and `replay_inputs` to the absolute paths of the read-only replay archive and its matching input export. Set `subset_annotations` to the approved four-example adjudicated bundle and `report_dir` to an unused absolute path, both in restricted evaluation storage. Keep the resulting per-prompt scores there. The full-study bootstrap and timing estimates come from H12.
 
+## Recorded H15 result
+
+Amir replayed the four frozen prompts on an Apple M5. All 12 detector attempts matched the accepted H11 archive on findings, status, error code, rendering, removed positions and pending reviews. Amir also operated the H11 run. The Apple M2 Max was the hardware for the original study, and H15 did not compare timing or memory.
+
+On December 9, 2026, the scoring follow-up verified the saved M5 archive and the accepted H07 label fingerprint against the H10 record. It ran the frozen scorer on only the four replayed examples. All 12 rows matched the H12 reference across 25 fields, including the sensitive-span and required-detail denominators, exposure and damage counts, review counts, and error codes. The comparison excluded `run_id`, which identifies the archive. Both Qwen `INVALID_RESPONSE` rows matched, with exposure and damage scores blank in both reports. The four-prompt comparison supports cross-machine reproduction on this subset. [H15 task activity](project-backlog.md#h15--offline-frozen-subset-reproduction)
+
 ## Artifact manifest
 
 | Artifact | Identity and location |

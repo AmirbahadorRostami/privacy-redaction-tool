@@ -278,7 +278,8 @@ Other callers can use `redact.pipeline.make_config(detector_id, policy)` with `r
 
 Use the [offline reproduction guide](docs/reproduction-guide.md) to prepare the
 frozen checkout, verify the accepted archives and replay the H15 subset on the
-study Mac. The guide includes the asset manifest and attribution. Use the
+study Mac. The guide includes the asset manifest, attribution and the
+[completed H15 scoring comparison](docs/reproduction-guide.md#recorded-h15-result). Use the
 [technical report template](docs/technical-report-template.md) and
 [demonstration checklist](docs/demonstration-checklist.md) for the submission.
 

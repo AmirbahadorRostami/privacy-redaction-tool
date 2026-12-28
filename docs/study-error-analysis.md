@@ -56,7 +56,7 @@ Rules and base Laya produced a valid preview for all 200 attempts each. Rules re
 
 READY is the automatic export-eligible state for an unchanged preview. Errors and unresolved reviews blocked automatic export in 170/200 Rules attempts, 4/200 base Laya attempts, and 109/200 Qwen attempts. Qwen's 18 reviews represent 9% of attempted prompts and 16.5% of valid previews. Its 91 errors were all `INVALID_RESPONSE`. [Frozen archive handoff](reproduction-guide.md#artifact-manifest) · [Preview and export rules](high-level-design.md#contracts-and-state-transitions)
 
-The common valid-preview set covered 109/200 prompts (54.5%). Its composition follows Qwen's coverage because the other two configurations produced a valid preview for every prompt. Coverage differed across the equally sized strata. In particular, the harmless-lookalike stratum contributed 37 common prompts and the formatting/embedded-instruction stratum contributed 23. Treat stratum comparisons as descriptive. [Benchmark allocation](benchmark-allocation.md) · [Scoring sign-off](project-backlog.md#h12--prediction-archive-acceptance-and-scoring-validation)
+The common valid-preview set covered 109/200 prompts (54.5%). Its composition follows Qwen's coverage because the other two configurations produced a valid preview for every prompt. Coverage differed across the equally sized strata. In particular, the harmless-lookalike stratum contributed 37 common prompts and the formatting/embedded-instruction stratum contributed 23. Treat stratum comparisons as descriptive. [Benchmark allocation](benchmark-allocation.md) · [Scoring sign-off](core-project-backlog.md#h12--prediction-archive-acceptance-and-scoring-validation)
 
 | Frozen stratum | Common valid / scheduled prompts | Qwen validation errors |
 | --- | ---: | ---: |
@@ -67,7 +67,7 @@ The common valid-preview set covered 109/200 prompts (54.5%). Its composition fo
 
 ## Warm latency on the study Mac
 
-Rules had the shortest observed warm latency. On valid timed attempts, the median was 0.26 ms for Rules, 1.18 s for base Laya, and 2.18 s for Qwen. Qwen's p95 was 7.39 s across 102 valid measured attempts. Its other 78 attempts ended in validation errors. The valid-attempt latency comparison therefore covers different sets of repetitions. The accepted timing run used AC power, and the original mixed-power archive was retained separately. [Timing protocol](evaluation-protocol.md#timing) · [H11 power and archive evidence](project-backlog.md#h11--frozen-core-study)
+Rules had the shortest observed warm latency. On valid timed attempts, the median was 0.26 ms for Rules, 1.18 s for base Laya, and 2.18 s for Qwen. Qwen's p95 was 7.39 s across 102 valid measured attempts. Its other 78 attempts ended in validation errors. The valid-attempt latency comparison therefore covers different sets of repetitions. The accepted timing run used AC power, and the original mixed-power archive was retained separately. [Timing protocol](evaluation-protocol.md#timing) · [H11 power and archive evidence](core-project-backlog.md#h11--frozen-core-study)
 
 | Configuration | Valid measured / attempts | Median (ms) | p95 (ms) | Initial load (ms) | Peak observed worker RSS (bytes) | Validation failures | Timeouts |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

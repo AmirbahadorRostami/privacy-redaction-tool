@@ -1,7 +1,7 @@
 # A01 project scaffold implementation plan
 
 **Goal:** Supply the arm64 Python 3.11 foundation from A01 without implementing A02–A17.
-**Spec:** [Backlog](../project-backlog.md), [design](../high-level-design.md), [implementation plan](../implementation-plan.md).
+**Spec:** [Backlog](../core-project-backlog.md), [design](../high-level-design.md), [implementation plan](../implementation-plan.md).
 **Execution:** The user authorized A01 on November 11, 2026; implement inline and obtain a fresh independent reviewer before human handoff.
 
 ## Constraints and interfaces

@@ -8,7 +8,7 @@
 
 **Tech stack:** arm64 Python 3.11, standard-library adapter, pytest, locally installed laya 0.4.31/eager/MPS (explicit CPU also permitted).
 
-**Spec:** [A07 acceptance and activity](../project-backlog.md#a07--base-laya-adapter), [approved HLD](../high-level-design.md), [runtime handoff](../runtime-study-handoff.md). The user's instruction to start A07 authorizes executing the existing approved design; no new product decision or architecture is proposed.
+**Spec:** [A07 acceptance and activity](../core-project-backlog.md#a07--base-laya-adapter), [approved HLD](../high-level-design.md), [runtime handoff](../runtime-study-handoff.md). The user's instruction to start A07 authorizes executing the existing approved design; no new product decision or architecture is proposed.
 
 ## Global constraints
 

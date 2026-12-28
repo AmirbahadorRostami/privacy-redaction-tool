@@ -2,6 +2,8 @@
 
 Research date: November 8, 2026. This note supports the revised proposal. Recommendations below are project design choices; published dataset facts are linked to their sources. Dataset cards and visible sample rows were inspected. Full datasets have not been downloaded, audited or used for training.
 
+**Follow-up scope.** This research note records the original proposal. The [source audit](nemotron-source-audit.md) and [benchmark allocation](benchmark-allocation.md) document subsequent work. The [November decision](stretch-decision-manifest.json) was NO-GO for the core comparison. Use the [current plan](implementation-plan.md#feasibility-decision) for the separate Laya pilot and training decision. The data conversion and isolation guidance below still applies.
+
 ## Recommendation
 
 Use **NVIDIA Nemotron-PII as the first training-data candidate**, with **Gretel PII Masking English v1 as a fallback**. Retain a small, independently reviewed benchmark tailored to the project's privacy policy. Public annotations can reduce passage creation and identifier-location work, but they do not provide all the decisions required by this project.

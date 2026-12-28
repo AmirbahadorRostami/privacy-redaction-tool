@@ -8,6 +8,12 @@ Follow [AGENTS.md](../AGENTS.md) for task ownership, isolated worktrees and bran
 
 States: TODO, IN_PROGRESS, BLOCKED, AGENT_REVIEW, CHANGES_REQUESTED, HUMAN_REVIEW, MERGED, CLEANUP_PENDING, DONE. Keep implementation and review readiness separate from merged completion. A status-only closeout PR records facts learned after merge without starting a recursive closeout task. Chat-attached local worktrees and their checked-out branches may remain after DONE.
 
+## Follow-up planning
+
+| State | ID | Task | Acceptance evidence |
+| --- | --- | --- | --- |
+| IN_PROGRESS | **L00** | Plan privacy-specific Laya | Preserve the merged backlog, keep H16 visible, align design and delivery tasks, verify references and leave the frozen study intact. |
+
 ## Repository setup
 
 | State | ID | Task | Acceptance evidence |
@@ -1270,3 +1276,9 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 - Documentation verification passed `git diff --check`, five local link and anchor checks, ignore checks and `uv --no-cache lock --check --offline`. The full suite passed 613 tests with zero skips on arm64 CPython 3.11.15 after `uv sync --locked --offline --no-install-project --extra ui --extra dataset` in an isolated environment and `python -B -m pytest -q -rs -p no:cacheprovider` against the PR checkout. RED/GREEN is inapplicable for this documentation-only change. No model replay or H12 full-study recalculation was needed for this PR. Independent reviewer and reviewed commit are pending. Next action: review the documentation and evidence, then hand the PR to a human.
 
 - 2026-12-09T20:36:14-05:00 (America/Toronto). H15 scoring documentation follow-up: HUMAN_REVIEW. Codex (`/root/h15_reviewer`) independently reviewed `d2fca53dcf64816fcbbab56c86e729e6295e1b3d` against `ad4e768efa2c48f8d9e668f0b319600b060d9ec6` on `review/h15-d2fca53` in `/Users/amirbahadorrostami/.codex/worktrees/h15-scoring-review-d2fca53/privacy-redaction-tool`. The [commit-bound agent review](https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/73#pullrequestreview-6272323212) has no outstanding requests. The reviewer independently confirmed the four frozen selections, all 12 H11 output matches, all 12 score-row matches across the 25 compared fields, both Qwen failure rows and their blank scores, and the saved artifact digests, permissions and frozen scorer source and lockfile. Documentation scope, links and anchors, ignore rules, whitespace, and `uv --no-cache lock --check --offline` passed. The reviewer ran `python -B -m pytest -q -rs -p no:cacheprovider` with the locked UI and dataset extras on arm64 CPython 3.11.15 and saw 613 tests pass with zero skips. The review used saved artifacts and kept the labels closed. Next action: human final review and merge of PR #73.
+
+### L00 — Laya follow-up planning
+
+- 2026-12-28T16:48:05-05:00 · IN_PROGRESS · Codex (`/root`), assigned by the project owner. Branch `chore/l00-laya-planning`, worktree `/Users/amirbahadorrostami/Desktop/privacy-redaction-tool/.worktrees/l00-laya-planning`, base `dc99420177e023d04731a17dc4885aaf0e12a065`.
+- Preserve the core backlog, plan the privacy-specific Laya experiment and update design, implementation and historical references. A07, H06 and H10–H15 are recorded as DONE. HS03 remains NO-GO for the core study. No model runs or human approvals are part of L00.
+- Checked `git fetch origin`, clean status, branches and open PRs. H16 has a separate owner and draft PR #74. Next, publish a draft and verify the archive, links, task dependencies and full suite. PR URL, independent reviewer, reviewed revision, findings, merge and cleanup pending.

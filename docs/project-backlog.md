@@ -113,7 +113,7 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 
 ### DEV02 — Main approvals
 
-- HUMAN_REVIEW · Codex coordinator · 2026-12-28T17:16:06-05:00. Claimed at 17:13 Toronto time.
+- DONE · Codex coordinator · 2026-12-28T17:17:29-05:00. Claimed at 17:13 Toronto time, reviewed at 17:16:06 and merged at 17:16:44.
 - Branch `chore/dev02-main-approvals` in `/Users/amirbahadorrostami/Desktop/privacy-redaction-tool/.worktrees/dev02-main-approvals` from `dc99420177e023d04731a17dc4885aaf0e12a065`. [PR #76](https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/76).
 - Owner-only review for all paths, including the owner list. Depends on the main branch ruleset and a human merge. No application changes.
 - The owner confirmed the scope after the initial approval block. GitHub's ruleset 29234916 now gives only the owner account a PR-only exception on any PR into main. Direct pushes remain blocked. One approval and code owner review are required for others. Reviewable changes clear approvals. The owner list took effect at merge.

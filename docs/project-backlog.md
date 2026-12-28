@@ -13,6 +13,7 @@ States: TODO, IN_PROGRESS, BLOCKED, AGENT_REVIEW, CHANGES_REQUESTED, HUMAN_REVIE
 | State | ID | Task | Acceptance evidence |
 | --- | --- | --- | --- |
 | DONE | **DEV01** | **Prepare the repository for agent development.** Coordinator | Unnumbered document names and valid references; repository-wide agent instructions; ignore rules and PR template; task states and activity records; an independently reviewed PR awaiting human merge. |
+| HUMAN_REVIEW | **DEV02** | **Require designated approval for main.** Coordinator | All paths require the selected owner. Only the repository owner may merge through a PR without a second reviewer. Verify the active rule and ownership file. |
 
 ## Team and handoffs
 
@@ -109,6 +110,17 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 
 
 ## Task activity
+
+### DEV02 — Main approvals
+
+- HUMAN_REVIEW · Codex coordinator · 2026-12-28T17:16:06-05:00. Claimed at 17:13 Toronto time.
+- Branch `chore/dev02-main-approvals` in `/Users/amirbahadorrostami/Desktop/privacy-redaction-tool/.worktrees/dev02-main-approvals` from `dc99420177e023d04731a17dc4885aaf0e12a065`. [PR #76](https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/76).
+- Owner-only review for all paths, including the owner list. Depends on the main branch ruleset and a human merge. No application changes.
+- The owner confirmed the scope after the initial approval block. GitHub's ruleset 29234916 now gives only the owner account a PR-only exception on any PR into main. Direct pushes remain blocked. One approval and code owner review are required for others. Reviewable changes clear approvals. The owner list takes effect when this PR merges.
+- Configuration only. RED does not apply. At `dfaf158b178213f8679abde13e84ed98c6144c44`, GitHub's `codeowners/errors` endpoint returned no errors. Checked `gh api` for the active ruleset, main rules and collaborator roles. Verified the only owner is the repository admin. `git diff --check` clean. `uv run --locked pytest -q` passed 604 with 9 skipped after allowing cache access. No model run required.
+- Base still current. `git merge-tree` predicts a backlog conflict with unmerged #75. Preserve this record when reconciling the archive. No changes to other tasks.
+- Independent reviewer `/root/dev02_review` on `review/dev02-81ed8fd` in `/Users/amirbahadorrostami/Desktop/privacy-redaction-tool/.worktrees/dev02-review-81ed8fd` reviewed `81ed8fd1e6358eec29282276428da7df9c9d3ce9` with [no outstanding requests](https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/76#issuecomment-8166053306). `git diff --check origin/main HEAD` passed. `gh api` confirmed active main rules and sole user PR-only exception, roles and zero CODEOWNERS errors. `uv run --locked pytest -q -rs` passed 604 with 9 Streamlit skips. `uv run --locked --offline --extra ui pytest -q -rs` passed 613. Verified settings without attempting a merge or direct push. Ownership applies after merge.
+- Author reran `uv run --locked --extra ui pytest -q` with all 613 passing. The owner reviewed #76 and authorized its merge with the PR-only exception after independent review. Next, confirm the bookkeeping diff, merge #76 and verify main before cleanup.
 
 ### DEV01 — Repository development setup
 

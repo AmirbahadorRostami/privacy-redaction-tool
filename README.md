@@ -4,6 +4,8 @@ A local Python tool for comparing three privacy detectors while preserving usefu
 
 The next phase is a [privacy-specific Laya experiment](docs/high-level-design.md#privacy-specific-laya). It will compare the same checkpoint before and after training on scanner candidates. The [three-detector study](docs/study-error-analysis.md) stays frozen. Trained checkpoints are planned for offline comparison only.
 
+**For instructors** · [Run the local demo](docs/instructor-quickstart.md) from a clean checkout, compare all three detectors and verify the downloaded text. You can try Rules before downloading any models.
+
 ## Project documents
 
 - [Proposal](docs/proposal.docx): research question, scope, and deliverables.

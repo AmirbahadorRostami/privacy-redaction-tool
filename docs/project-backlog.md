@@ -13,7 +13,7 @@ States: TODO, IN_PROGRESS, BLOCKED, AGENT_REVIEW, CHANGES_REQUESTED, HUMAN_REVIE
 | State | ID | Task | Acceptance evidence |
 | --- | --- | --- | --- |
 | DONE | **DEV01** | **Prepare the repository for agent development.** Coordinator | Unnumbered document names and valid references; repository-wide agent instructions; ignore rules and PR template; task states and activity records; an independently reviewed PR awaiting human merge. |
-| IN_PROGRESS | **DEV02** | **Require designated approval for main.** Coordinator | All paths require the selected owner. Only the repository owner may merge through a PR without a second reviewer. Verify the active rule and ownership file. |
+| AGENT_REVIEW | **DEV02** | **Require designated approval for main.** Coordinator | All paths require the selected owner. Only the repository owner may merge through a PR without a second reviewer. Verify the active rule and ownership file. |
 
 ## Team and handoffs
 
@@ -113,11 +113,13 @@ Pre-gate tasks prepare evidence for November 17 when the core schedule permits. 
 
 ### DEV02 — Main approvals
 
-- IN_PROGRESS · Codex coordinator · 2026-12-28T17:13:02-05:00.
-- Branch `chore/dev02-main-approvals` in `/Users/amirbahadorrostami/Desktop/privacy-redaction-tool/.worktrees/dev02-main-approvals` from `dc99420177e023d04731a17dc4885aaf0e12a065`. Draft PR pending.
+- AGENT_REVIEW · Codex coordinator · 2026-12-28T17:14:18-05:00. Claimed at 17:13 Toronto time.
+- Branch `chore/dev02-main-approvals` in `/Users/amirbahadorrostami/Desktop/privacy-redaction-tool/.worktrees/dev02-main-approvals` from `dc99420177e023d04731a17dc4885aaf0e12a065`. [PR #76](https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/76).
 - Owner-only review for all paths, including the owner list. Depends on the main branch ruleset and a human merge. No application changes.
-- Checked the open assignments, current main, ruleset and roles. Main has no CODEOWNERS file. The owner is the sole admin. The initial ruleset update was blocked pending confirmation of the exception scope.
-- Next, validate ownership and server settings. Independent reviewer and reviewed revision pending. No review findings yet. Merge and cleanup pending.
+- The owner confirmed the scope after the initial approval block. GitHub's ruleset 29234916 now gives only the owner account a PR-only exception on any PR into main. Direct pushes remain blocked. One approval and code owner review are required for others. Reviewable changes clear approvals. The owner list takes effect when this PR merges.
+- Configuration only. RED does not apply. At `dfaf158b178213f8679abde13e84ed98c6144c44`, GitHub's `codeowners/errors` endpoint returned no errors. Checked `gh api` for the active ruleset, main rules and collaborator roles. Verified the only owner is the repository admin. `git diff --check` clean. `uv run --locked pytest -q` passed 604 with 9 skipped after allowing cache access. No model run required.
+- Base still current. `git merge-tree` predicts a backlog conflict with unmerged #75. Preserve this record when reconciling the archive. No changes to other tasks.
+- Next, independent review. Reviewer and reviewed revision pending. No findings yet. Human merge and cleanup pending.
 
 ### DEV01 — Repository development setup
 

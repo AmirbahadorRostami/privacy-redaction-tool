@@ -106,4 +106,4 @@ Actual pinned runtime results and limitations are in the [runtime record](local-
 
 - Laya 0.4.31 package source inspected during A03; [upstream agent API](https://github.com/NandhaKishorM/laya/blob/main/laya/agent.py). Runtime compatibility still requires the pinned package and real checkpoint in H04.
 - [llama-cpp-python local loading and JSON Schema mode](https://llama-cpp-python.readthedocs.io/en/latest/).
-- [Approved privacy policy](privacy-policy.md), [shared contracts](shared-contracts.md), [task backlog](project-backlog.md).
+- [Approved privacy policy](privacy-policy.md), [shared contracts](shared-contracts.md), [task backlog](core-project-backlog.md).

@@ -1,6 +1,6 @@
 # Local runtime feasibility verification
 
-This H04 record covers the real pinned runtimes on November 17, 2026. It accompanies the [manual setup](../README.md#manual-local-model-setup), [probe procedure](smoke-probes.md), and [curated summary](../runs/archive/local-runtime-feasibility/summary.json). Amir merged [PR #17](https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/17) on November 18; integrated verification and cleanup are tracked in the [H04 backlog](project-backlog.md#h04--local-model-setup-and-runtime-verification). See the [runtime/study handoff](runtime-study-handoff.md) for the retained architecture, report boundaries and remaining tasks. These are development probes, not a detector-accuracy comparison or a frozen experiment.
+This H04 record covers the real pinned runtimes on November 17, 2026. It accompanies the [manual setup](../README.md#manual-local-model-setup), [probe procedure](smoke-probes.md), and [curated summary](../runs/archive/local-runtime-feasibility/summary.json). Amir merged [PR #17](https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/17) on November 18; integrated verification and cleanup are tracked in the [H04 backlog](core-project-backlog.md#h04--local-model-setup-and-runtime-verification). See the [runtime/study handoff](runtime-study-handoff.md) for the retained architecture, report boundaries and remaining tasks. These are development probes, not a detector-accuracy comparison or a frozen experiment.
 
 ## Environment and provenance
 

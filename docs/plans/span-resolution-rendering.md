@@ -8,7 +8,7 @@
 
 **Tech stack:** Python 3.11, frozen dataclasses, pytest; no model/UI dependencies.
 
-**Spec:** [Approved high-level design](../high-level-design.md#contracts-and-state-transitions), [A09 backlog](../project-backlog.md), [shared contracts](../shared-contracts.md). The user's instruction to start A09 authorizes implementing this existing design.
+**Spec:** [Approved high-level design](../high-level-design.md#contracts-and-state-transitions), [A09 backlog](../core-project-backlog.md), [shared contracts](../shared-contracts.md). The user's instruction to start A09 authorizes implementing this existing design.
 
 ## Global constraints
 

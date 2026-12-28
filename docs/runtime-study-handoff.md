@@ -1,6 +1,6 @@
 # Runtime findings and study handoff
 
-This document consolidates H04 decisions after Amir merged [PR #17](https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/17) on November 18, 2026. The [runtime verification record](local-runtime-verification.md) and its linked curated summaries remain the detailed evidence source. The [backlog](project-backlog.md#h04--local-model-setup-and-runtime-verification) records integrated verification and actual cleanup. These are fictional development probes, not held-out quality results or a frozen experiment.
+This document consolidates H04 decisions after Amir merged [PR #17](https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/17) on November 18, 2026. The [runtime verification record](local-runtime-verification.md) and its linked curated summaries remain the detailed evidence source. The [backlog](core-project-backlog.md#h04--local-model-setup-and-runtime-verification) records integrated verification and actual cleanup. These are fictional development probes, not held-out quality results or a frozen experiment.
 
 ## Retained architecture and scope
 

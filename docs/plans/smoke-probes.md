@@ -6,7 +6,7 @@
 
 **Architecture:** standard-library fixture validation and payload builders; separate lazy-import runtime boundary; a standalone probe CLI with explicit local asset and human label-approval prerequisites. Probes capture real raw response shape, token diagnostics and timings without pretending to implement scanner/adapters or the batch evaluator.
 
-**Spec:** ../project-backlog.md (A03/H04), ../high-level-design.md, ../privacy-policy.md.
+**Spec:** ../core-project-backlog.md (A03/H04), ../high-level-design.md, ../privacy-policy.md.
 
 ## Global constraints
 

@@ -125,18 +125,18 @@ Set `replay_archive` and `replay_inputs` to the absolute paths of the read-only 
 
 Amir replayed the four frozen prompts on an Apple M5. All 12 detector attempts matched the accepted H11 archive on findings, status, error code, rendering, removed positions and pending reviews. Amir also operated the H11 run. The Apple M2 Max was the hardware for the original study, and H15 did not compare timing or memory.
 
-On December 9, 2026, the scoring follow-up verified the saved M5 archive and the accepted H07 label fingerprint against the H10 record. It ran the frozen scorer on only the four replayed examples. All 12 rows matched the H12 reference across 25 fields, including the sensitive-span and required-detail denominators, exposure and damage counts, review counts, and error codes. The comparison excluded `run_id`, which identifies the archive. Both Qwen `INVALID_RESPONSE` rows matched, with exposure and damage scores blank in both reports. The four-prompt comparison supports cross-machine reproduction on this subset. [H15 task activity](project-backlog.md#h15--offline-frozen-subset-reproduction)
+On December 9, 2026, the scoring follow-up verified the saved M5 archive and the accepted H07 label fingerprint against the H10 record. It ran the frozen scorer on only the four replayed examples. All 12 rows matched the H12 reference across 25 fields, including the sensitive-span and required-detail denominators, exposure and damage counts, review counts, and error codes. The comparison excluded `run_id`, which identifies the archive. Both Qwen `INVALID_RESPONSE` rows matched, with exposure and damage scores blank in both reports. The four-prompt comparison supports cross-machine reproduction on this subset. [H15 task activity](core-project-backlog.md#h15--offline-frozen-subset-reproduction)
 
 ## Artifact manifest
 
 | Artifact | Identity and location |
 | --- | --- |
 | Frozen code, policy, scanner, settings and splits | [H10 freeze manifest](experiment-freeze.md), with the original machine-local bundle in `data/local/h10/`. |
-| Benchmark and annotations | [H05 allocation and input digests](benchmark-allocation.md), [annotation guide](../data/README.md#prepare-and-export-annotations), and [H07 custody record](project-backlog.md#h07--independent-benchmark-annotation-and-adjudication). The 100 development and 200 test prompts have separate input-only exports. The evaluation team controls original and adjudicated annotations. |
+| Benchmark and annotations | [H05 allocation and input digests](benchmark-allocation.md), [annotation guide](../data/README.md#prepare-and-export-annotations), and [H07 custody record](core-project-backlog.md#h07--independent-benchmark-annotation-and-adjudication). The 100 development and 200 test prompts have separate input-only exports. The evaluation team controls original and adjudicated annotations. |
 | Accepted quality | `runs/h11-20261208.c2PRx9EE/h11-20261208.c2PRx9EE-quality/`, 600 attempts. Attempts SHA-256 `7f75a1cdee9305d45470eb54b446c92adc42696e07e26dad822b3995ccdbc889`. |
 | Accepted AC-only timing | `runs/h11-timing-ac-20261208.hPMcVINM/h11-timing-ac-20261208.hPMcVINM-timing/`, 540 attempts. Attempts SHA-256 `0df9d6e7cb642aa42f0ec12bd994a07840c5c879131a31f5c3e443b07b6012b2`. |
-| Timing deviation evidence | `runs/h11-20261208.c2PRx9EE/h11-20261208.c2PRx9EE-timing/`. The original mixed-power run is retained for provenance. [H11 archive record](project-backlog.md#h11--frozen-core-study) |
-| Scoring and aggregate tables | H12 outputs in the evaluation workspace. The custodian can regenerate them with [the reporting command](../runs/README.md#report-a-verified-run) and the accepted quality and AC-only timing archives. [H12 sign-off](project-backlog.md#h12--prediction-archive-acceptance-and-scoring-validation) |
+| Timing deviation evidence | `runs/h11-20261208.c2PRx9EE/h11-20261208.c2PRx9EE-timing/`. The original mixed-power run is retained for provenance. [H11 archive record](core-project-backlog.md#h11--frozen-core-study) |
+| Scoring and aggregate tables | H12 outputs in the evaluation workspace. The custodian can regenerate them with [the reporting command](../runs/README.md#report-a-verified-run) and the accepted quality and AC-only timing archives. [H12 sign-off](core-project-backlog.md#h12--prediction-archive-acceptance-and-scoring-validation) |
 | Utility evidence | [H13 aggregate results](utility-review-results.md). The ratings, packet, decode key and rendered previews remain in owner-only study storage. |
 
 ### Data and model attribution

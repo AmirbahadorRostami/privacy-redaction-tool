@@ -18,7 +18,7 @@ The frozen study revision is `cd796bdbd797ede69e214377721d1cffcffd4cc6`, the Dec
 | [Evaluation protocol](evaluation-protocol.md) | H08, integrated at `4922bb615dcb99569657e8fa5441ea3dc68e3999` | `5a61c9ee0ea2d1a8c77a8ccf0e8f38d54010b09e80ad83bc8a9a27aa5db16bad` |
 | Frozen batch configuration | Study Mac, file `data/local/h10/batch-config.json` | `826eac9644d36dc4d8c3c5140971bf0fc1006e67bc928c8f57c4bbc8bed2da46` |
 
-The [H05 allocation](benchmark-allocation.md) supplies the input-only exports. The [H08 closeout](project-backlog.md#h08--evaluation-protocol-and-subsets) records Amerta's protocol sign-off as reported on December 2 and the team's December 7 confirmation that held-out outputs had yet to be inspected. The original H08 approval timestamp is unavailable. The H10 preflight regenerated both ordered subsets from the approved input-only export and matched the archived bytes.
+The [H05 allocation](benchmark-allocation.md) supplies the input-only exports. The [H08 closeout](core-project-backlog.md#h08--evaluation-protocol-and-subsets) records Amerta's protocol sign-off as reported on December 2 and the team's December 7 confirmation that held-out outputs had yet to be inspected. The original H08 approval timestamp is unavailable. The H10 preflight regenerated both ordered subsets from the approved input-only export and matched the archived bytes.
 
 ## Detectors and operating settings
 

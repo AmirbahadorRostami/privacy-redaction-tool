@@ -5,7 +5,7 @@
 **Goal:** Discover bounded, inspectable candidates and classify each occurrence under approved policy v1.0 without models.
 **Architecture:** A standard-library scanner returns immutable candidates using exact source coordinates. A rules adapter consumes the same scanner for future Laya reuse and produces A02 Detection/Finding records; ambiguous cues return REVIEW, technical failures return ERROR.
 **Tech Stack:** arm64 Python 3.11, standard library, pytest; locked environment.
-**Spec:** docs/high-level-design.md (Rules only), docs/privacy-policy.md, A06 in docs/project-backlog.md.
+**Spec:** docs/high-level-design.md (Rules only), docs/privacy-policy.md, A06 in docs/core-project-backlog.md.
 
 ## Global constraints
 - Five categories: PERSON, EMAIL, PHONE, HOME_ADDRESS, DOB. Actions: REDACT, KEEP, REVIEW.
@@ -39,7 +39,7 @@
 - [x] Run targeted and complete locked suite; record RED/GREEN evidence and commit.
 
 ### Task 3: Consumer documentation and independent verification
-**Files:** docs/scanner-rules.md, README.md, docs/project-backlog.md; tests for model-free fresh-process execution.
+**Files:** docs/scanner-rules.md, README.md, docs/core-project-backlog.md; tests for model-free fresh-process execution.
 **Interfaces:** Document public APIs, revision pins, support/limitations and safe consumer validation. A07 reuses scan(); A09 owns rendering, A12 export.
 - [x] Prove fresh subprocess execution with absent model assets and runtime imports blocked, using fictional input without reading labels or writing prompt data.
 - [x] Run full locked suite, offline lock consistency, whitespace, documentation link checks and model-free example.

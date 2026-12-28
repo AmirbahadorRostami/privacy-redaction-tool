@@ -2,12 +2,15 @@
 
 A local Python tool for comparing three privacy detectors while preserving useful prompt details: deterministic rules, a Laya decision model, and Qwen3-4B. The repository supplies the Python foundation, shared validated records, a versioned policy loader, a deterministic scanner/rules baseline and shared automatic preview rendering. The [base Laya adapter](docs/base-laya-adapter.md) uses shared-scanner candidates. The [Qwen adapter](docs/qwen-adapter.md) discovers passages independently and grounds exact quotations in the original input. Both use pinned local models.
 
+The next phase is a [privacy-specific Laya experiment](docs/high-level-design.md#privacy-specific-laya). It will compare the same checkpoint before and after training on scanner candidates. The [three-detector study](docs/study-error-analysis.md) stays frozen. Trained checkpoints are planned for offline comparison only.
+
 ## Project documents
 
 - [Proposal](docs/proposal.docx): research question, scope, and deliverables.
 - [High-level design](docs/high-level-design.md): detector contracts, privacy controls, rendering, and evaluation.
-- [Implementation plan](docs/implementation-plan.md): milestones, planned package layout, and acceptance checks.
-- [Project backlog](docs/project-backlog.md): task dependencies, ownership, progress, and evidence.
+- [Implementation plan](docs/implementation-plan.md) for data preparation, training, verification and evaluation.
+- [Active backlog](docs/project-backlog.md) for Laya tasks, human decisions and the H16 handoff.
+- [Archived core backlog](docs/core-project-backlog.md) for the original tasks, decisions and evidence.
 - [Privacy policy](docs/privacy-policy.md): detector and annotation rules, version 1.0 approved by Rohan and Amir and merged in PR #5.
 - [Dataset research](docs/dataset-research.md): source selection, annotations, split integrity, and optional training.
 
@@ -206,7 +209,7 @@ Commit `pyproject.toml` and `uv.lock` together after intentional changes. To upd
 - `data/` and `data/training/`: documented benchmark and optional training boundaries.
 - `runs/`: ignored local run folders; `runs/archive/` allows reviewed synthetic evidence.
 
-See [configuration guidance](config/README.md) for asset revision, license and SHA-256 fields. `config/assets.json` is empty until assets are acquired and verified. Keep large files in ignored `model-assets/` or outside the repository. A01 adds namespaces and directories only; module implementations follow the [repository map](docs/implementation-plan.md#repository-map).
+See [configuration guidance](config/README.md) for asset revision, license and SHA-256 fields. `config/assets.json` is empty until assets are acquired and verified. Keep large files in ignored `model-assets/` or outside the repository. The [repository map](docs/implementation-plan.md#repository-map) identifies existing modules and planned additions.
 
 Keep model weights, real private data, secrets, and local run output outside version control. Reviewed fictional fixtures and curated synthetic evidence belong in Git. `.gitignore` permits intentionally archived synthetic results under `runs/archive/`.
 

@@ -6,6 +6,8 @@ The [proposal](proposal.docx) called privacy fine-tuning a stretch goal. This fo
 
 The [original decision](stretch-decision-manifest.json) remains NO-GO for the [core freeze](experiment-freeze.md). The November dates have passed. Use the evidence below to decide whether the follow-up is feasible and agree on a new run window. The original six-hour pilot and 30-hour scaling limits are the proposed planning budget for this phase. Record any revised budget before work against it begins.
 
+**Human ownership.** Amir owns LH01–LH07, accepts the agent deliverables and makes the feasibility decision. He arranges an independent reviewer for the blind label audit and a second person to reproduce the run. The independent checks remain part of his tasks.
+
 ### What carries forward
 
 | Core milestone | Reuse and limits |
@@ -39,7 +41,7 @@ Paths below are relative to `src/redact/`. The training entry point and follow-u
 
 ### Feasibility decision
 
-**LH03** records a new, dated team decision in a separate follow-up manifest. Link the evidence and name the decision owners. Preserve the HS03 manifest. Proceed to full curation and training only on explicit GO.
+**LH03 · Amir decides whether to scale.** Record his dated GO or NO-GO decision and link the evidence in a separate follow-up manifest. Preserve the HS03 manifest. Proceed to full curation and training only on explicit GO.
 
 | Evidence | Required for GO |
 | --- | --- |

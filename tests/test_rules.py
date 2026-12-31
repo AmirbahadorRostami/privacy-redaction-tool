@@ -76,7 +76,7 @@ def test_detection_identity_origins_and_repeatability():
     assert a.input_revision == 'input-1' and a.config == CONFIG
     assert a.findings == b.findings
     assert [(f.start, f.end) for f in a.findings] == [(14, 30)]
-    assert all('scanner-v1/' in f.origin and 'rules-v1/' in f.origin for f in a.findings)
+    assert all('scanner-v2/' in f.origin and 'rules-v2/' in f.origin for f in a.findings)
 
 
 def test_empty_complete_is_not_an_error():

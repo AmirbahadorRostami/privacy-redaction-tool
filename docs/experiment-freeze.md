@@ -10,7 +10,7 @@ The frozen study revision is `cd796bdbd797ede69e214377721d1cffcffd4cc6`, the Dec
 | --- | --- | --- |
 | Dependency lock | [uv.lock](../uv.lock) | `2eaf5b44c0e0e916b127c653d8d73165d0c19f383650cd6e657f9d307bc6beef` |
 | Shared policy | [privacy-policy-v1.0](../config/privacy-policy-v1.0.json) | `eb04171b42caef2f93ad84af061dbec459962ef80998683fdc93bbd7b4da0d80` |
-| Shared scanner | [scanner-v1 and english-cues-v1](../src/redact/scanner.py), used by Rules and Base Laya | `31e4b14257c07044c9a81dcd5e8ecc12f081e7dd601ec5c1cf6a983686c50827` |
+| Shared scanner | [scanner-v1 and english-cues-v1](https://github.com/AmirbahadorRostami/privacy-redaction-tool/blob/cd796bdbd797ede69e214377721d1cffcffd4cc6/src/redact/scanner.py), used by Rules and Base Laya | `31e4b14257c07044c9a81dcd5e8ecc12f081e7dd601ec5c1cf6a983686c50827` |
 | Development inputs | H05, 100 prompts | `2d75d687c561c919157408b0f60b97f3d5d52ac11d8ab03d9f0ba0a50662333d` |
 | Held-out inputs | H05, 200 prompts from 40 families | `a024185c604400a767de0be6919a6a0baaa6dcbe9006be9f28fba14f07703c6d` |
 | Timing subset | H08, 60 ordered IDs, 15 per stratum | `5ee596855cc9e3b92bbf47944de810aa42f70d99f9ed005bf8718c0f4681b87c` |

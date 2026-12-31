@@ -2,7 +2,7 @@
 
 Can training Laya to choose REDACT, KEEP or REVIEW reduce exposure without losing useful details? In the [core study](study-error-analysis.md), base Laya left **254 of 300 sensitive spans** partly or wholly visible and damaged **3 of 473 required details** across its own valid previews. Compare the same English checkpoint before and after training, with the scanner held fixed.
 
-**Next is LH02.** The exporter and trainer work, so measure the pilot on the study Mac before anyone spends time on labels. L01 can run in parallel. Only the pilot may train before Amir records GO at LH03. The [design](high-level-design.md#privacy-specific-laya) defines the controls and the [implementation plan](implementation-plan.md#privacy-specific-laya-delivery) orders the work.
+**Fine-tuning is on hold.** Amir chose to measure the "redact everything found" rule and fix the scanner first. Both are done in S01 and S02. **Next is Amir's decision** on whether fine-tuning is worth it, using the [scanner-v2 results](scanner-v2-results.md). Do not start LH02 or L01 before then. If work resumes, only the pilot may train before Amir records GO at LH03. The [design](high-level-design.md#privacy-specific-laya) defines the controls and the [implementation plan](implementation-plan.md#privacy-specific-laya-delivery) orders the work.
 
 ## Core handoff
 
@@ -19,7 +19,7 @@ Follow [AGENTS.md](../AGENTS.md) for states, review and merging. Each task's PR 
 
 **Amir owns all seven human tasks (LH01–LH07)** and provides human acceptance for agent work. He makes the GO or NO-GO decision. No second person is required. An agent proposes the audit labels and Amir labels the same decisions before seeing them (LH01). A scripted check from a clean checkout replaces the second-person replay (LH07). Assignments do not imply acceptance.
 
-**Scanner held fixed.** On December 30, 2026 Amir chose to train before improving the scanner. Later scanner changes alter the candidates and may require retraining. See the [scanner limit](high-level-design.md#scanner-limit).
+**Scanner first.** On December 30, 2026 Amir first chose to train before improving the scanner, then reversed that order the same day. The follow-up now uses scanner-v2. Exports and pilot weights made with scanner-v1 cannot be reused, and base Laya must be rerun on scanner-v2 before any paired comparison. See the [scanner limit](high-level-design.md#scanner-limit).
 
 ### Core administration
 
@@ -30,6 +30,13 @@ Follow [AGENTS.md](../AGENTS.md) for states, review and merging. Each task's PR 
 | DONE | **DEV04** | **Shorten the repository rules and agent workflow.** Amir | AGENTS.md keeps every rule that protects the study, personal data and human approval. The PR template, README and backlog agree with it, and earlier task activity is preserved unchanged. [PR #82](https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/82). |
 
 The [archived record](core-project-backlog.md#dev02--main-approvals) ends before the merge. See the [closeout](follow-up-activity-archive.md#dev02--main-approvals) for the verified outcome.
+
+### Scanner
+
+| State | ID | Task and owner | Needs | Acceptance evidence |
+| --- | --- | --- | --- | --- |
+| DONE | **S01** | Measure the "redact everything found" rule · Agent | Accepted development labels | Exposure and needed-detail damage on the 100 development prompts, next to base Laya and Rules, using the shared scoring code. [Results](scanner-v2-results.md). |
+| DONE | **S02** | Fix the scanner's biggest gaps · Agent | S01 | New scanner revision, tests for every added format, before and after counts on development prompts and on source documents not used to write the patterns. Core archives stay readable. [Results](scanner-v2-results.md). |
 
 ### Feasibility
 

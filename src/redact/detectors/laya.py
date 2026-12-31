@@ -9,7 +9,7 @@ from ..policy import Policy
 from ..scanner import Candidate, MAX_INPUT_CHARS, scan
 from ..smoke import laya_payload
 
-LAYA_REVISION = 'laya-base-v1'
+LAYA_REVISION = 'laya-base-v2'
 MAX_LEN = 4096
 HEAD_MAX_LEN = 192
 _POLICY_REVISION = 'eb04171b42caef2f93ad84af061dbec459962ef80998683fdc93bbd7b4da0d80'

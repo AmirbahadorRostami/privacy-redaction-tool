@@ -119,7 +119,7 @@ def edit(path, **changes):
 
 
 @pytest.mark.parametrize("change", [
-    {"policy_revision": "0" * 64}, {"scanner_revision": "scanner-v2"}, {"serializer_revision": "other"},
+    {"policy_revision": "0" * 64}, {"scanner_revision": "scanner-v1"}, {"serializer_revision": "other"},
     {"tokenizer_revision": "0" * 40}, {"laya_version": "0.4.30"}, {"max_len": 512}, {"head_max_len": 64},
     {"examples_sha256": "0" * 64}, {"counts": {"accepted": 3}}, {"counts": {"accepted": 0}},
 ])

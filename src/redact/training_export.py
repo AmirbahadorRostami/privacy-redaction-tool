@@ -2,7 +2,8 @@
 
 Each accepted decision becomes one JSONL line holding the exact inference payload
 and a separate expected action. Every decision, accepted or rejected, has one
-manifest row. The manifest holds identifiers and hashes, never source text.
+manifest row. The manifest copies supplied identifiers, reasons and provenance, and
+holds hashes in place of document text and quotes.
 """
 import argparse
 from collections import Counter
@@ -28,6 +29,11 @@ PROVENANCE_FIELDS = {"source", "source_revision", "source_split", "source_row", 
                      "transformation"}
 
 
+def _identifier(value, field):
+    _label(value, field)
+    _utf8(value, field)
+
+
 def _fields(record, names, field):
     _require(type(record) is dict and set(record) == names, field)
 
@@ -35,13 +41,13 @@ def _fields(record, names, field):
 def _read_groups(groups):
     _require(type(groups) is dict, "groups")
     for group_id, group in groups.items():
-        _label(group_id, "group ID")
+        _identifier(group_id, "group ID")
         _require(type(group) is dict and group.get("status") in ("accepted", "rejected"),
                  "group status")
         rejected = group["status"] == "rejected"
         _fields(group, {"status", "reason"} if rejected else {"status"}, "group fields")
         if rejected:
-            _label(group["reason"], "group reason")
+            _identifier(group["reason"], "group reason")
     return groups
 
 
@@ -58,22 +64,22 @@ def _check_bundle(bundle, policy):
     document_ids, row_ids = set(), set()
     for document in bundle["documents"]:
         _fields(document, DOCUMENT_FIELDS, "document fields")
-        _label(document["document_id"], "document ID")
+        _identifier(document["document_id"], "document ID")
         _require(document["document_id"] not in document_ids, "duplicate document ID")
         document_ids.add(document["document_id"])
-        _label(document["group_id"], "document group")
+        _identifier(document["group_id"], "document group")
         _require(document["group_id"] in groups, "document group")
         _require(type(document["text"]) is str, "document text")
         provenance = document["provenance"]
         _require(type(provenance) is dict and "source" in provenance
                  and set(provenance) <= PROVENANCE_FIELDS, "provenance fields")
         for value in provenance.values():
-            _label(value, "provenance value")
+            _identifier(value, "provenance value")
         _require(type(document["decisions"]) is list, "decisions")
         for decision in document["decisions"]:
             _require(type(decision) is dict, "decision")
             row_id = decision.get("row_id")
-            _label(row_id, "row ID")
+            _identifier(row_id, "row ID")
             _require(row_id not in row_ids, "duplicate row ID")
             row_ids.add(row_id)
     return groups

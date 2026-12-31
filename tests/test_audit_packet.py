@@ -267,4 +267,4 @@ def test_only_the_published_benchmark_exports_are_read(tmp_path, monkeypatch):
 def test_page_ignores_held_keys_and_double_clicks():
     page = render_page(build())
     assert "if(e.repeat||" in page and "if(e.detail<2)choose(action)" in page
-    assert "Date.now()-moved<300" in page
+    assert "performance.now()-moved<300" in page and 'closest?.(".act"))e.preventDefault()' in page

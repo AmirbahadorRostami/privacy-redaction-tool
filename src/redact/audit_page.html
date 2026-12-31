@@ -74,7 +74,7 @@ function load(){
   }catch(e){}
 }
 load();
-let moved=0; // when the page last advanced by itself
+let moved=-1000; // when the page last advanced by itself
 let last=Date.now();
 // Offsets count code points, so split the text the same way.
 rows.forEach(r=>{r.chars=Array.from(r.text)});
@@ -109,10 +109,10 @@ function show(){
 }
 function move(to){state.at=Math.max(0,Math.min(rows.length-1,to));store();show()}
 function choose(action){
-  if(Date.now()-moved<300)return; // a held key or double click must not answer the next one
+  if(performance.now()-moved<300)return; // a held key or double click must not answer the next one
   const id=rows[state.at].row_id;
   state.rows[id]={...state.rows[id],action};
-  moved=Date.now();
+  moved=performance.now();
   state.at<rows.length-1?move(state.at+1):(store(),show());
 }
 $("back").onclick=()=>move(state.at-1);$("next").onclick=()=>move(state.at+1);
@@ -121,6 +121,7 @@ $("skip").onclick=()=>{
 };
 $("note").addEventListener("input",e=>{const id=rows[state.at].row_id;state.rows[id]={...state.rows[id],note:e.target.value};store()});
 document.addEventListener("keydown",e=>{
+  if(e.repeat&&e.target.closest?.(".act"))e.preventDefault(); // a held Enter would click again
   if(e.repeat||e.target===$("note")||e.metaKey||e.ctrlKey||e.altKey)return;
   const c=choices["123".indexOf(e.key)];
   if(c&&e.key.length===1){e.preventDefault();choose(c[0])}

@@ -60,6 +60,18 @@ def detect(text, policy, config, *, input_revision, runtime,
     are caller-owned, opt-in synthetic metadata and never written or logged here;
     candidate counts describe discovery, not gold recall or policy accuracy.
     """
+    return detect_variant(text, policy, config, input_revision=input_revision, runtime=runtime,
+                          detector_id='laya-base', revision=LAYA_REVISION, max_len=max_len,
+                          head_max_len=head_max_len, diagnostics=diagnostics)
+
+
+def detect_variant(text, policy, config, *, input_revision, runtime, detector_id, revision,
+                   max_len=MAX_LEN, head_max_len=HEAD_MAX_LEN, diagnostics=None):
+    """Run the shared decision path under one explicit base or trained identity.
+
+    A trained runtime must match detector_id and revision, so its results cannot be
+    reported as base Laya or as another trained run.
+    """
     started = perf_counter()
     raw_text = _utf8(text, 'text')
     _require(type(config) is DetectorConfig, 'config')
@@ -75,14 +87,16 @@ def detect(text, policy, config, *, input_revision, runtime,
     def error(code):
         if diagnostics is not None:
             diagnostics.update(status='ERROR', error_code=code)
-        return Detection('laya-base', config, input_revision, source_hash, 'ERROR',
+        return Detection(detector_id, config, input_revision, source_hash, 'ERROR',
                          error_code=code, timing_ms=(perf_counter()-started)*1000)
 
     try:
         policy.validate_config(config)
     except ContractError:
         return error('CONFIGURATION_MISMATCH')
-    if config.revision != LAYA_REVISION:
+    if (config.revision != revision
+            or getattr(runtime, 'variant', 'laya-base') != detector_id
+            or getattr(runtime, 'revision', revision) != revision):
         return error('UNSUPPORTED_CONFIGURATION')
     try:
         supported = (policy.policy_id == 'privacy-policy-v1.0' and policy.version == '1.0'
@@ -135,14 +149,14 @@ def detect(text, policy, config, *, input_revision, runtime,
             code = 'INFERENCE_ERROR'
         else:
             findings.append(Finding(candidate.candidate_id, candidate.start, candidate.end,
-                                    candidate.category, action, f'{candidate.rule_id};{LAYA_REVISION}'))
+                                    candidate.category, action, f'{candidate.rule_id};{revision}'))
             if diagnostics is not None:
                 diagnostics['decisions'].append({'candidate_id': candidate.candidate_id, 'action': action})
             continue
         if diagnostics is not None:
             diagnostics['decisions'].append({'candidate_id': candidate.candidate_id, 'error_code': code})
         return error(code)
-    detection = Detection('laya-base', config, input_revision, source_hash, 'COMPLETE',
+    detection = Detection(detector_id, config, input_revision, source_hash, 'COMPLETE',
                           tuple(findings), timing_ms=(perf_counter()-started)*1000)
     validate(text, detection, input_revision=input_revision, config=config)
     if diagnostics is not None:

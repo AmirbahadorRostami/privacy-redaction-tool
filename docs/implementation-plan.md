@@ -21,12 +21,12 @@ The [original milestone plan](https://github.com/AmirbahadorRostami/privacy-reda
 
 ### Repository map
 
-Paths below are relative to `src/redact/`. The training entry point and follow-up configuration are planned additions. See [setup and testing](../README.md#set-up-and-test) for the locked environment.
+Paths below are relative to `src/redact/`. The follow-up configuration is a planned addition. See [setup and testing](../README.md#set-up-and-test) for the locked environment.
 
 | Area | Existing modules | Follow-up responsibility |
 | --- | --- | --- |
 | Data | `benchmark.py`, `benchmark_validation.py`, `scanner.py`, `training_export.py` | L01 builds disjoint packets. L02 [exports one example per occurrence](../data/training/README.md#export-trainer-examples). |
-| Decisions | `detectors/laya.py`, `laya_runtime.py`, `policy.py` | L03–L04 add a separate trained inventory and offline trainer. |
+| Decisions | `detectors/laya.py`, `laya_runtime.py`, `laya_trained.py`, `laya_training.py`, `policy.py` | L03 [trains and reloads one checkpoint](../data/training/README.md#train-and-reload-one-checkpoint) under its own inventory. L04 freezes the recipe. |
 | Preview | `contracts.py`, `pipeline.py`, `render.py`, `session.py`, `streamlit_app.py` | L05 reuses validation and rendering and checks that the UI stays unchanged. |
 | Runs | `cli.py`, `batch.py`, `batch_worker.py`, `batch_archive.py` | L05 keeps follow-up dispatch and artifacts separate from core jobs. |
 | Scores | `evaluate.py`, `report.py`, `report_statistics.py` | L06 pairs each trained seed with archived base predictions. |

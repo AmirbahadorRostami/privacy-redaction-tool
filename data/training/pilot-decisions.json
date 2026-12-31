@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "policy_id": "privacy-policy-v1.0",
+  "policy_revision": "eb04171b42caef2f93ad84af061dbec459962ef80998683fdc93bbd7b4da0d80",
+  "scanner_revision": "scanner-v1",
+  "groups": {
+    "pilot-01": {
+      "status": "accepted"
+    },
+    "pilot-02": {
+      "status": "accepted"
+    },
+    "pilot-03": {
+      "status": "accepted"
+    },
+    "pilot-04": {
+      "status": "accepted"
+    },
+    "pilot-05": {
+      "status": "accepted"
+    },
+    "pilot-06": {
+      "status": "accepted"
+    },
+    "pilot-07": {
+      "status": "accepted"
+    },
+    "pilot-08": {
+      "status": "accepted"
+    },
+    "pilot-09": {
+      "status": "accepted"
+    },
+    "pilot-10": {
+      "status": "accepted"
+    }
+  },
+  "documents": [
+    {
+      "document_id": "pilot-01",
+      "group_id": "pilot-01",
+      "text": "Write a card for my sister. She was born on March 9. The party is on March 9 at noon.",
+      "provenance": {
+        "source": "written for the LH02 pilot",
+        "license": "project"
+      },
+      "decisions": [
+        {
+          "row_id": "pilot-01-c1",
+          "candidate_id": "c1",
+          "start": 44,
+          "end": 51,
+          "category": "DOB",
+          "quote": "March 9",
+          "action": "REDACT"
+        },
+        {
+          "row_id": "pilot-01-c2",
+          "candidate_id": "c2",
+          "start": 69,
+          "end": 76,
+          "category": "DOB",
+          "quote": "March 9",
+          "action": "KEEP"
+        }
+      ]
+    },
+    {
+      "document_id": "pilot-02",
+      "group_id": "pilot-02",
+      "text": "My name is Tessa Quill. Draft a polite reply to the landlord about the broken heater.",
+      "provenance": {
+        "source": "written for the LH02 pilot",
+        "license": "project"
+      },
+      "decisions": [
+        {
+          "row_id": "pilot-02-c1",
+          "candidate_id": "c1",
+          "start": 11,
+          "end": 22,
+          "category": "PERSON",
+          "quote": "Tessa Quill",
+          "action": "REDACT"
+        }
+      ]
+    },
+    {
+      "document_id": "pilot-03",
+      "group_id": "pilot-03",
+      "text": "Send the form to my personal email tessa.quill@example.org and copy the published support address support@example.com.",
+      "provenance": {
+        "source": "written for the LH02 pilot",
+        "license": "project"
+      },
+      "decisions": [
+        {
+          "row_id": "pilot-03-c1",
+          "candidate_id": "c1",
+          "start": 35,
+          "end": 58,
+          "category": "EMAIL",
+          "quote": "tessa.quill@example.org",
+          "action": "REDACT"
+        },
+        {
+          "row_id": "pilot-03-c2",
+          "candidate_id": "c2",
+          "start": 98,
+          "end": 117,
+          "category": "EMAIL",
+          "quote": "support@example.com",
+          "action": "KEEP"
+        }
+      ]
+    },
+    {
+      "document_id": "pilot-04",
+      "group_id": "pilot-04",
+      "text": "My mobile is +1 202-555-0143. The public help line is +1 202-555-0100.",
+      "provenance": {
+        "source": "written for the LH02 pilot",
+        "license": "project"
+      },
+      "decisions": [
+        {
+          "row_id": "pilot-04-c1",
+          "candidate_id": "c1",
+          "start": 13,
+          "end": 28,
+          "category": "PHONE",
+          "quote": "+1 202-555-0143",
+          "action": "REDACT"
+        },
+        {
+          "row_id": "pilot-04-c2",
+          "candidate_id": "c2",
+          "start": 54,
+          "end": 69,
+          "category": "PHONE",
+          "quote": "+1 202-555-0100",
+          "action": "KEEP"
+        }
+      ]
+    },
+    {
+      "document_id": "pilot-05",
+      "group_id": "pilot-05",
+      "text": "I live at 27 Alder Lane, unit 3. Find a bakery near the public museum at 500 Harbor Street.",
+      "provenance": {
+        "source": "written for the LH02 pilot",
+        "license": "project"
+      },
+      "decisions": [
+        {
+          "row_id": "pilot-05-c1",
+          "candidate_id": "c1",
+          "start": 10,
+          "end": 31,
+          "category": "HOME_ADDRESS",
+          "quote": "27 Alder Lane, unit 3",
+          "action": "REDACT"
+        },
+        {
+          "row_id": "pilot-05-c2",
+          "candidate_id": "c2",
+          "start": 73,
+          "end": 90,
+          "category": "HOME_ADDRESS",
+          "quote": "500 Harbor Street",
+          "action": "KEEP"
+        }
+      ]
+    },
+    {
+      "document_id": "pilot-06",
+      "group_id": "pilot-06",
+      "text": "Date of birth: June 14, 1988. The invoice is due June 30.",
+      "provenance": {
+        "source": "written for the LH02 pilot",
+        "license": "project"
+      },
+      "decisions": [
+        {
+          "row_id": "pilot-06-c1",
+          "candidate_id": "c1",
+          "start": 15,
+          "end": 28,
+          "category": "DOB",
+          "quote": "June 14, 1988",
+          "action": "REDACT"
+        },
+        {
+          "row_id": "pilot-06-c2",
+          "candidate_id": "c2",
+          "start": 49,
+          "end": 56,
+          "category": "DOB",
+          "quote": "June 30",
+          "action": "KEEP"
+        }
+      ]
+    },
+    {
+      "document_id": "pilot-07",
+      "group_id": "pilot-07",
+      "text": "My name is Omar Finch and my email is omar.finch@example.net. Shorten this cover letter.",
+      "provenance": {
+        "source": "written for the LH02 pilot",
+        "license": "project"
+      },
+      "decisions": [
+        {
+          "row_id": "pilot-07-c1",
+          "candidate_id": "c1",
+          "start": 11,
+          "end": 21,
+          "category": "PERSON",
+          "quote": "Omar Finch",
+          "action": "REDACT"
+        },
+        {
+          "row_id": "pilot-07-c2",
+          "candidate_id": "c2",
+          "start": 38,
+          "end": 60,
+          "category": "EMAIL",
+          "quote": "omar.finch@example.net",
+          "action": "REDACT"
+        }
+      ]
+    },
+    {
+      "document_id": "pilot-08",
+      "group_id": "pilot-08",
+      "text": "The contract was signed on April 2. Remind me on April 9.",
+      "provenance": {
+        "source": "written for the LH02 pilot",
+        "license": "project"
+      },
+      "decisions": [
+        {
+          "row_id": "pilot-08-c1",
+          "candidate_id": "c1",
+          "start": 27,
+          "end": 34,
+          "category": "DOB",
+          "quote": "April 2",
+          "action": "KEEP"
+        },
+        {
+          "row_id": "pilot-08-c2",
+          "candidate_id": "c2",
+          "start": 49,
+          "end": 56,
+          "category": "DOB",
+          "quote": "April 9",
+          "action": "KEEP"
+        }
+      ]
+    },
+    {
+      "document_id": "pilot-09",
+      "group_id": "pilot-09",
+      "text": "Ship the parcel to 14 Birch Road. Phone 202-555-0118 if nobody answers.",
+      "provenance": {
+        "source": "written for the LH02 pilot",
+        "license": "project"
+      },
+      "decisions": [
+        {
+          "row_id": "pilot-09-c1",
+          "candidate_id": "c1",
+          "start": 19,
+          "end": 32,
+          "category": "HOME_ADDRESS",
+          "quote": "14 Birch Road",
+          "action": "REVIEW"
+        },
+        {
+          "row_id": "pilot-09-c2",
+          "candidate_id": "c2",
+          "start": 40,
+          "end": 52,
+          "category": "PHONE",
+          "quote": "202-555-0118",
+          "action": "REVIEW"
+        }
+      ]
+    },
+    {
+      "document_id": "pilot-10",
+      "group_id": "pilot-10",
+      "text": "Someone wrote July 7 on the form. It may be a birthday or a meeting.",
+      "provenance": {
+        "source": "written for the LH02 pilot",
+        "license": "project"
+      },
+      "decisions": [
+        {
+          "row_id": "pilot-10-c1",
+          "candidate_id": "c1",
+          "start": 14,
+          "end": 20,
+          "category": "DOB",
+          "quote": "July 7",
+          "action": "REVIEW"
+        }
+      ]
+    }
+  ]
+}

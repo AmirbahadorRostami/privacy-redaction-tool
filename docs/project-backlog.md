@@ -64,6 +64,8 @@ The [archived record](core-project-backlog.md#dev02--main-approvals) ends before
 ### L03 — Pilot trainer and checkpoint loader
 
 - 2026-12-30T20:26:21-05:00 · IN_PROGRESS · Claude Code, assigned by the project coordinator. Branch `task/l03-pilot-trainer`, isolated clone `/home/user/privacy-redaction-tool`, base `72826a0a9fa760702d457650b95814a62913e476`. L02 is merged. Its completion record is in the shorter-rules PR (DEV04). Scope: a training command around the pinned Laya trainer, a separate inventory and loader for trained checkpoints, and a reload check through the shared preview. Fictional data only. No pilot run (LH02) and no change to the base pins, app or batch code.
+- [Draft PR #83](https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/83). RED: against stub modules, `uv run --locked --no-sync pytest -q tests/test_laya_trained.py tests/test_laya_training.py` failed 63 of 65 tests on missing behavior. The two that passed check an empty-input guard and unchanged export pins. GREEN: all 65 passed.
+- 2026-12-30T20:31:23-05:00 · Full suite with UI and dataset extras on Linux: 715 passed, 1 skipped. The skip is `tests/test_laya_training_sdk.py`, which needs the `laya` extra. In a separate Linux environment with Laya 0.4.31 (torch 2.16.0 and transformers 5.27.1, newer than the lockfile) it passed. It trains a tiny random model with the real SDK on CPU, saves it, and reloads it offline in a fresh process through the shared preview. The real checkpoint, MPS, locked package versions and memory use are not yet checked. Next, a real run on the study Mac with Amir's permission, then independent review.
 
 ### L02 — Training example export
 

@@ -253,5 +253,5 @@ def test_tracked_pilot_examples_export_completely_and_cover_every_label():
     source = Path(__file__).parents[1] / "data/training/pilot-decisions.json"
     _, manifest = export(json.loads(source.read_text(encoding="utf-8")), POLICY, Budget())
     counts = manifest["counts"]
-    assert (counts["accepted"], counts["rejected"], counts["undecided_candidates"]) == (17, 0, 0)
+    assert (counts["accepted"], counts["rejected"], counts["undecided_candidates"]) == (18, 0, 0)
     assert all(counts["by_action"].values()) and all(counts["by_category"].values())

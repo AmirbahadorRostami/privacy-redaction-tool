@@ -40,7 +40,7 @@ Duplicate IDs, stale pins or an unavailable tokenizer stop the export and publis
 
 ## Train and reload one checkpoint
 
-L03 wraps the pinned Laya 0.4.31 trainer. [`pilot-decisions.json`](pilot-decisions.json) holds 17 fictional decisions for proving the path. They were written by an agent and are not evidence of label quality. Before GO at LH03, train only on examples like these.
+L03 wraps the pinned Laya 0.4.31 trainer. [`pilot-decisions.json`](pilot-decisions.json) holds 18 fictional decisions for proving the path. They were written by an agent and are not evidence of label quality. Before GO at LH03, train only on examples like these.
 
 ```sh
 uv run --locked --offline --no-sync python -m redact.training_export \

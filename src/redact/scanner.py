@@ -167,8 +167,9 @@ _SUFFIX = (r'(?:Street|Str|St|Road|Rd|Avenue|Aven|Ave|Av|Lane|Ln|Drive|Dr|Boulev
            r'Park|Esplanade|Promenade|Causeway|Bend|Glen|Hollow|Manor|Meadows?|Passage|Broadway)\.?')
 _CORE_SUFFIX = (r'(?:Street|Road|Avenue|Lane|Drive|Boulevard|Court|Way|Crescent|Place|Terrace|Circle|'
                 r'Parkway|Trail|Close|St\.?|Rd\.?|Ave\.?|Ln\.?|Dr\.?|Blvd\.?|Ct\.?|Cres\.?|Pkwy\.?)')
-_LOWER_SUFFIX = _words('street road avenue lane drive boulevard court crescent terrace parkway way place blvd ave rd st '
-                       'dr ln ct cres pkwy circle trail close')
+_LOWER_SUFFIX = (r'(?:' + _words('street road avenue lane drive boulevard court crescent terrace parkway way place '
+                                 'circle trail close')
+                 + r'(?!\w)|' + _words('st rd ave dr ln ct blvd cres pkwy') + r'\.?)')
 # In lowercase these are also everyday words, so scan() requires a home cue before them.
 _EVERYDAY_SUFFIX = re.compile(r'[0-9]\D*\b(?:circle|trail|close)$')
 _HOUSE = r'(?:[0-9]{1,5}[A-Za-z]?' + _S + r'?[\-\u2013]' + _S + r'?)?[0-9]{1,6}(?:[A-Za-z]|' + _S + r'1/2)?'
@@ -492,9 +493,12 @@ def _cut_phone(text, start, end):
     most = len(code) + _NATIONAL_DIGITS[code] if code else 13
     least = most - 1 if code else 10
     cuts = [m.start() for m in re.finditer(r'(?<=[0-9)])[^0-9()]+', text[start:end])]
-    if not code:  # A line break ends a number that is already long enough.
+    # A line break or spaced dash ends a number that is already long enough. For a listed
+    # country it does so only when words follow: "+64 3 123 4567\n12 Main Street".
+    if not code or re.match(_S + r'{1,2}[A-Za-z]', text[end:]):
         for cut in cuts:
-            if '\n' in text[start + cut:start + cut + 3] and len(digits(start + cut)) >= least:
+            if (re.match(r'[ \t]?\r?\n|' + _S + r'[' + _HYPHEN + r']' + _S, text[start + cut:end])
+                    and len(digits(start + cut)) >= 10):
                 return start + cut
     if len(whole) <= most or re.search('[a-z#]', text[start:end], re.I):
         return end

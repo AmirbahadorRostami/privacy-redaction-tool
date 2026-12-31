@@ -223,3 +223,47 @@ def test_candidates_do_not_swallow_neighbouring_text(text, expected):
 ])
 def test_origin_names_the_most_specific_rule(text, rule):
     assert [c.rule_id for c in scan(text)] == ['scanner-v2/'+rule]
+
+
+@pytest.mark.parametrize(('text', 'category', 'expected'), [
+    ('My cell is 0044 20 7946 0958', 'PHONE', '0044 20 7946 0958'),
+    ('My cell is 0049 151 23456789', 'PHONE', '0049 151 23456789'),
+    ('My cell is +49 30/1234567', 'PHONE', '+49 30/1234567'),
+    ('My cell is +44 20\n7946 0958', 'PHONE', '+44 20\n7946 0958'),
+    ('My cell is +44 (20) 7946 (0958)', 'PHONE', '+44 (20) 7946 (0958)'),
+    ('My cell is +44 (0)20 7946 0958', 'PHONE', '+44 (0)20 7946 0958'),
+    ('My cell is +44  20  7946  0958', 'PHONE', '+44  20  7946  0958'),
+    ('My cell is +44\u200920\u20097946\u20090958', 'PHONE', '+44\u200920\u20097946\u20090958'),
+    ('My cell is +44\u201320\u20137946\u20130958', 'PHONE', '+44\u201320\u20137946\u20130958'),
+    ('My cell is +65 6123 4567 30 boxes', 'PHONE', '+65 6123 4567'),
+    ('My cell is +33 6 12 34 56 78 10 boxes', 'PHONE', '+33 6 12 34 56 78'),
+    ('My cell is +7 495 123 45 67\n20 boxes', 'PHONE', '+7 495 123 45 67'),
+    ('i live at 18 willow dr, please help', 'HOME_ADDRESS', '18 willow dr'),
+    ('i live at 18 willow ln', 'HOME_ADDRESS', '18 willow ln'),
+    ('i live at 18 willow ct', 'HOME_ADDRESS', '18 willow ct'),
+    ('i live at 18 willow cres', 'HOME_ADDRESS', '18 willow cres'),
+    ('i live at 18 willow circle', 'HOME_ADDRESS', '18 willow circle'),
+    ('i live at 18 willow close', 'HOME_ADDRESS', '18 willow close'),
+    ('I live at 18 Willow ln, Ottawa', 'HOME_ADDRESS', '18 Willow ln, Ottawa'),
+    ('i live at 14 bay of quinte road', 'HOME_ADDRESS', '14 bay of quinte road'),
+    ('I live at 9 Hill and Dale Road, Boise', 'HOME_ADDRESS', '9 Hill and Dale Road, Boise'),
+    ('date_of_birth: 3/4', 'DOB', '3/4'),
+    ("My b'day is 3/4", 'DOB', '3/4'),
+    ('Minh Do Nguyen signed the lease.', 'PERSON', 'Minh Do Nguyen'),
+    ('My tenant is Minh Do Nguyen. Draft a letter.', 'PERSON', 'Minh Do Nguyen'),
+    ('My tenant is John Still.', 'PERSON', 'John Still'),
+    ('My tenant is Do Kwon.', 'PERSON', 'Do Kwon'),
+    ('Best,\r\nMaya', 'PERSON', 'Maya'),
+    ('First Name:\r\nBelinda', 'PERSON', 'Belinda'),
+])
+def test_recheck_findings_are_whole_and_exact(text, category, expected):
+    assert [text[c.start:c.end] for c in scan(text) if c.category == category] == [expected]
+
+
+@pytest.mark.parametrize('text', [
+    'I have 12 friends who live close',
+    'at 9 Eastern Time, please call',
+    'We looked at example dot com',
+])
+def test_recheck_ordinary_text_is_not_proposed(text):
+    assert scan(text) == ()

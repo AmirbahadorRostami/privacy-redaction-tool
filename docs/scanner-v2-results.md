@@ -36,19 +36,19 @@ Coverage is the share of source spans whose every character falls inside some ca
 | Street address | 921 / 1,341 | 1,298 / 1,341 | 478 / 660 | 640 / 660 |
 | First name alone | 486 / 1,610 | 1,451 / 1,610 | 257 / 890 | 768 / 890 |
 | Last name alone | 270 / 555 | 539 / 555 | 154 / 281 | 262 / 281 |
-| Full name | 2,095 / 2,104 | 2,097 / 2,104 | 1,011 / 1,017 | 1,015 / 1,017 |
+| Full name | 2,095 / 2,104 | 2,099 / 2,104 | 1,011 / 1,017 | 1,015 / 1,017 |
 | Phone | 1,406 / 1,410 | 1,406 / 1,410 | 721 / 722 | 721 / 722 |
 | Email | 2,027 / 2,035 | 2,026 / 2,035 | 963 / 968 | 962 / 968 |
 | Date of birth | 766 / 766 | 766 / 766 | 388 / 388 | 388 / 388 |
-| PERSON candidates proposed | 31,467 | 13,816 | 15,476 | 7,093 |
+| PERSON candidates proposed | 31,467 | 13,822 | 15,476 | 7,097 |
 
 Across both parts, 5 of 15,167 source spans that scanner-v1 covered are no longer covered. The source labels are synthetic and were not reviewed under our policy, so this measures format coverage, not redaction quality.
 
 ## Limits
 
 - **Few scenarios.** The 100 prompts come from 20 families of five variants. The 20 remaining exposures sit in three families.
-- **Not a superset of scanner-v1.** Some shapes that scanner-v1 proposed are now left out on purpose: headings and form labels, number pairs such as `2-4` or `1/2` with no birth word nearby, and capitalized pairs that end in an excluded word. The source sample has few unusual surnames, so its small loss count does not prove that no real name is lost.
-- **Development reuse.** The development totals were computed seven times while scanner-v2 was written. The first check already gave 20 of 135, and later pattern changes did not move it. The failing prompts were not opened. One development prompt and the start of the label file were seen while checking file formats, including one address label with an "in <place>" ending, which scanner-v2 supports.
+- **Not a superset of scanner-v1.** Some shapes that scanner-v1 proposed are now left out: headings and form labels, number pairs such as `2-4` or `1/2` with no birth word nearby, and capitalized words before "Inc" or "Ltd". The same exclusion list also drops a few real names when no cue is near, such as "Daniel Service signed" or "Do Kwon signed". The source sample has few unusual surnames, so its small loss count does not prove that no real name is lost.
+- **Development reuse.** The development totals were computed eight times while scanner-v2 was written. The first check already gave 20 of 135, and later pattern changes did not move it. The failing prompts were not opened. One development prompt and the start of the label file were seen while checking file formats, including one address label with an "in <place>" ending, which scanner-v2 supports.
 - **Shared source.** The six adapted benchmark rows, four of them for held-out families, sit inside groups 0–7. They were excluded from the table above only after the patterns were written. Replaying the scanner-v1 listings used to find misses shows none of the six rows in them. Listings from intermediate scanner versions cannot be replayed. No benchmark label was used.
 - **More phone-like matches.** On the source sample, unmatched PHONE candidates rose from 1,605 to 2,239. Most are identifiers such as medical record numbers.
 

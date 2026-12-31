@@ -27,7 +27,7 @@ Follow [AGENTS.md](../AGENTS.md) for states, review and merging. Each task's PR 
 | --- | --- | --- | --- |
 | DONE | **DEV02** | **Require designated approval for main.** Coordinator | All paths require the selected owner. Only the repository owner may merge through a PR without a second reviewer. Verify the active rule and ownership file. |
 | DONE | **DEV03** | **Streamline the Laya follow-up plan.** Amir | The audit and replay need no second person, the pilot precedes labeling, the scanner limit is documented, and the backlog, design and implementation plan agree. |
-| DONE | **DEV04** | **Shorten the repository rules and agent workflow.** Amir | AGENTS.md keeps every rule that protects the study, personal data and human approval. The PR template, README and backlog agree with it, and earlier task activity is preserved unchanged. |
+| DONE | **DEV04** | **Shorten the repository rules and agent workflow.** Amir | AGENTS.md keeps every rule that protects the study, personal data and human approval. The PR template, README and backlog agree with it, and earlier task activity is preserved unchanged. [PR #82](https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/82). |
 
 The [archived record](core-project-backlog.md#dev02--main-approvals) ends before the merge. See the [closeout](follow-up-activity-archive.md#dev02--main-approvals) for the verified outcome.
 

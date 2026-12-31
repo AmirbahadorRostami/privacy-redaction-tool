@@ -146,6 +146,8 @@ def test_comparison_counts_matches_before_correction():
     result = compare(packet, answers(packet, "labels", elapsed_seconds=60), proposals)
     assert (result["decisions"], result["matched"], result["passes"]) == (4, 3, False)
     assert result["by_human_action"] == {"REDACT": {"matched": 3, "total": 4}}
+    assert result["by_source"] == {"nvidia/Nemotron-PII": {"matched": 1, "total": 2},
+                                   "written for the LH01 audit": {"matched": 2, "total": 2}}
     assert result["disagreements"] == [{"row_id": "a001", "human": "REDACT", "agent": "KEEP"}]
 
 
@@ -160,7 +162,9 @@ def test_ninety_of_one_hundred_passes(monkeypatch, matched, passes):
     class Labels(dict):
         pass
 
-    result = compare({}, Labels(human), agent)
+    packet = {"documents": [{"provenance": {"source": "s"},
+                             "decisions": [{"row_id": key} for key in rows]}]}
+    result = compare(packet, Labels(human), agent)
     assert (result["matched"], result["passes"]) == (matched, passes)
 
 

@@ -179,6 +179,8 @@ def compare(packet, labels, proposals):
     human = _actions(labels, "labels", packet)
     agent = _actions(proposals, "proposals", packet)
     rows = _rows(packet)
+    source = {row["row_id"]: document["provenance"]["source"]
+              for document in packet["documents"] for row in document["decisions"]}
     same = [key for key in rows if human[key] == agent[key]]
 
     def share(field):
@@ -190,6 +192,7 @@ def compare(packet, labels, proposals):
             "passes": len(rows) == 100 and len(same) >= PASS_MATCHES,
             "by_human_action": share(lambda key: human[key]),
             "by_category": share(lambda key: rows[key]["category"]),
+            "by_source": share(lambda key: source[key]),
             "elapsed_seconds": labels.get("elapsed_seconds"),
             "disagreements": [{"row_id": key, "human": human[key], "agent": agent[key]}
                               for key in rows if human[key] != agent[key]]}

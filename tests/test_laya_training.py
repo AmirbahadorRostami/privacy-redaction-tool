@@ -165,7 +165,8 @@ def test_cli_trains_and_sanitizes_failures(setup, capsys):
     args = [x for pair in zip(names, map(str, paths)) for x in pair] + ["--seed", "7", "--device", "cpu"]
     use(error=RuntimeError("private birthday"))
     assert laya_training.main(args) == 2
-    assert "birthday" not in "".join(capsys.readouterr()) and not paths[3].exists()
+    message = "".join(capsys.readouterr())
+    assert "RuntimeError" in message and "birthday" not in message and not paths[3].exists()
     use()
     assert laya_training.main(args) == 0
     output = capsys.readouterr().out

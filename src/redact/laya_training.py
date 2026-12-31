@@ -145,9 +145,9 @@ def train(export_dir, model_dir, assets_path, output_dir, recipe, *, device="mps
             with quiet_runtime():
                 summary = _finetune(examples, model_dir, raw, recipe, device)
             base._verify_assets()
-        except Exception:
-            # SDK messages can quote training rows.
-            raise RuntimeFailure("Local Laya training failed") from None
+        except Exception as error:
+            # SDK messages can quote training rows, so name only the exception type.
+            raise RuntimeFailure(f"Local Laya training failed: {type(error).__name__}") from None
         elapsed = perf_counter() - started
         _check_summary(summary, total, device)
         _require(file_hash(examples) == digest, "changed export")

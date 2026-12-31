@@ -120,6 +120,9 @@ def main(argv=None):
         policy = load_policy(args.policy)
         runtime = TrainedLayaRuntime(args.run_dir / "checkpoint", args.run_dir / "inventory.json",
                                      args.inventory_sha256, device=args.device)
+        record = read_json(args.run_dir / "run.json")
+        _require(type(record) is dict and record.get("inventory_sha256") == args.inventory_sha256,
+                 "run record")
         actions, empty = Counter(), 0
         for number, text in enumerate(RELOAD_PROMPTS, 1):
             detection, _ = analyze(text, policy, runtime, input_revision=f"reload-{number}")

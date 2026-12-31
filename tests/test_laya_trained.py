@@ -7,7 +7,7 @@ import pytest
 
 from redact import laya_runtime, laya_trained
 from redact.contracts import ContractError, DetectorConfig
-from redact.detectors.laya import LAYA_REVISION, detect
+from redact.detectors.laya import LAYA_REVISION, detect, detect_variant
 from redact.laya_runtime import RuntimeFailure
 from redact.laya_trained import TrainedLayaRuntime, analyze, write_inventory
 from redact.policy import load_policy
@@ -98,6 +98,15 @@ def test_trained_runtime_cannot_be_reported_as_base(tmp_path, sdk):
     assert sdk.loads == []
 
 
+def test_runtime_cannot_be_reported_under_another_inventory(tmp_path, sdk):
+    runtime = TrainedLayaRuntime(*trained(tmp_path))
+    other = "laya-ft-s7-" + "0" * 64
+    config = DetectorConfig("laya-ft-s7", other, POLICY.policy_id, POLICY.revision)
+    result = detect_variant(TEXT, POLICY, config, input_revision="i1", runtime=runtime,
+                            detector_id="laya-ft-s7", revision=other)
+    assert result.error_code == "UNSUPPORTED_CONFIGURATION" and sdk.loads == []
+
+
 def test_base_runtime_cannot_be_reported_as_trained():
     with pytest.raises(ContractError):
         analyze(TEXT, POLICY, laya_runtime.LocalLayaRuntime("m", "a"), input_revision="i1")
@@ -173,6 +182,7 @@ def test_invalid_choice_or_device_fallback_leaves_no_partial_findings(tmp_path, 
     sdk.agent = Agent(*actions)
     detection, preview = analyze(TEXT, POLICY, TrainedLayaRuntime(*trained(tmp_path)),
                                  input_revision="i1")
+    assert detection.detector_id == "laya-ft-s7"
     assert detection.error_code == code and not detection.findings and not preview.rendered_text
 
 
@@ -191,6 +201,7 @@ def test_review_blocks_a_ready_preview(tmp_path, sdk):
 
 def cli(tmp_path):
     checkpoint, _, digest = trained(tmp_path)
+    (checkpoint.parent / "run.json").write_text(json.dumps({"inventory_sha256": digest}))
     return ["--run-dir", str(checkpoint.parent), "--inventory-sha256", digest]
 
 
@@ -202,6 +213,13 @@ def test_reload_check_reports_counts_without_text(tmp_path, sdk, capsys):
     assert report["variant"] == "laya-ft-s7" and report["device"] == "mps"
     assert report["decisions"]["REDACT"] >= 2 and report["empty_scan_previews"] >= 1
     assert "May" not in output
+
+
+def test_reload_check_rejects_another_runs_record(tmp_path, sdk, capsys):
+    args = cli(tmp_path)
+    (tmp_path / "run-7/run.json").write_text(json.dumps({"inventory_sha256": "0" * 64}))
+    assert laya_trained.main(args) == 2
+    assert "run record" in capsys.readouterr().err and sdk.loads == []
 
 
 def test_reload_check_fails_on_any_failed_attempt(tmp_path, sdk, capsys):

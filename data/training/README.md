@@ -64,7 +64,7 @@ A run is published only when all of these hold. Otherwise the output directory i
 - The export hash, count and pins match this checkout.
 - The base files match their pins before and after training.
 - Every example was trained on, with none skipped or held out for calibration.
-- The optimizer took the planned number of steps, with all parameters on the requested device. `PYTORCH_ENABLE_MPS_FALLBACK` must be off.
+- The optimizer took the planned number of steps, with all trained parameters on the requested device. `PYTORCH_ENABLE_MPS_FALLBACK` must be off.
 - Losses and saved weights are finite and the weights differ from the base.
 
 The run directory holds:
@@ -75,6 +75,6 @@ The run directory holds:
 | `inventory.json` | Variant `laya-ft-s<seed>`, base revision, example digest and a SHA-256 for each checkpoint file |
 | `run.json` | Recipe, device, package versions, item and update counts, loss, time and peak memory, with no source text |
 
-The last command reloads the checkpoint in a fresh process and runs three fictional prompts through the shared scanner, decision path and preview, including one with no candidates. The inventory hash is required, so a changed file or a run swapped for another seed is rejected. Trained results carry their own detector ID and revision and are never labeled as base Laya. The app and batch commands do not load trained checkpoints. L05 adds batch support.
+The last command reloads the checkpoint in a fresh process and runs three fictional prompts through the shared scanner, decision path and preview, including one with no candidates. The inventory hash is required, so a changed file, a swapped run or a mismatched `run.json` is rejected. Trained results carry their own detector ID and revision and are never labeled as base Laya. The app and batch commands do not load trained checkpoints. L05 adds batch support.
 
 `peak_device_bytes` is sampled after each optimizer step on MPS, so treat it as a lower bound.

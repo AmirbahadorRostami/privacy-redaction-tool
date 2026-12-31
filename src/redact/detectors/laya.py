@@ -69,8 +69,8 @@ def detect_variant(text, policy, config, *, input_revision, runtime, detector_id
                    max_len=MAX_LEN, head_max_len=HEAD_MAX_LEN, diagnostics=None):
     """Run the shared decision path under one explicit base or trained identity.
 
-    A runtime that names a trained variant must match detector_id, so its results
-    cannot be reported as base Laya.
+    A trained runtime must match detector_id and revision, so its results cannot be
+    reported as base Laya or as another trained run.
     """
     started = perf_counter()
     raw_text = _utf8(text, 'text')
@@ -95,7 +95,8 @@ def detect_variant(text, policy, config, *, input_revision, runtime, detector_id
     except ContractError:
         return error('CONFIGURATION_MISMATCH')
     if (config.revision != revision
-            or getattr(runtime, 'variant', 'laya-base') != detector_id):
+            or getattr(runtime, 'variant', 'laya-base') != detector_id
+            or getattr(runtime, 'revision', revision) != revision):
         return error('UNSUPPORTED_CONFIGURATION')
     try:
         supported = (policy.policy_id == 'privacy-policy-v1.0' and policy.version == '1.0'

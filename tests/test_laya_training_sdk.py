@@ -94,9 +94,17 @@ def test_real_trainer_output_reloads_offline_in_a_fresh_process(tiny_base, tmp_p
     (exported / "manifest.json").write_text(json.dumps(manifest))
 
     run = tmp_path / "run"
-    record = train(exported, tiny_base, assets, run, Recipe(seed=3, epochs=2, grad_accum=2), device="cpu")
+    record = train(exported, tiny_base, assets, run, Recipe(seed=3, epochs=2, micro_batch=2, grad_accum=2), device="cpu")
     assert (record["train_items"], record["calibration_items"], record["skipped"]) == (5, 0, {})
-    assert record["optimizer_updates"] == 6 and len(record["epoch_loss"]) == 2
+    assert record["optimizer_updates"] == 4 and len(record["epoch_loss"]) == 2
+    settings = json.loads((run / "checkpoint/rl_agent_config.json").read_text())
+    # The trainer truncates long rows without counting them as skipped, so its limits matter.
+    assert (settings["max_len"], settings["head_max_len"]) == (4096, 192)
+    used = settings["training"]["laya_train"]
+    assert {name: used[name] for name in ("loss", "calib_frac", "gradient_checkpointing", "seed", "epochs",
+                                          "micro_batch", "grad_accum", "freeze_encoder")} == {
+        "loss": "soft-ce", "calib_frac": 0.0, "gradient_checkpointing": True, "seed": 3, "epochs": 2,
+        "micro_batch": 2, "grad_accum": 2, "freeze_encoder": False}
     assert {name: file_hash(tiny_base / name) for name in names} == pins
 
     runtime = TrainedLayaRuntime(run / "checkpoint", run / "inventory.json",

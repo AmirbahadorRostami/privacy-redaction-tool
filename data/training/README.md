@@ -20,7 +20,7 @@ The input is one JSON object:
 
 - `schema_version` (1), `policy_id`, `policy_revision` and `scanner_revision`, which must match the current policy and scanner.
 - `groups`, keyed by group ID. Each is `{"status": "accepted"}` or `{"status": "rejected", "reason": "..."}`.
-- `documents`, each with `document_id`, `group_id`, `text`, `provenance` and `decisions`. Provenance needs `source` and may add `source_revision`, `source_split`, `source_row`, `license` and `transformation`. These strings are copied to the manifest, so never put source text in them.
+- `documents`, each with `document_id`, `group_id`, `text`, `provenance` and `decisions`. Provenance needs `source` and may add `source_revision`, `source_split`, `source_row`, `license` and `transformation`. IDs, group reasons and provenance are copied to the manifest, so never put source text in them.
 - `decisions`, each with `row_id`, `candidate_id`, `start`, `end`, `category`, `quote` and `action`. The offsets and category must equal a current scanner candidate.
 
 The new output directory holds `examples.jsonl` for the trainer and `manifest.json`, which lists every decision once as accepted or rejected.

@@ -4,6 +4,37 @@ Follow the [active backlog](../../docs/project-backlog.md) and [feasibility deci
 
 Keep source groups disjoint from both benchmark splits. Store local rows, linkage manifests and blind audit packets in ignored `data/training/local/`. Use ignored `checkpoints/` for derived weights and distinct ignored `runs/` directories for pilot, training and evaluation outputs. Keep the original model inventory unchanged. Commit only deliberately reviewed, sanitized documentation and reproducibility metadata. Never use interactive prompts or held-out labels as training data.
 
+## Build the blind audit packet
+
+L01 prepares the 100 decisions that Amir labels for LH01. [`audit-001.json`](audit-001.json) selects them: 60 from 36 documents of the pinned Nemotron training split, and 40 from 27 new fictional passages an agent wrote. Each category has 20. Source passages stay out of Git, so the file holds only their row numbers, text hashes and candidate IDs.
+
+```sh
+uv run --locked --offline --no-sync python -m redact.audit_packet build \
+  --selection data/training/audit-001.json \
+  --source data/raw/train-00000-of-00001.parquet \
+  --benchmark-inputs data/local/h05/candidate/dev-inputs.jsonl data/local/h05/candidate/test-inputs.jsonl \
+  --output-dir data/training/local/audit-001
+```
+
+The command accepts only the two published H05 input exports and never opens labels. It stops if a document shares a source group, normalized text or near-duplicate passage with either split. Near-duplicates share at least 80% of the shorter text's four-character sequences, so an excerpt with its task instruction in front is caught. An excerpt mixed with other new text, or a paraphrase, can pass. Template links are not in the input exports, so they are not checked.
+
+**Labeling rule.** The policy covers partial addresses. On December 30, 2026 (Toronto) Amir extended that to every category for training labels by choosing this option in the project thread: "Redact any private part. 'Maya' from 'Maya Chen', or a private street without its city, is REDACT. Partly public and partly private is REVIEW." `privacy-policy-v1.0` is unchanged.
+
+| Fixed before any label | SHA-256 |
+| --- | --- |
+| `packet.json` | `237c30264da2bb8c01c0dfef854b75fb8da08fb759239366ec9d3f4bcc72e86a` |
+| Agent proposals, one pass, kept out of Git until Amir has labeled | `445631c92662fb7fc3ea738b6c8a597646bc9fe3e16e963e1a237a5dc3e00241` |
+
+The output is `packet.json` and `label.html`. Open the page in a browser, label every decision and save `audit-labels.json`. It works offline and holds no proposed actions. Record the hash of the saved labels before the agent proposals are copied to the Mac. The command can't prove that the labels were blind, so that order matters. Then compare:
+
+```sh
+uv run --locked --offline --no-sync python -m redact.audit_packet compare \
+  --packet data/training/local/audit-001/packet.json \
+  --labels data/training/local/audit-001/audit-labels.json \
+  --proposals data/training/local/audit-001/proposals.json \
+  --proposals-sha256 445631c92662fb7fc3ea738b6c8a597646bc9fe3e16e963e1a237a5dc3e00241
+```
+
 ## Export trainer examples
 
 L02 turns labeled scanner decisions into Laya trainer rows. Each row holds the exact inference `state` and `questions` plus `expected: {"action": ...}`. Install the `laya` extra and [set up the pinned model](../../docs/instructor-quickstart.md) first, because the export checks every row against the real tokenizer and never truncates.

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Label 100 decisions</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f6f3;--card:#fff;--ink:#1d1f21;--mute:#666b70;--line:#dcdcd6;--mark:#ffe08a;--markink:#1d1f21;--acc:#1f5fbf;--accink:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#17191b;--card:#202326;--ink:#eceded;--mute:#a0a6ab;--line:#373c40;--mark:#f3c74f;--markink:#17191b;--acc:#7fb0ff;--accink:#10151c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+h1{font-size:20px;margin:0}
+.mute{color:var(--mute);font-size:14px}
+progress{width:100%;height:6px;margin:12px 0 20px;accent-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px}
+#text{white-space:pre-wrap;overflow-wrap:anywhere;max-height:46vh;overflow:auto;margin:12px 0 0}
+mark{background:var(--mark);color:var(--markink);padding:1px 3px;border-radius:3px;font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+button{font:inherit;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.act{flex:1 1 180px;text-align:left}
+.act b{display:block}
+.act[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.act[aria-pressed=true] .mute{color:inherit}
+button:disabled{opacity:.45;cursor:default}
+textarea{width:100%;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+details{margin-top:20px}
+li{margin:4px 0}
+#save{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="where" aria-live="polite"></h1><span class="mute" id="done"></span></header>
+<progress id="bar" max="1" value="0" aria-label="Decisions labeled"></progress>
+<section class="card">
+<div class="mute">Possible <span id="category"></span>. Judge the highlighted text only.</div>
+<div id="text" tabindex="0" aria-label="Passage"></div>
+</section>
+<div class="row" id="actions"></div>
+<label class="mute" for="note">Note (optional)</label>
+<textarea id="note" rows="1"></textarea>
+<div class="row">
+<button id="back">Back</button><button id="next">Next</button><button id="skip">Next unlabeled</button>
+<button id="save">Save labels</button>
+</div>
+<p class="mute" id="status" role="status">Your answers are kept in this browser as you go. Keys: 1 Redact, 2 Keep, 3 Review, arrows to move.</p>
+<details open><summary>How to decide</summary>
+<ul>
+<li><b>Redact</b>: clearly a private person's name, personal email or phone, home address or birth date.</li>
+<li><b>Keep</b>: clearly public, harmless, or not one of those five kinds of detail. Examples are a company name, an order number or a deadline.</li>
+<li><b>Review</b>: it could be private, but the passage doesn't say enough. A format or a web domain alone proves nothing.</li>
+<li>The same words can need different answers in different places.</li>
+<li><b>Partial matches</b>: <span id="rule"></span></li>
+</ul>
+</details>
+</main>
+<script type="application/json" id="data">__PACKET__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),data=JSON.parse($("data").textContent);
+const rows=data.documents.flatMap(d=>d.decisions.map(r=>({...r,text:d.text})));
+const names={PERSON:"name",EMAIL:"email",PHONE:"phone number",HOME_ADDRESS:"home address",DOB:"birth date"};
+const choices=[["REDACT","Redact","Hide it"],["KEEP","Keep","Leave it visible"],["REVIEW","Review","Can't tell from this"]];
+const key="audit-"+data.packet_sha256;
+let state={at:0,seconds:0,rows:{}};
+function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem(key));
+    if(s&&s.rows)state={at:Math.max(0,Math.min(rows.length-1,Math.trunc(+s.at)||0)),seconds:+s.seconds||0,rows:s.rows};
+  }catch(e){}
+}
+load();
+let moved=-1000; // when the page last advanced by itself
+let last=Date.now();
+// Offsets count code points, so split the text the same way.
+rows.forEach(r=>{r.chars=Array.from(r.text)});
+for(const [action,title,hint] of choices){
+  const b=document.createElement("button"),t=document.createElement("b"),h=document.createElement("span");
+  b.className="act";b.dataset.action=action;t.textContent=title;h.textContent=hint;h.className="mute";
+  b.append(t,h);b.addEventListener("click",e=>{if(e.detail<2)choose(action)});$("actions").append(b);
+}
+$("rule").textContent=data.labeling_rule;
+function store(){
+  const now=Date.now();
+  if(!document.hidden)state.seconds+=Math.min(120,(now-last)/1000); // long pauses don't count
+  last=now;
+  try{localStorage.setItem(key,JSON.stringify(state))}
+  catch(e){$("status").textContent="This browser can't keep your answers. Don't close the page before you save."}
+}
+const answered=()=>rows.filter(r=>state.rows[r.row_id]?.action).length;
+function show(){
+  const r=rows[state.at],a=state.rows[r.row_id]||{},m=document.createElement("mark");
+  m.textContent=r.chars.slice(r.start,r.end).join("");
+  $("text").replaceChildren(r.chars.slice(0,r.start).join(""),m,r.chars.slice(r.end).join(""));
+  m.scrollIntoView({block:"nearest"});
+  $("where").textContent=`Decision ${state.at+1} of ${rows.length}`;
+  $("done").textContent=`${answered()} labeled`;
+  $("bar").value=answered()/rows.length;
+  $("category").textContent=names[r.category];
+  $("note").value=a.note||"";
+  document.querySelectorAll(".act").forEach(b=>b.setAttribute("aria-pressed",b.dataset.action===a.action));
+  $("back").disabled=state.at===0;$("next").disabled=state.at===rows.length-1;
+  $("skip").disabled=$("save").disabled=false;
+  $("skip").disabled=answered()===rows.length;$("save").disabled=answered()!==rows.length;
+}
+function move(to){state.at=Math.max(0,Math.min(rows.length-1,to));store();show()}
+function choose(action){
+  if(performance.now()-moved<300)return; // a held key or double click must not answer the next one
+  const id=rows[state.at].row_id;
+  state.rows[id]={...state.rows[id],action};
+  moved=performance.now();
+  state.at<rows.length-1?move(state.at+1):(store(),show());
+}
+$("back").onclick=()=>move(state.at-1);$("next").onclick=()=>move(state.at+1);
+$("skip").onclick=()=>{
+  for(let i=1;i<=rows.length;i++){const j=(state.at+i)%rows.length;if(!state.rows[rows[j].row_id]?.action)return move(j)}
+};
+$("note").addEventListener("input",e=>{const id=rows[state.at].row_id;state.rows[id]={...state.rows[id],note:e.target.value};store()});
+document.addEventListener("keydown",e=>{
+  if(e.repeat&&e.target.closest?.(".act"))e.preventDefault(); // a held Enter would click again
+  if(e.repeat||e.target===$("note")||e.metaKey||e.ctrlKey||e.altKey)return;
+  const c=choices["123".indexOf(e.key)];
+  if(c&&e.key.length===1){e.preventDefault();choose(c[0])}
+  else if(e.key==="ArrowLeft")move(state.at-1);else if(e.key==="ArrowRight")move(state.at+1);
+});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden)state.seconds+=Math.min(120,(Date.now()-last)/1000);
+  last=Date.now();
+});
+// Another tab saved answers: take them, but stay on this decision.
+window.addEventListener("storage",e=>{if(e.key===key){const at=state.at;load();state.at=at;show()}});
+$("save").onclick=()=>{
+  store();
+  const out={schema_version:1,kind:"labels",packet_sha256:data.packet_sha256,saved_at:new Date().toISOString(),
+    elapsed_seconds:Math.round(state.seconds),
+    rows:rows.map(r=>{const a=state.rows[r.row_id],o={row_id:r.row_id,action:a.action};if(a.note)o.note=a.note;return o})};
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)+"\n"],{type:"application/json"}));
+  link.download="audit-labels.json";link.click();
+  $("status").textContent="Saved audit-labels.json to your downloads folder.";
+};
+show();
+</script>
+</body>
+</html>

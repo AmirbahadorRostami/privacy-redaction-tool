@@ -25,7 +25,7 @@ Paths below are relative to `src/redact/`. The training entry point and follow-u
 
 | Area | Existing modules | Follow-up responsibility |
 | --- | --- | --- |
-| Data | `benchmark.py`, `benchmark_validation.py`, `scanner.py` | L01–L02 build disjoint packets and occurrence-level export. |
+| Data | `benchmark.py`, `benchmark_validation.py`, `scanner.py`, `training_export.py` | L01 builds disjoint packets. L02 [exports one example per occurrence](../data/training/README.md#export-trainer-examples). |
 | Decisions | `detectors/laya.py`, `laya_runtime.py`, `policy.py` | L03–L04 add a separate trained inventory and offline trainer. |
 | Preview | `contracts.py`, `pipeline.py`, `render.py`, `session.py`, `streamlit_app.py` | L05 reuses validation and rendering and checks that the UI stays unchanged. |
 | Runs | `cli.py`, `batch.py`, `batch_worker.py`, `batch_archive.py` | L05 keeps follow-up dispatch and artifacts separate from core jobs. |

@@ -26,7 +26,7 @@ Follow [AGENTS.md](../AGENTS.md) for the State column, claims, isolated branches
 | State | ID | Task | Acceptance evidence |
 | --- | --- | --- | --- |
 | DONE | **DEV02** | **Require designated approval for main.** Coordinator | All paths require the selected owner. Only the repository owner may merge through a PR without a second reviewer. Verify the active rule and ownership file. |
-| HUMAN_REVIEW | **DEV03** | **Streamline the Laya follow-up plan.** Amir | The audit and replay need no second person, the pilot precedes labeling, the scanner limit is documented, and the backlog, design and implementation plan agree. |
+| DONE | **DEV03** | **Streamline the Laya follow-up plan.** Amir | The audit and replay need no second person, the pilot precedes labeling, the scanner limit is documented, and the backlog, design and implementation plan agree. |
 
 The [archived record](core-project-backlog.md#dev02--main-approvals) ends before the merge. See the [closeout](#dev02--main-approvals) for the verified outcome.
 
@@ -72,6 +72,7 @@ The [archived record](core-project-backlog.md#dev02--main-approvals) ends before
 - Scanner limit calculated from the local study files with scanner-v1, the H05 development inputs and the jointly accepted H07 development labels. A REDACT span counts as exposed when any of its characters falls outside the union of all candidates. Result 50/135. No held-out labels were opened.
 - 2026-12-30T20:09:10-05:00 · CHANGES_REQUESTED · A fresh Claude Code reviewer agent reviewed `6037e98d706060f00807eff7d687e1d79d66cbd5` (substantive commit `65c1755`) on `review/dev03-6037e98` in `/home/user/privacy-redaction-tool/.worktrees/review-dev03`. It passed 613 tests with zero skips. It asked to restore 100 human-reviewed decisions per action in LH04 with blind passes and a stratified sample, label 50/135 as a development estimate, require Amir's acceptance of the partial-identifier rule, and complete this entry. All four are addressed. State: AGENT_REVIEW, next a recheck. The 50/135 figure was not re-derived by the reviewer.
 - 2026-12-30T20:09:41-05:00 · HUMAN_REVIEW · The same reviewer agent rechecked `69c6815f7a1402e12d76da57bf9dd445b8c782af` on `review/dev03-69c6815` with [no outstanding requests](https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/80#issuecomment-8240197583). `git diff --check` and 121 local links passed. Next, Amir's review and merge of #80.
+- 2026-12-30T20:14:37-05:00 · DONE · GitHub reports #80 merged by Amir on 2026-12-30 at 20:10:46 EST as `f6047f91c97da25569cde581eac43593614a7d35`, reviewed head `680e4c16f58b167f954b4b18de5a801fff0f62e1`. The integrated tree is identical to that head and 60 local links and anchors pass. `git ls-remote` shows the remote branch absent. The review worktree and local DEV03 branches are removed. No cleanup remains. Recorded in the L02 PR #81 at Amir's request, without a status-only PR.
 
 ### H16 — Instructor-ready local demo
 

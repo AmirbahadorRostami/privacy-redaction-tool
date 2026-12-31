@@ -169,3 +169,57 @@ def test_repetitive_input_at_the_limit_stays_fast(unit):
     started = perf_counter()
     scan((unit * 1200)[:1200])
     assert perf_counter() - started < 1
+
+
+@pytest.mark.parametrize('text,expected', [
+    ('Send it to PO Box 123.', [('PO Box 123', 'HOME_ADDRESS')]),
+    ('My home is on Elm, #12.', [('#12', 'HOME_ADDRESS')]),
+    ('It is near K1A 0B1 somewhere.', [('K1A 0B1', 'HOME_ADDRESS')]),
+    ('My zip code is 02139.', [('02139', 'HOME_ADDRESS')]),
+    ('Drop it at 365 Silk Tree, Reno, NV 89501.', [('365 Silk Tree, Reno, NV 89501', 'HOME_ADDRESS')]),
+    ('I live at 14 Bay of Quinte Road, Belleville.', [('14 Bay of Quinte Road, Belleville', 'HOME_ADDRESS')]),
+    ('I live on A Street.', [('A Street', 'HOME_ADDRESS')]),
+    ('18 Willow Street\r\nOttawa, ON K1A 0B1', [('18 Willow Street\r\nOttawa, ON K1A 0B1', 'HOME_ADDRESS')]),
+    ('Month: May, Day: 12, Year: 1998', [('Month: May, Day: 12, Year: 1998', 'DOB')]),
+    ('Born 03 05 1998.', [('03 05 1998', 'DOB')]),
+    ("My birthday is New Year's Eve.", [("New Year's Eve", 'DOB')]),
+    ('3/4 is my birthday.', [('3/4', 'DOB')]),
+    ('My bday is 5-12.', [('5-12', 'DOB')]),
+    ('Signed M a y a C h e n', [('M a y a C h e n', 'PERSON')]),
+    ('My tenant is April. The rent is due May 3.', [('April', 'PERSON'), ('May 3', 'DOB')]),
+    ('Charlotte Church, Robert Bank, Minh Do and He Wei signed.',
+     [('Charlotte Church', 'PERSON'), ('Robert Bank', 'PERSON'), ('Minh Do', 'PERSON'), ('He Wei', 'PERSON')]),
+    ('My friend Minh Do is coming.', [('Minh Do', 'PERSON')]),
+    ('Summarize the Maya Chen School records.', [('Maya Chen', 'PERSON')]),
+    ('My number is 9 0 2 5 5 5 0 1 4 4.', [('9 0 2 5 5 5 0 1 4 4', 'PHONE')]),
+])
+def test_v2_cued_formats_and_ambiguous_names(text, expected):
+    assert discovered(text) == expected
+
+
+@pytest.mark.parametrize('text,expected', [
+    ('My cell is +1 202-555-0147\n18 Willow Street is my home address.',
+     [('+1 202-555-0147', 'PHONE'), ('18 Willow Street', 'HOME_ADDRESS')]),
+    ('Call +1 202-555-0147 (2 bedrooms) or +44 20 7946 0958 2 times.',
+     [('+1 202-555-0147', 'PHONE'), ('+44 20 7946 0958', 'PHONE')]),
+    ('Call +33 6 12 34 56 78 2026-06-03.', [('+33 6 12 34 56 78', 'PHONE'), ('2026-06-03', 'DOB')]),
+    ('Call +1 202-555-0147 / 202-555-0148.', [('+1 202-555-0147', 'PHONE'), ('202-555-0148', 'PHONE')]),
+    ('I live at 18 Willow Street\nPlumbing Repair\nQuote please',
+     [('18 Willow Street', 'HOME_ADDRESS')]),
+    ('I was born May 12, 1998, 18 Willow Street is home.',
+     [('May 12, 1998', 'DOB'), ('18 Willow Street', 'HOME_ADDRESS')]),
+    ('Due May 12\n1500 units of version 1.10.12', [('May 12', 'DOB')]),
+    ('maya@example.com-please reply', [('maya@example.com', 'EMAIL')]),
+    ('My flight is at 7 Delta time and we delivered 3 Dell units.', []),
+    ('Look at python dot org. Meet me at google dot com. Two people drive.', []),
+])
+def test_candidates_do_not_swallow_neighbouring_text(text, expected):
+    assert discovered(text) == expected
+
+
+@pytest.mark.parametrize('text,rule', [
+    ('maya@example.com', 'email-v2'), ('I live at 18 Willow Street.', 'address-street-v2'),
+    ('Please ask Tomas to call.', 'name-request-v1'),
+])
+def test_origin_names_the_most_specific_rule(text, rule):
+    assert [c.rule_id for c in scan(text)] == ['scanner-v2/'+rule]

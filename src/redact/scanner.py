@@ -33,7 +33,7 @@ class Candidate:
 # Every repetition is bounded. Input length is bounded before any matching.
 # _S is one inline space. _GAP also allows one line break, for wrapped values.
 _S = r'[ \t\u00a0\u2000-\u200a\u202f\u3000]'
-_GAP = r'(?:' + _S + r'{1,3}|' + _S + r'{0,3}\n' + _S + r'{0,3})'
+_GAP = r'(?:' + _S + r'{1,3}|' + _S + r'{0,3}\r?\n' + _S + r'{0,3})'
 _HYPHEN = r'\-\u2010-\u2015\u2212'
 
 
@@ -48,15 +48,16 @@ _AT = r'(?:[\[({<]' + _S + r'?at' + _S + r'?[\])}>]|@)'
 _DOT = r'(?:' + _S + r'{0,2}[\[({<]' + _S + r'?(?:dot|\.)' + _S + r'?[\])}>]' + _S + r'{0,2}|\.)'
 _LABEL = r'[A-Za-z0-9][A-Za-z0-9\-]{0,62}'
 _EMAIL_PATTERNS = (
-    ('email-v2', re.compile(r'(?<![\w.+%\-])' + _LOCAL + '@' + _DOMAIN + r'(?![\w@\-])')),
+    ('email-v2', re.compile(r'(?<![\w.+%\-])' + _LOCAL + '@' + _DOMAIN + r'(?![\w@])')),
     # maya [at] example [dot] com, maya @ example.com
     ('email-obfuscated-v1', re.compile(
         r'(?<![\w.+%\-])\w[\w.+\-]{0,63}(?:' + _DOT + r'\w[\w+\-]{0,30}){0,2}'
         + _S + r'{0,2}' + _AT + _S + r'{0,2}' + _LABEL
-        + r'(?:' + _DOT + _LABEL + r'){1,4}(?![\w@\-])', re.I)),
+        + r'(?:' + _DOT + _LABEL + r'){0,3}' + _DOT + r'[A-Za-z]{2,24}(?![\w@])', re.I)),
     # maya at example dot com, maya dot chen at example dot com
     ('email-spoken-v1', re.compile(
-        r'(?<![\w.+%\-])\w[\w.+\-]{0,63}(?:' + _S + r'dot' + _S + r'\w[\w+\-]{0,30}){0,2}'
+        r'(?<![\w.+%\-])(?!(?:me|us|him|her|them|it|look|looking|meet|find|out|is|are|was|work|works|live|'
+        r'lives|available|hosted|here|there|online|documented|docs|page|site|up|or|and)\b)\w[\w.+\-]{0,63}(?:' + _S + r'dot' + _S + r'\w[\w+\-]{0,30}){0,2}'
         + _S + r'at' + _S + _LABEL + r'(?:' + _S + r'dot' + _S + _LABEL + r'){1,4}(?![\w@\-])', re.I)),
 )
 
@@ -71,8 +72,10 @@ _PHONE_PATTERNS = (
         r'(?<![\w+])(?:(?:\+[1-9][0-9]{0,2}|(?:001|1)(?=[ \t.\-(/]))' + _PSEP + r')?'
         r'(?:\(' + _S + r'?[0-9]{3}' + _S + r'?\)|[0-9]{3})' + _PSEP + r'[0-9]{3}' + _PSEP
         + r'[0-9]{4}' + _EXT, re.I)),
+    # Country code 1 belongs to the pattern above. scan() also caps the digits.
     ('phone-international-v1', 0, re.compile(
-        r'(?<![\w+])(?:\+|00)[1-9][0-9]{0,2}(?:' + _PSEP + r'\(?[0-9]{1,5}\)?){2,6}' + _EXT, re.I)),
+        r'(?<![\w+])(?:\+|00)[2-9][0-9]{0,2}[ .\u00a0\-]?(?:\(0\)[ ]?)?\(?[0-9]{1,5}\)?'
+        r'(?:[ .\u00a0\-]?[0-9]{2,5}){1,5}' + _EXT, re.I)),
     # Common reference-number shapes, so scan() also requires a phone cue just before.
     ('phone-local-v1', 0, re.compile(
         r'(?<![\w+])(?:(?:0[0-9]{1,4}' + _PSEP + r'[0-9]{3,4}' + _PSEP
@@ -93,19 +96,23 @@ _DAY_WORD = (r'(?:' + _words('tenth eleventh twelfth thirteenth fourteenth fifte
 _NUMBER_WORD = _words('oh one two three four five six seven eight nine ten eleven twelve thirteen '
                       'fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty '
                       'fifty sixty seventy eighty ninety')
-_YEAR = (r'(?:[0-9]{4}|[\x27\u2019][0-9]{2}|(?:nineteen|twenty|two' + _S + r'thousand)'
+_YEAR = (r'(?:(?:1[89]|20)[0-9]{2}|[\x27\u2019][0-9]{2}|(?:nineteen|twenty|two' + _S + r'thousand)'
          r'(?:[ \-](?:and[ \-])?' + _NUMBER_WORD + r'){0,3})')
 _DSEP = r'(?:' + _S + r'?[/.' + _HYPHEN + r']' + _S + r'?\n?)'
 _IN_YEAR = r'(?:,?' + _GAP + r'(?:of' + _S + r')?' + _YEAR + r')?(?!\w)'
 _N12, _N31 = r'(?:1[0-2]|0?[1-9])', r'(?:3[01]|[12][0-9]|0?[1-9])'
-_BIRTH_CUE = r'\b(?:born|birthday|birth|dob|b\.)\b[^\n\d]{0,30}?'
+_BIRTH_CUE = r'\b(?:born|birthdays?|birth|birthdate|b-?day|dob|b\.)\b[^\n\d]{0,30}?'
+_NEAR_BIRTH = re.compile(r'\b(?:born|birth\w*|b-?day|dob|turns|turning|turned)\b', re.I)
 _DATE_PATTERNS = (
     ('date-short-v2', 0, re.compile(
         r'(?<![\w.$/])(?!(?:1/[2-8]|2/3|3/[48]|5/8|7/8|24/7)(?![\w/]))(?:' + _N31 + r'/' + _N31
         + r'|(?=0|[0-9]{2}[' + _HYPHEN + r']0)' + _N31 + r'[' + _HYPHEN + r']' + _N31 + r')(?![\w/])')),
+    # Also fractions, ranges and "24/7", so scan() requires a birth word on either side.
+    ('date-short-ambiguous-v1', 0, re.compile(
+        r'(?<![\w.$/])' + _N31 + r'[/' + _HYPHEN + r']' + _N31 + r'(?![\w/])')),
     ('date-iso-v2', 0, re.compile(r'(?<![\w.])[0-9]{4}' + _DSEP + r'[01]?[0-9]' + _DSEP
                                   + r'[0-3]?[0-9](?!\.?[0-9]|(?!T00)\w)')),
-    ('date-numeric-v2', 0, re.compile(r'(?<![\w.])[0-9]{1,2}' + _DSEP + r'[0-9]{1,2}' + _DSEP
+    ('date-numeric-v2', 0, re.compile(r'(?<![\w.])(?<![Vv]ersion )[0-9]{1,2}' + _DSEP + r'[0-9]{1,2}' + _DSEP
                                       + r'(?:[0-9]{4}|[0-9]{2})(?!\.?[0-9]|\w)')),
     ('date-month-v2', 0, re.compile(r'\b' + _MONTH + _GAP + r'(?:the' + _S + r')?(?:' + _DAY + r'|'
                                     + _DAY_WORD + r')(?!\w)' + _IN_YEAR, re.I)),
@@ -143,7 +150,7 @@ _CAP_WORD = r'[A-ZÀ-ÖØ-Þ][\w\u0300-\u036f\x27\u2019\-]{0,39}'
 # Words that never belong inside a street name, such as "5 minutes from the road".
 _NOT_STREET = (r'(?!(?:a|an|and|are|as|at|by|for|from|have|in|into|is|it|its|my|near|of|off|on|onto|'
                r'or|our|out|per|than|that|the|their|then|this|to|via|was|were|will|with|your|'
-               r'way|minutes?|mins?|hours?|hrs?|days?|weeks?|months?|years?|miles?|km|kilomet(?:er|re)s?|'
+               r'way|people|persons?|boxes|dogs|minutes?|mins?|hours?|hrs?|days?|weeks?|months?|years?|miles?|km|kilomet(?:er|re)s?|'
                r'blocks?|am|pm|a\.m|p\.m)\b)')
 _ORDINAL = r'[0-9]{1,3}(?:st|nd|rd|th)'
 _DIRECTION = r'(?:N\.?E|N\.?W|S\.?E|S\.?W|N|S|E|W|North|South|East|West|North(?:east|west)|South(?:east|west))\.?'
@@ -155,12 +162,14 @@ _SUFFIX = (r'(?:Street|Str|St|Road|Rd|Avenue|Aven|Ave|Av|Lane|Ln|Drive|Dr|Boulev
            r'Park|Esplanade|Promenade|Causeway|Bend|Glen|Hollow|Manor|Meadows?|Passage|Broadway)\.?')
 _CORE_SUFFIX = (r'(?:Street|Road|Avenue|Lane|Drive|Boulevard|Court|Way|Crescent|Place|Terrace|Circle|'
                 r'Parkway|Trail|Close|St\.?|Rd\.?|Ave\.?|Ln\.?|Dr\.?|Blvd\.?|Ct\.?|Cres\.?|Pkwy\.?)')
-_LOWER_SUFFIX = _words('street road avenue lane drive boulevard court crescent terrace parkway blvd ave rd')
+_LOWER_SUFFIX = _words('street road avenue lane drive boulevard court crescent terrace parkway way place blvd ave rd st')
 _HOUSE = r'(?:[0-9]{1,5}[A-Za-z]?' + _S + r'?[\-\u2013]' + _S + r'?)?[0-9]{1,6}(?:[A-Za-z]|' + _S + r'1/2)?'
 _ROUTE = (r'(?:(?:' + _WORD + _S + r'{1,2}){0,2}(?:Highway|Hwy|Route|Rte|Road|Rd|Interstate|Concession|'
           r'Line|Sideroad|FM|CR)\.?' + _S + r'{1,2}[0-9]{1,4}[A-Z]?)')
-_STREET = (r'(?:' + _DIRECTION + _S + r'{1,2})?(?:' + _NOT_STREET + r'(?:' + _WORD + r'|(?:St|Mt|Ft|Dr|[A-Z])\.|' + _ORDINAL + r'|[0-9]{1,2})'
-           + _S + r'{1,2}){1,5}?(?:' + _CORE_SUFFIX + r'|(?-i:(?=[A-Z]))' + _SUFFIX + r')(?!\w)(?:' + _S + r'{1,2}(?-i:' + _DIRECTION + r')(?!\w))?')
+# "Bay of Quinte Road": a connector counts only between capitalized words.
+_JOINED_NAME = (r'(?-i:' + _CAP_WORD + _S + r'{1,2}(?:of|on)' + _S + r'{1,2}(?:the' + _S + r'{1,2})?(?=[A-Z]))?')
+_STREET = (r'(?:' + _DIRECTION + _S + r'{1,2})?' + _JOINED_NAME + r'(?:' + _NOT_STREET + r'(?:' + _WORD + r'|(?:St|Mt|Ft|Dr|[A-Z])\.|' + _ORDINAL + r'|[0-9]{1,2})'
+           + _S + r'{1,2}){1,5}?(?:(?-i:(?=[A-Z]))(?:' + _CORE_SUFFIX + r'|' + _SUFFIX + r')|' + _LOWER_SUFFIX + r')(?!\w)(?:' + _S + r'{1,2}(?-i:' + _DIRECTION + r')(?!\w))?')
 _NUMBER_NAME = _words('one two three four five six seven eight nine ten eleven twelve')
 _UNIT_ID = (r'(?:(?:no\.?|number|\#)' + _S + r'?)?(?:(?=[A-Za-z\-]{0,4}[0-9])[A-Za-z0-9][A-Za-z0-9\-]{0,9}|'
             r'(?-i:[A-Z])|' + _NUMBER_NAME + r')(?!\w)')
@@ -190,29 +199,35 @@ _LOCALITY = (r'(?:(?:the' + _S + r')?(?:[Cc]ity|[Tt]own|[Tt]ownship|[Vv]illage|[
 _REGION_POST = (r'(?:(?:' + _REGION_NAME + r'|' + _REGION_CODE + r')(?!\w)(?:' + _JOIN + _POST + r'(?!\w))?|'
                 + _POST + r'(?!\w))')
 _COUNTRY = r'(?:Canada|United States(?: of America)?|USA|U\.S\.A?\.?|United Kingdom|UK)(?!\w)'
-# A place on the next line needs a region or postal code after it, or its own short line.
+# A place on the next line counts only with a region or postal code after it.
 _PLACE = (r'(?-i:(?:(?:' + _S + r'{0,2},(?:' + _S + r'{1,2}in)?' + _S + r'{0,2}|' + _S + r'{1,2}in' + _S + r'{1,2})'
-          + _LOCALITY + r'(?:' + _JOIN + _REGION_POST + r')?|' + _S + _LOCALITY + r'(?=' + _S + r'?(?:[.;)\n]|$))|'
-          + _S + r'{0,2},?\n(?!(?:Thanks|Thank|Regards|Best|Sincerely|Cheers|Please|Dear|Phone|Email|Call|Note)\b)' + _LOCALITY + r'(?=' + _S + r'?(?:\n|$))|' + _JOIN + _LOCALITY + _JOIN + _REGION_POST
+          + _LOCALITY + r'(?:' + _JOIN + _REGION_POST + r')?|' + _S + r'(?!(?:Thanks|Thank|Please|Urgent)\b)' + _LOCALITY + r'(?=' + _S + r'?(?:[.;)\n]|$))|'
+          + _JOIN + _LOCALITY + _JOIN + _REGION_POST
           + r'|' + _JOIN + _REGION_POST + r')(?:' + _JOIN + _COUNTRY + r')?)')
 _TRAILING_UNIT = r'(?-i:' + _S + r'{1,2}(?:[A-Z]-?[0-9]{0,4}|[0-9]{1,5}[A-Z]?)(?=' + _S + r'{0,3}(?:[,.;|)\n]|$)))'
 _TAIL = r'(?:(?:' + _JOIN + r'(?:' + _UNIT + r'|' + _FLOOR + r')\)?){1,2}|' + _TRAILING_UNIT + r')?(?:' + _PLACE + r'){0,2}(?:' + _JOIN + r'(?:' + _UNIT + r'|' + _FLOOR + r'))?'
 _HOME_CUE = (r'\b(?:address|live|lives|living|lived|reside|resides|residing|resident of|residence|home|'
-             r'house|moved|moving|staying|mail(?:ing)?|located|deliver(?:ed)?)\b')
+             r'house|moved|moving|staying|mail(?:ing)?|located)\b')
+_NUMBERED_NAME = (
+    r'(?-i:' + _S + r'{1,2}(?!' + _CALENDAR + r'\b|(?:AM|PM|USD|CAD)\b)(?:' + _DIRECTION + _S + r'{1,2}[0-9]{1,4}|' + _CAP_WORD
+    + r')(?:' + _S + r'{1,2}(?:' + _CAP_WORD + r'|[0-9]{1,4}|' + _ORDINAL + r')){0,3})')
 _ADDRESS_PATTERNS = (
     ('address-street-v2', 0, re.compile(
         r'(?<![\w$#.])(?<![0-9]:)(?:(?:' + _UNIT + r'|' + _FLOOR + r')(?:' + _JOIN + r'|' + _S + r'?[\-\u2013]' + _S + r'?|' + _S + r'(?:at|of|in)' + _S + r'))?'
-        + r'(?:' + _HOUSE + r'|(?:' + _NUMBER_WORD + r'[ \-]){0,3}' + _NUMBER_WORD + r')' + r',?' + _S + r'{1,2}(?:' + _ROUTE + r'(?!\w)|' + _STREET + r')' + _TAIL, re.I)),
+        # A date's year is not a house number: "May 12, 1998, 18 Willow Street".
+        + r'(?!(?:19|20)[0-9]{2}(?:,|' + _S + r'{1,2}[0-9]+' + _S + r'))(?:' + _HOUSE + r'(?:,(?=' + _S + r'{1,2}[A-Za-z]))?|(?:'
+        + _NUMBER_WORD + r'[ \-]){0,3}' + _NUMBER_WORD + r'(?=' + _S + r'{1,2}(?-i:[A-Z])))' + _S + r'{1,2}(?:' + _ROUTE + r'(?!\w)|' + _STREET + r')' + _TAIL, re.I)),
     # A numbered name with no street word, only straight after a home or address cue.
     ('address-labeled-v1', 1, re.compile(
-        r'(?:' + _HOME_CUE + r'[^\w\n]{0,30}(?:(?:is|at|to|in|now|on)\b[^\w\n]{0,3}){0,3}\n?[^\w\n]{0,4}|\b(?:at|to|from)' + _S + r'{1,2})('
-        + _HOUSE + r'(?-i:' + _S + r'{1,2}(?!' + _CALENDAR + r'\b|(?:AM|PM|USD|CAD)\b)(?:' + _DIRECTION + _S + r'{1,2}[0-9]{1,4}|' + _CAP_WORD
-        + r')(?:' + _S + r'{1,2}(?:' + _CAP_WORD + r'|[0-9]{1,4}|' + _ORDINAL + r')){0,3})'
-        + _TAIL + r')', re.I)),
+        r'(?:' + _HOME_CUE + r'[^\w\n]{0,30}(?:(?:is|at|to|in|now|on)\b[^\w\n]{0,3}){0,3}\n?[^\w\n]{0,4})('
+        + _HOUSE + _NUMBERED_NAME + _TAIL + r')', re.I)),
+    # Elsewhere "at 7 Delta" is usually not an address, so a place must follow.
+    ('address-located-v1', 1, re.compile(
+        r'\b(?:at|to|from)' + _S + r'{1,2}(' + _HOUSE + _NUMBERED_NAME + r'(?:' + _JOIN + _UNIT + r')?(?=,)' + _PLACE + r')', re.I)),
     ('address-box-v1', 0, re.compile(
         r'\b(?:P\.?' + _S + r'?O\.?' + _S + r'?Box|R\.?R\.?' + _S + r'?\#?)' + _S + r'{0,2}[0-9]{1,6}(?!\w)(?:' + _PLACE + r')?', re.I)),
     ('address-component-v2', 0, re.compile(
-        r'\b(?i:' + _NOT_STREET + r')(?:(?:' + _CAP_WORD + r'|' + _ORDINAL + r')' + _S + r'{1,2}){1,4}?(?i:' + _CORE_SUFFIX + r')(?!\w)')),
+        r'\b(?:(?=A' + _S + r'(?:Street|St|Avenue|Ave)\b)|(?i:' + _NOT_STREET + r'))' + _JOINED_NAME + r'(?:(?:' + _CAP_WORD + r'|' + _ORDINAL + r')' + _S + r'{1,2}){1,4}?(?i:' + _CORE_SUFFIX + r')(?!\w)')),
     ('address-component-lower-v1', 1, re.compile(
         _HOME_CUE + r'[^\n.!?\d]{0,30}\b(?:on|off|at|near)' + _S + r'((?:' + _NOT_STREET + _WORD + _S + r'){1,3}?'
         + _LOWER_SUFFIX + r')(?!\w)', re.I)),
@@ -250,24 +265,21 @@ purchase put quality question questions reach read reason receipt receive record
 registration regarding remind remove rental repair replace reply report request requested required requirements
 residence respond response results return review rewrite risk safety sale sales say schedule school section
 security see send service services share shall she shipment shipping should show sign signature since sincerely
-so social some someone special start state statement status step steps still subject submit such summarize
+signed so social some someone special start state statement status step steps still subject submit such summarize
 summary support system table tax team telephone tell tenant terms test text thank thanks that the their them
 then there these they this those time title to today tomorrow total track tracking transaction translate
 treatment try turn type unit update us use user vehicle verification verify via visit warranty was we were
-what when where whether which while who why with work would write yes yesterday you your yours
+what when where whether which while who why with work would write year years yes yesterday you your yours
 landlord client applicant recipient sender owner witness
 january february march september october november december feb mar apr jul aug sep sept oct nov dec
 monday tuesday wednesday thursday friday saturday sunday
 """.split())
 # Month names that are also given names or surnames count only next to another name.
 _MONTH_NAMES = frozenset(('april', 'may', 'june', 'july', 'august', 'jan', 'jun'))
-# A capitalized run followed by one of these is an organization or place, not a person.
-_ORGANIZATION = frozenset("""
-inc llc ltd corp corporation company bank clinic hospital library school university college museum church
-department office agency association foundation institute group services solutions logistics insurance
-hotel restaurant cafe market pharmacy centre center society council committee press airport station
-theatre theater arena stadium gallery academy county district festival conference
-""".split())
+# Excluded words that are also surnames count at the end of a name: Minh Do, Maya Best.
+_ALSO_SURNAMES = frozenset('an bank best call card child do free good he her how long read see so to you'.split())
+# These mark a registered company, not a person.
+_COMPANY = frozenset(('inc', 'llc', 'ltd', 'corp'))
 _PARTICLE = _words('de la del della da das di dos du el al bin ibn van von der den ter y')
 _NAME_TOKEN = r'(?-i:' + _CAP_WORD + r')'
 _NAME_RUN = (r'(?-i:(?:[A-ZÀ-ÖØ-Þ]\.' + _S + r'?){0,2}' + _CAP_WORD + r'(?:' + _S + r'{1,2}(?:(?:' + _PARTICLE + _S
@@ -313,35 +325,45 @@ _CUED_NAMES = (
     ('name-possessive-v1', re.compile(
         r'(?<![\w\x27\u2019])(' + _NAME_RUN + r')(?:[\x27\u2019]s|(?<=s)[\x27\u2019])(?=' + _S + r'{1,2}\w)')),
 )
+# After these cues a lone "April" or "June" is read as a name.
+_MONTH_NAME_CUES = frozenset(('name-introduction-v2', 'name-label-v1', 'name-title-v1',
+                              'name-relation-v1', 'name-greeting-v1'))
 # Informal lowercase names, only straight after an explicit self-introduction.
 _LOWER_NAME = re.compile(r'\bmy name is' + _S + r'{1,3}(' + _WORD + r'(?:' + _S + _WORD + r')?)(?!\w)', re.I)
 _SPACED_NAME = re.compile(r'(?<!\w)[A-Z](?:[ .\-][A-Za-z]){3,24}(?!\w)')
 
 
+def _bare(word):
+    return re.sub(r"['\u2019][sS]$", '', word)
+
+
 def _is_name(word):
-    folded = word.casefold()
-    for ending in ("'s", '\u2019s'):
-        folded = folded.removesuffix(ending)
-    return word[0].isupper() and folded not in _NON_NAMES
+    return word[0].isupper() and _bare(word).casefold() not in _NON_NAMES
 
 
-def _trim_name(text, start, end):
+def _ends_name(text, word):
+    """Return whether an excluded word can still be the surname that closes a name."""
+    return (word.group()[0].isupper() and _bare(word.group()).casefold() in _ALSO_SURNAMES
+            and not re.match(_S + r'{1,2}' + _CAP_WORD, text[word.end():]))
+
+
+def _trim_name(text, start, end, months):
     """Cut a cued run at its first excluded word. Return None when no name is left."""
-    kept = None
+    members = []
     for word in _NAME_WORD.finditer(text, start, end):
         if not word.group()[0].isupper():
             continue
-        folded = word.group().casefold()
-        if not _is_name(word.group()) or (kept is None and folded in _MONTH_NAMES
-                                          and word.end() == end and word.start() == start):
+        if not _is_name(word.group()):
+            if members and _ends_name(text, word):
+                members.append(word)
             break
-        kept = word.end()
-    if kept is None:
+        members.append(word)
+    if not members:
         return None
-    for ending in ("'s", '\u2019s'):
-        if text.endswith(ending, start, kept):
-            kept -= 2
-    return start, kept
+    if len(members) == 1 and _bare(members[0].group()).casefold() in _MONTH_NAMES and (
+            not months or re.match(r'\W{0,3}[0-9]', text[members[0].end():])):
+        return None
+    return start, members[-1].start() + len(_bare(members[-1].group()))
 
 
 def _capital_runs(text):
@@ -349,7 +371,8 @@ def _capital_runs(text):
     words = list(_NAME_WORD.finditer(text))
     i = 0
     while i < len(words):
-        if not _is_name(words[i].group()):
+        if not _is_name(words[i].group()) and not (words[i].group() == 'He' and i + 1 < len(words)
+                                                   and _is_name(words[i + 1].group())):
             i += 1
             continue
         members = [i]
@@ -360,34 +383,35 @@ def _capital_runs(text):
             k = j
             while k < len(words) and k - j < 2 and re.fullmatch(_PARTICLE, words[k].group()):
                 k += 1
-            if k >= len(words) or not _is_name(words[k].group()):
+            if k >= len(words):
                 break
-            joint = re.sub(_WORD, '', text[previous.end():words[k].start()]) if k > j else text[previous.end():words[k].start()]
+            closing = not _is_name(words[k].group())
+            if closing and not _ends_name(text, words[k]):
+                break
+            joint = text[previous.end():words[k].start()]
+            if k > j:
+                joint = re.sub(_WORD, '', joint)
             if not re.fullmatch((r'\.' + _S + r'{0,4}|' if initial else '') + _S + r'{1,4}', joint):
                 break
             members.append(k)
             j = k + 1
+            if closing:
+                break
         last = members[-1]
-        following = words[last + 1] if last + 1 < len(words) else None
-        organization = (following is not None and following.group()[0].isupper()
-                        and following.group().casefold() in _ORGANIZATION
-                        and re.fullmatch(r'[ \t]+', text[words[last].end():following.start()]))
-        tokens = [words[m].group().casefold() for m in members]
-        if (len(members) >= 2 and not organization and tokens[-1] not in _ORGANIZATION
-                and any(len(token) > 1 for token in tokens)
+        tokens = [_bare(words[m].group()).casefold() for m in members]
+        following = words[last + 1].group().casefold() if last + 1 < len(words) else ''
+        if (len(members) >= 2 and following not in _COMPANY and any(len(token) > 1 for token in tokens)
                 and not all(token in _MONTH_NAMES for token in tokens)):
-            end = words[last].end()
-            if text.endswith(("'s", '\u2019s'), words[last].start(), end):
-                end -= 2
-            yield words[i].start(), end
+            yield words[i].start(), words[last].start() + len(_bare(words[last].group()))
         i = last + 1
 
 
 def _name_proposals(text):
+    """Return name proposals, most specific rule first."""
     cued, plain = [], [(a, b, 'name-capitals-v2') for a, b in _capital_runs(text)]
     for rule, pattern in _CUED_NAMES:
         for m in pattern.finditer(text):
-            span = _trim_name(text, m.start(1), m.end(1))
+            span = _trim_name(text, m.start(1), m.end(1), rule in _MONTH_NAME_CUES)
             if span is not None:
                 cued.append((*span, rule))
     for m in _LOWER_NAME.finditer(text):
@@ -401,14 +425,12 @@ def _name_proposals(text):
     parts = set()
     for start, end, _ in cued:
         full = next(((a, b) for a, b, _ in plain if a <= start < b), (start, end))
-        parts.update(w.group() for w in _NAME_WORD.finditer(text, full[0], max(end, full[1]))
+        parts.update(_bare(w.group()) for w in _NAME_WORD.finditer(text, full[0], max(end, full[1]))
                      if len(w.group()) > 2 and _is_name(w.group())
-                     and w.group().casefold() not in _MONTH_NAMES)
-    for word in _NAME_WORD.finditer(text):
-        base = re.sub(r"['\u2019]s$", '', word.group())
-        if base in parts:
-            cued.append((word.start(), word.start() + len(base), 'name-repeat-v1'))
-    return cued + plain
+                     and _bare(w.group()).casefold() not in _MONTH_NAMES)
+    repeats = [(w.start(), w.start() + len(_bare(w.group())), 'name-repeat-v1')
+               for w in _NAME_WORD.finditer(text) if _bare(w.group()) in parts]
+    return cued + plain + repeats
 
 
 _FOLD = {code: chr(code - 0xFEE0) for code in range(0xFF01, 0xFF5F)}
@@ -425,6 +447,16 @@ def _fold(text):
     return ''.join(text[i] for i in kept).translate(_FOLD), kept
 
 
+def _cap_digits(text, start, end):
+    """Drop trailing groups beyond 13 digits, such as a date after a phone number."""
+    while sum(char.isdigit() for char in text[start:end]) > 13:
+        shorter = re.match(r'(.*[0-9)])[ .\-\u00a0]+[^ .\-\u00a0]*$', text[start:end], re.S)
+        if shorter is None:
+            break
+        end = start + shorter.end(1)
+    return end
+
+
 def scan(text: str) -> tuple[Candidate, ...]:
     """Return ordered, distinct proposals without assigning actions or logging text.
 
@@ -434,20 +466,26 @@ def scan(text: str) -> tuple[Candidate, ...]:
     _utf8(text, 'text')
     _require(len(text) <= MAX_INPUT_CHARS, 'input length')
     text, kept = _fold(text)
-    proposals = set()
+    found = {}  # The first rule in table order names a span that several rules match.
     for rule, pattern in _EMAIL_PATTERNS:
         for m in pattern.finditer(text):
-            proposals.add((m.start(), m.end(), 'EMAIL', rule))
+            found.setdefault((m.start(), m.end(), 'EMAIL'), rule)
     for category, table in (('PHONE', _PHONE_PATTERNS), ('DOB', _DATE_PATTERNS),
                             ('HOME_ADDRESS', _ADDRESS_PATTERNS)):
         for rule, group, pattern in table:
             for m in pattern.finditer(text):
-                if (rule == 'phone-local-v1'
-                        and not _PHONE_CUE.search(text, max(0, m.start() - 60), m.start())):
+                start, end = m.span(group)
+                if rule == 'phone-local-v1' and not _PHONE_CUE.search(text, max(0, start - 60), start):
                     continue
-                proposals.add((m.start(group), m.end(group), category, rule))
+                if (rule == 'date-short-ambiguous-v1'
+                        and not _NEAR_BIRTH.search(text, max(0, start - 80), end + 80)):
+                    continue
+                if rule == 'phone-international-v1':
+                    end = _cap_digits(text, start, end)
+                found.setdefault((start, end, category), rule)
     for start, end, rule in _name_proposals(text):
-        proposals.add((start, end, 'PERSON', rule))
+        found.setdefault((start, end, 'PERSON'), rule)
+    proposals = [(*span, rule) for span, rule in found.items()]
 
     # Prefer complete spans over contained variants in the same category.
     # Name-like street/locality tokens are already represented by the address.
@@ -459,8 +497,7 @@ def scan(text: str) -> tuple[Candidate, ...]:
                for a, b, cat, _ in proposals if (a, b, cat, _) != item
                and (a < start or end < b or cat != category)):
             continue
-        if not any(a == start and b == end and cat == category for a, b, cat, _ in selected):
-            selected.append(item)
+        selected.append(item)
     selected.sort(key=lambda p: (p[0], p[1], p[2]))
     return tuple(Candidate(f'c{i}', kept[a], kept[b - 1] + 1, cat, f'{SCANNER_REVISION}/{rule}')
                  for i, (a, b, cat, rule) in enumerate(selected, 1))

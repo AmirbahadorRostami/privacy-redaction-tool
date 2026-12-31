@@ -2,7 +2,7 @@
 
 A local Python tool for comparing three privacy detectors while preserving useful prompt details: deterministic rules, a Laya decision model, and Qwen3-4B. The repository supplies the Python foundation, shared validated records, a versioned policy loader, a deterministic scanner/rules baseline and shared automatic preview rendering. The [base Laya adapter](docs/base-laya-adapter.md) uses shared-scanner candidates. The [Qwen adapter](docs/qwen-adapter.md) discovers passages independently and grounds exact quotations in the original input. Both use pinned local models.
 
-The scanner now runs as [scanner-v2](docs/scanner-v2-results.md), which misses far fewer names, addresses and dates. The next planned phase, a [privacy-specific Laya experiment](docs/high-level-design.md#privacy-specific-laya), is on hold until Amir decides whether it is worth it. The [three-detector study](docs/study-error-analysis.md) used scanner-v1 and stays frozen.
+The scanner now runs as [scanner-v2](docs/scanner-v2-results.md), which misses far fewer names and addresses. The next planned phase, a [privacy-specific Laya experiment](docs/high-level-design.md#privacy-specific-laya), is on hold until Amir decides whether it is worth it. The [three-detector study](docs/study-error-analysis.md) used scanner-v1 and stays frozen.
 
 **For instructors** · [Run the local demo](docs/instructor-quickstart.md) from a clean checkout, compare all three detectors and verify the downloaded text. You can try Rules before downloading any models.
 

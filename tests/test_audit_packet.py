@@ -207,3 +207,9 @@ def test_committed_selection_has_one_hundred_balanced_decisions():
     assert sum(len(row["candidate_ids"]) for row in chosen["source"]) == 60
     # Source passages stay out of Git. Only their row, hash and candidate IDs are committed.
     assert all(set(row) == {"source_row", "text_sha256", "candidate_ids"} for row in chosen["source"])
+
+
+def test_committed_selection_states_the_accepted_rule():
+    chosen = json.loads((ROOT / "data/training/audit-001.json").read_text())
+    assert "only part of a private detail" in chosen["labeling_rule"]
+    assert "partly public and partly private, choose Review" in chosen["labeling_rule"]

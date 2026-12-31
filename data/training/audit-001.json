@@ -3,7 +3,7 @@
  "policy_id": "privacy-policy-v1.0",
  "policy_revision": "eb04171b42caef2f93ad84af061dbec459962ef80998683fdc93bbd7b4da0d80",
  "scanner_revision": "scanner-v2",
- "labeling_rule": "PENDING",
+ "labeling_rule": "If the highlight holds only part of a private detail, such as \"Maya\" from \"Maya Chen\" or a private street without its city, choose Redact. If it is partly public and partly private, choose Review.",
  "source": [
   {
    "source_row": 96,

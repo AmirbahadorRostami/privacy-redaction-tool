@@ -18,6 +18,13 @@ uv run --locked --offline --no-sync python -m redact.audit_packet build \
 
 The command stops if a document shares a source group, text hash, exact text or near-duplicate passage with either benchmark split. It reads input-only exports and never opens labels. Near-duplicates share at least 80% of the shorter text's four-character sequences, so an excerpt counts too. Paraphrases with different wording can pass.
 
+**Labeling rule.** The policy covers partial addresses. On December 30, 2026 (Toronto) Amir extended that to every category for training labels: a candidate that holds only part of a private detail is REDACT, and one that is partly public and partly private is REVIEW. `privacy-policy-v1.0` is unchanged.
+
+| Fixed before any label | SHA-256 |
+| --- | --- |
+| `packet.json` | `237c30264da2bb8c01c0dfef854b75fb8da08fb759239366ec9d3f4bcc72e86a` |
+| Agent proposals, one pass, kept out of Git until Amir has labeled | `445631c92662fb7fc3ea738b6c8a597646bc9fe3e16e963e1a237a5dc3e00241` |
+
 The output is `packet.json` and `label.html`. Open the page in a browser, label every decision and save `audit-labels.json`. It works offline and holds no proposed actions. Keep the agent proposals closed until the labels are saved, then compare:
 
 ```sh

@@ -1,6 +1,6 @@
 # Laya training check on the study Mac
 
-L03 trained the real pinned English checkpoint once on December 30, 2026 (Toronto), with Amir's permission. It shows that training, saving, offline reload and preview work on this Mac. It says nothing about accuracy. LH02 stays open until Amir accepts a pilot measurement.
+L03 trained the real pinned English checkpoint once on December 30, 2026 (Toronto), with Amir's permission. It shows that training, saving, offline reload and preview work on this Mac. It says nothing about accuracy. Amir accepted it as the LH02 pilot on December 30, 2026 (Toronto). Person-hours were not recorded.
 
 **Setup.** M2 Max, 32 GB, macOS 27.2.1, Python 3.11.15, Laya 0.4.31, torch 2.15.0 and transformers 5.22.2 from the lockfile. Code at `28b88fb6f08e2a02ea257d13fa15546c47fa5426`, in a fresh clone. The commands are in the [training workspace](../data/training/README.md#train-and-reload-one-checkpoint). Input was the 18 fictional decisions in `data/training/pilot-decisions.json`: 8 REDACT, 7 KEEP and 3 REVIEW.
 

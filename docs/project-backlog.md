@@ -35,7 +35,7 @@ The [archived record](core-project-backlog.md#dev02--main-approvals) ends before
 | State | ID | Task and owner | Needs | Acceptance evidence |
 | --- | --- | --- | --- | --- |
 | DONE | **L00** | Plan the follow-up · Codex | Core record through H15 | Archive matches the merged backlog. H16 remains visible. Design, plan, references and task dependencies agree. |
-| TODO | **L02** | Export trainer examples · Agent | L00 | Match the [inference serializer](base-laya-adapter.md#decisions-offsets-and-limits) exactly. Isolate expected actions. Test Unicode, repeated values with different actions, bad slices, forbidden metadata, token overflow and rejected groups. Develop on new fictional fixtures. Reconcile every accepted and rejected row in a manifest. |
+| IN_PROGRESS | **L02** | Export trainer examples · Agent | L00 | Match the [inference serializer](base-laya-adapter.md#decisions-offsets-and-limits) exactly. Isolate expected actions. Test Unicode, repeated values with different actions, bad slices, forbidden metadata, token overflow and rejected groups. Develop on new fictional fixtures. Reconcile every accepted and rejected row in a manifest. |
 | TODO | **L03** | Build the offline pilot and checkpoint loader · Agent | L02 | Verify a distinct local checkpoint inventory without changing base pins. Exercise optimization, save, reload and validated preview. Test changed files, device fallback, invalid choices, empty scans and sanitized failures. Keep model packages optional. |
 | TODO | **LH02** | Measure the pilot · Amir | L03 | Within six person-hours, train on a small set of new fictional examples on the study Mac. Label quality is not under test, and the pilot weights are discarded. Record optimizer steps, skips, zero calibration items, device, peak memory, time, hashes and offline reload with valid typed decisions. Estimate three runs and supervision. |
 | TODO | **L01** | Prepare candidate and audit packets · Agent | L00 | Use the [source audit](nemotron-source-audit.md) and [allocation](benchmark-allocation.md). Check source, family, template, exact and near-duplicate exclusions before expansion. Validate offsets, scanner origin, policy and provenance. Propose one labeling rule for candidates that cover only part of an identifier, and get Amir's acceptance before any labeling. Produce agent-proposed labels and a separate blind packet, without the proposals, for 100 decisions spanning all actions and categories. Test overlap rejection and repeated occurrences. |
@@ -60,6 +60,10 @@ The [archived record](core-project-backlog.md#dev02--main-approvals) ends before
 | TODO | **LH07** | Interpret and reproduce · Amir | LH06 | Report each paired difference, uncertainty, denominators, bounds, coverage, errors, scanner misses and effort. Include regressions and the prior-use limitation. Compute the scanner-only limit on the 200 test prompts and report trained results next to it. From a clean checkout, a script verifies hashes and replays a fixed synthetic subset offline. State that the same operator ran it. Record discrepancies and the artifact guide. |
 
 ## Task activity
+
+### L02 — Training example export
+
+- 2026-12-30T20:11:50-05:00 · IN_PROGRESS · Claude Code, assigned by the project coordinator after Amir merged #80. Branch `task/l02-training-export`, isolated clone `/home/user/privacy-redaction-tool`, base `f6047f91c97da25569cde581eac43593614a7d35`. No open PRs at claim. L00 is DONE. Scope: turn labeled scanner decisions into trainer JSONL and a reconciling manifest, on fictional fixtures. No training, no benchmark data and no held-out labels.
 
 ### DEV03 — Leaner follow-up plan
 

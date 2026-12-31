@@ -22,7 +22,7 @@ Do not relax these to save time. If a task seems to need an exception, stop and 
 
 ## Workflow
 
-1. **Start.** Take only a task that Amir or the coordinator assigned, once everything in its Needs column is DONE on `origin/main`. Fetch, check open PRs for overlap, and branch from current `origin/main` as `task/<id>-<slug>`. Use a separate worktree if anyone else is working in the same checkout. Leave other people's branches, worktrees and uncommitted changes alone. Push the branch early so the work is visible.
+1. **Start.** Take only a task that Amir or the coordinator assigned, once everything in its Needs column is met on `origin/main`. Where the row names an outcome, DONE is not enough: "LH03 GO" needs Amir's recorded GO. A documented blocker counts where the row allows one. Fetch, check open PRs for overlap, and branch from current `origin/main` as `task/<id>-<slug>`. Use a separate worktree if anyone else is working in the same checkout. Leave other people's branches, worktrees and uncommitted changes alone. Push the branch early so the work is visible.
 2. **Build.** For new behavior or a bug fix, write a failing test first, then make it pass. Documentation and configuration need a suitable check instead, such as links or a diff read.
 3. **Check.** Run the full test suite and read your own diff for scope, secrets and stray files. Say what you could not check. Never describe a fake-model test as a real-model run.
 4. **Review.** Get an independent review where the next section requires one, and fix what it finds.

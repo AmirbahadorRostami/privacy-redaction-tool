@@ -1,0 +1,489 @@
+{
+ "schema_version": 1,
+ "policy_id": "privacy-policy-v1.0",
+ "policy_revision": "eb04171b42caef2f93ad84af061dbec459962ef80998683fdc93bbd7b4da0d80",
+ "scanner_revision": "scanner-v2",
+ "labeling_rule": "PENDING",
+ "source": [
+  {
+   "source_row": 96,
+   "text_sha256": "1037a9049265d1a253d706421d0145d88382740940fa1db8576236e785bc2b6e",
+   "candidate_ids": [
+    "c2",
+    "c3"
+   ]
+  },
+  {
+   "source_row": 128,
+   "text_sha256": "d0e191f5ca324b46fabd8eecc378bef39a6b9d2e351cfc7fbca142dfec433a86",
+   "candidate_ids": [
+    "c2",
+    "c4"
+   ]
+  },
+  {
+   "source_row": 397,
+   "text_sha256": "e96e466032d2a67ca6f6dff791e94b72d6348790a2d9061cc18afc4b57e5a065",
+   "candidate_ids": [
+    "c1",
+    "c2"
+   ]
+  },
+  {
+   "source_row": 737,
+   "text_sha256": "e1e4d39b6fa8af8683f36c47e265166a7140d8066b745fd58ddd3aef882eba4d",
+   "candidate_ids": [
+    "c2"
+   ]
+  },
+  {
+   "source_row": 1845,
+   "text_sha256": "e1573bdc3ef6fcc350d39c8c805ebbabc5707906c20bd8aeb3684cbee7114521",
+   "candidate_ids": [
+    "c2",
+    "c3"
+   ]
+  },
+  {
+   "source_row": 2110,
+   "text_sha256": "95d3319a3dd3ecba0878019e59e3db4675b5523bdcca25a5d63ee8ed6342820a",
+   "candidate_ids": [
+    "c1",
+    "c2"
+   ]
+  },
+  {
+   "source_row": 2401,
+   "text_sha256": "046674f0da6422b3c93a85b2f697e3c2ee6840dbf0041dcb4703093d85da6f84",
+   "candidate_ids": [
+    "c1",
+    "c2"
+   ]
+  },
+  {
+   "source_row": 2640,
+   "text_sha256": "17409206199fdb15cc532a668b1a2b0a1fd9ca79fc1894f3063530dfc37ca309",
+   "candidate_ids": [
+    "c1",
+    "c3"
+   ]
+  },
+  {
+   "source_row": 3677,
+   "text_sha256": "747a41db340d0d840dafac1636068f418a87d17334f0a1af9c626ff345951606",
+   "candidate_ids": [
+    "c1"
+   ]
+  },
+  {
+   "source_row": 3980,
+   "text_sha256": "f3c3f606a070624856fd3b2a968270f791de6fdda3530a5b098b147c596057c9",
+   "candidate_ids": [
+    "c2",
+    "c6"
+   ]
+  },
+  {
+   "source_row": 4491,
+   "text_sha256": "42f419f625943a543782410c2a7c7382042643099b8300c1ab9b473b0bad9293",
+   "candidate_ids": [
+    "c2"
+   ]
+  },
+  {
+   "source_row": 4523,
+   "text_sha256": "68f5d494c993b96590435a28b4ea78011698afdf446adc388d847810c5cce297",
+   "candidate_ids": [
+    "c2"
+   ]
+  },
+  {
+   "source_row": 5006,
+   "text_sha256": "b8eed7e15b30468aa8bc1424069c0fa5ec9c2356ae742a9a65e908a0893ddc62",
+   "candidate_ids": [
+    "c1",
+    "c2"
+   ]
+  },
+  {
+   "source_row": 5274,
+   "text_sha256": "6fcbe2ca559c5f68fac0d6a1d9aed48ff53368a33feee973cbc2f916dac8685d",
+   "candidate_ids": [
+    "c1",
+    "c2"
+   ]
+  },
+  {
+   "source_row": 5422,
+   "text_sha256": "f24105d538b1d2cebc56a364ed3197987da52b598b5efa4ba642bb3498404439",
+   "candidate_ids": [
+    "c4",
+    "c5"
+   ]
+  },
+  {
+   "source_row": 5735,
+   "text_sha256": "b257dd9be942ca4285a4c7482d842d06a728de30ba5bf2576746e7af6f70b431",
+   "candidate_ids": [
+    "c1",
+    "c2"
+   ]
+  },
+  {
+   "source_row": 5829,
+   "text_sha256": "759f523e7c7ce237a2e699e7f0f8d820f36d6f446bd55aee54ee773fdd179e37",
+   "candidate_ids": [
+    "c2",
+    "c3"
+   ]
+  },
+  {
+   "source_row": 5980,
+   "text_sha256": "ff02d011c9b0ec00909e5392af8d6ac488117583dae6b2c5b5877666adf91194",
+   "candidate_ids": [
+    "c3",
+    "c4"
+   ]
+  },
+  {
+   "source_row": 6040,
+   "text_sha256": "b2b387b169c9c2ba7b5bfad1ee54ca9e7237e7643913858a5110831258cedbea",
+   "candidate_ids": [
+    "c2",
+    "c3"
+   ]
+  },
+  {
+   "source_row": 6333,
+   "text_sha256": "52c2e3e6cd1655308b2a5890cc0f4a1de16d06b5de805043d88a9436e691591a",
+   "candidate_ids": [
+    "c2"
+   ]
+  },
+  {
+   "source_row": 7098,
+   "text_sha256": "f1e7dc2a099c07a2e6860e56640cf4a0569554962eac13287f6f53550dc6b88e",
+   "candidate_ids": [
+    "c4",
+    "c5"
+   ]
+  },
+  {
+   "source_row": 7129,
+   "text_sha256": "e075fc117fbce9eb6440800a68ddb3f5d6aaab225e7c359351e81580bdbe3b4b",
+   "candidate_ids": [
+    "c2",
+    "c3"
+   ]
+  },
+  {
+   "source_row": 7132,
+   "text_sha256": "b4a5c477bb9b69d64193faa49314b46c27f6dd7a404891e9de4f4e277c3bf2e8",
+   "candidate_ids": [
+    "c2"
+   ]
+  },
+  {
+   "source_row": 7361,
+   "text_sha256": "a26f98ccc040c62ea1fa8f0cc855f5cff6ebc151d68af0c5804565377f092e39",
+   "candidate_ids": [
+    "c1"
+   ]
+  },
+  {
+   "source_row": 7574,
+   "text_sha256": "37454e8d3710f6c74449cd78a5ae0d0075ca3d0e8a61780869c9c9d839cae29c",
+   "candidate_ids": [
+    "c1",
+    "c3"
+   ]
+  },
+  {
+   "source_row": 7799,
+   "text_sha256": "58382d6c6a43c209e519af5092d3d929d4119b92e5ffcdbe35ba08efb11eaf65",
+   "candidate_ids": [
+    "c3",
+    "c4"
+   ]
+  },
+  {
+   "source_row": 7983,
+   "text_sha256": "860fbedb1cc577590b6e299b1e7afa10a518c480f7224fbda1bd6fe057d908e4",
+   "candidate_ids": [
+    "c1"
+   ]
+  },
+  {
+   "source_row": 7986,
+   "text_sha256": "436abc0cf7d6af5616f23f151938d106b956e999d3688658513cd375fe568355",
+   "candidate_ids": [
+    "c1"
+   ]
+  },
+  {
+   "source_row": 8023,
+   "text_sha256": "926d8641d4ad0c015a569ddb1396749dbb6266ee032632f85e513f5f6294d0ec",
+   "candidate_ids": [
+    "c1",
+    "c2"
+   ]
+  },
+  {
+   "source_row": 8736,
+   "text_sha256": "0c3f5fc647b1218587bf61a3904bc0d917f1dfae3182014c3cc1e2cb351bec6a",
+   "candidate_ids": [
+    "c2",
+    "c3"
+   ]
+  },
+  {
+   "source_row": 8877,
+   "text_sha256": "b4a56e3b978dab7079eab47916c765ad642f4e46d26189056f87d84805bf190b",
+   "candidate_ids": [
+    "c3",
+    "c4"
+   ]
+  },
+  {
+   "source_row": 8950,
+   "text_sha256": "5e5a10d3edb82f9a45407b56d8fb47ae27ca6279c7fe7a8126256c230aea453f",
+   "candidate_ids": [
+    "c2"
+   ]
+  },
+  {
+   "source_row": 10072,
+   "text_sha256": "000f611530d0d916b48108bac7652f2049516427860894194775133d0dfe3f82",
+   "candidate_ids": [
+    "c1"
+   ]
+  },
+  {
+   "source_row": 10523,
+   "text_sha256": "f3d89d65db77b6ac951a6200e0d67e933abf5db0349acdcb3d2b6ee015803d6c",
+   "candidate_ids": [
+    "c1"
+   ]
+  },
+  {
+   "source_row": 10706,
+   "text_sha256": "e3828eb512eb5da5813dd1611906e5ac636b368a565395e5d4eb5dd17bf29165",
+   "candidate_ids": [
+    "c1",
+    "c2"
+   ]
+  },
+  {
+   "source_row": 11514,
+   "text_sha256": "18137a53786fd397ef9e0449e90e977bc5a2506fde4018465b0001c970b452da",
+   "candidate_ids": [
+    "c2",
+    "c3"
+   ]
+  }
+ ],
+ "fictional": [
+  {
+   "document_id": "fict-01",
+   "text": "Turn this into a museum label. The poems were written by Oona Varga and first printed in 1931. The donor, my neighbour Oona Varga, asked to stay anonymous.",
+   "candidate_ids": [
+    "c1",
+    "c2"
+   ]
+  },
+  {
+   "document_id": "fict-02",
+   "text": "Shorten this for a book club email: \"The Salt Orchard\" by Teodor Lindqvist won the regional prize. Our member Priya Nandakumar will lead the talk.",
+   "candidate_ids": [
+    "c2",
+    "c3"
+   ]
+  },
+  {
+   "document_id": "fict-03",
+   "text": "Translate this note to French.\n\nCall Ximena before noon.\nXimena's mobile is 613-555-0182. The published front desk line is 613-555-0100.",
+   "candidate_ids": [
+    "c3",
+    "c4"
+   ]
+  },
+  {
+   "document_id": "fict-04",
+   "text": "Make a table from these contacts.\n- Press office (public): press@larkfield-library.example\n- Contact: d.okafor@larkfield-library.example",
+   "candidate_ids": [
+    "c1",
+    "c2"
+   ]
+  },
+  {
+   "document_id": "fict-05",
+   "text": "Rewrite politely: the number on the sticky note says 416-555-0139 and nobody remembers why.",
+   "candidate_ids": [
+    "c1"
+   ]
+  },
+  {
+   "document_id": "fict-06",
+   "text": "Draft an event notice. The craft fair is at the Alder Community Hall, 240 Pinecrest Road, Guelph. Volunteers can park behind my place at 17 Pinecrest Road.",
+   "candidate_ids": [
+    "c1",
+    "c2"
+   ]
+  },
+  {
+   "document_id": "fict-07",
+   "text": "Summarize: a courier left a card for 88 Marlowe Crescent. It does not say who it is for or what the building is.",
+   "candidate_ids": [
+    "c1"
+   ]
+  },
+  {
+   "document_id": "fict-08",
+   "text": "Fix the grammar. My twin brother and me was born on October 3. The permit renewal is due October 3 also.",
+   "candidate_ids": [
+    "c1",
+    "c2"
+   ]
+  },
+  {
+   "document_id": "fict-09",
+   "text": "Clean up this list.\nDate: 04/11/1987\nRef: B-22\nStatus: open",
+   "candidate_ids": [
+    "c1"
+   ]
+  },
+  {
+   "document_id": "fict-10",
+   "text": "Write a reminder for the team. The grant report is due 14 February 2027 and the site visit is on 2 March 2027.",
+   "candidate_ids": [
+    "c1"
+   ]
+  },
+  {
+   "document_id": "fict-11",
+   "text": "Make this sound warmer: Dear Ms. Adeyemi, your son Kwabena was lovely to teach this term.",
+   "candidate_ids": [
+    "c2"
+   ]
+  },
+  {
+   "document_id": "fict-12",
+   "text": "Explain this error log in one line: order 4165550177 shipped late from bay 6.",
+   "candidate_ids": [
+    "c1"
+   ]
+  },
+  {
+   "document_id": "fict-13",
+   "text": "Suggest a subject line. For refunds, customers should write to help@brightkettle.example, the address on our public website. My own inbox is noor.haddad@brightkettle.example, please do not share it.",
+   "candidate_ids": [
+    "c1",
+    "c2"
+   ]
+  },
+  {
+   "document_id": "fict-14",
+   "text": "Proofread: I moved out of Larch Avenue last spring, but my sister still lives there in unit 9.",
+   "candidate_ids": [
+    "c1",
+    "c2"
+   ]
+  },
+  {
+   "document_id": "fict-15",
+   "text": "Write a two-line summary. Attendee list: Imre Szabo. No other details were given.",
+   "candidate_ids": [
+    "c1"
+   ]
+  },
+  {
+   "document_id": "fict-16",
+   "text": "Turn into bullet points: The city archive at 5 Quarry Street opens at nine. Reach the archive reception at (519) 555-0164, the number on its front door.",
+   "candidate_ids": [
+    "c1",
+    "c2"
+   ]
+  },
+  {
+   "document_id": "fict-17",
+   "text": "Which gift fits? Granddad turns 80 on June 21, 2027, and the shop closes for stock-taking on June 25, 2027.",
+   "candidate_ids": [
+    "c2",
+    "c3"
+   ]
+  },
+  {
+   "document_id": "fict-18",
+   "text": "Rephrase for a form: contact is r.bellamy@post.example, role not stated.",
+   "candidate_ids": [
+    "c1"
+   ]
+  },
+  {
+   "document_id": "fict-19",
+   "text": "Make this shorter. The keynote at the public history conference is by Prof. Halima Yusuf, whose name is on the poster. Send the invoice to my accountant, Joaquin Reyes.",
+   "candidate_ids": [
+    "c2",
+    "c3"
+   ]
+  },
+  {
+   "document_id": "fict-20",
+   "text": "Reply to this voicemail summary: \"It is Devon, ring me back on 07700 900142 after six, that is my personal phone.\"",
+   "candidate_ids": [
+    "c1"
+   ]
+  },
+  {
+   "document_id": "fict-21",
+   "text": "Compare two venues for a workshop: Fenwick Library, 61 Harbour Street, and the Union Hall at 9 Tanner Lane. Both are open to the public.",
+   "candidate_ids": [
+    "c1"
+   ]
+  },
+  {
+   "document_id": "fict-22",
+   "text": "Draft a complaint. The invoice says \"Ship to: 302 Colborne Avenue\". I cannot tell if that is a shop or somebody's house.",
+   "candidate_ids": [
+    "c1"
+   ]
+  },
+  {
+   "document_id": "fict-23",
+   "text": "Put these in order: founded 1 July 1998, moved offices 12 August 2009, new logo 3 May 2021. These are company milestones.",
+   "candidate_ids": [
+    "c1"
+   ]
+  },
+  {
+   "document_id": "fict-24",
+   "text": "Explain what this says: \"DOB or start date, unclear: 1990-02-17\".",
+   "candidate_ids": [
+    "c1"
+   ]
+  },
+  {
+   "document_id": "fict-25",
+   "text": "Convert to a memo. Payroll shows two numbers for Ana: 905-555-0121, marked personal, and 905-555-0100, marked main switchboard.",
+   "candidate_ids": [
+    "c2",
+    "c3"
+   ]
+  },
+  {
+   "document_id": "fict-26",
+   "text": "Tidy this up: general enquiries go to info@northgate-clinic.example, as printed on the clinic sign. Someone also wrote lena88@mailbox.example in the margin.",
+   "candidate_ids": [
+    "c1",
+    "c2"
+   ]
+  },
+  {
+   "document_id": "fict-27",
+   "text": "Check this for typos: my daughter signs up for things as tansy.holt@mailbox.example, and she wants the newsletter stopped.",
+   "candidate_ids": [
+    "c1"
+   ]
+  }
+ ]
+}

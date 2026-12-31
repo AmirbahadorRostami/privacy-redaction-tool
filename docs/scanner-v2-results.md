@@ -10,11 +10,13 @@ These are the 100 H05 development prompts scored against the accepted developmen
 | --- | ---: | ---: | ---: |
 | Base Laya, scanner-v1 (archived H09 run) | 115 / 135 | 5 / 240 | 67 / 70 |
 | Rules, scanner-v1 (archived H09 run) | 110 / 135 | 0 / 240 | 60 / 70 |
+| Base Laya, scanner-v2 | 114 / 135 | 5 / 240 | 66 / 70 |
 | Rules, scanner-v2 | 100 / 135 | 0 / 240 | 55 / 70 |
+| Rules, scanner-v2, items marked REVIEW also hidden | 20 / 135 | 56 / 240 | 15 / 70 |
 | Redact everything, scanner-v1 | 50 / 135 | 86 / 240 | 40 / 70 |
 | Redact everything, scanner-v2 | 20 / 135 | 86 / 240 | 15 / 70 |
 
-The Rules rows are automatic previews before review. With scanner-v2, 80 of those 100 previews are blocked for review. None of the 10 sensitive prompts that came back READY had an exposed span. Base Laya has not been run on scanner-v2.
+The Rules rows are automatic previews before review. With scanner-v2, 80 of those 100 previews are blocked for review. None of the 10 sensitive prompts that came back READY had an exposed span. Base Laya never chose REVIEW, so hiding its review items changes nothing.
 
 | Exposed after redacting everything | scanner-v1 | scanner-v2 |
 | --- | ---: | ---: |
@@ -26,6 +28,14 @@ The Rules rows are automatic previews before review. With scanner-v2, 80 of thos
 | Candidates proposed | 250 | 235 |
 
 **What it means.** The scanner now limits any later decision step to 20 of 135 exposed spans, down from 50. Redacting everything still damages about a third of the needed details and removes all 75 spans labeled KEEP. A better scanner does not fix that, because it does not decide what to keep.
+
+## Base Laya and Rules on scanner-v2
+
+Amir approved this rerun on December 30, 2026 (Toronto). It ran both detectors once on the 100 development prompts at `26cbeb3b304378c2238aee4f155ae9b724d075ea`, on the study Mac with network access denied. The settings match the H09 pilot except for power: the Mac was on battery with Low Power Mode on, so its times are not comparable. All 200 attempts gave valid previews. The attempt records have SHA-256 `da0a229b61d6c14efc9066e4ad3d582a1aaa6fc05dac5e9846db6089d1e09c04` and stay on the study Mac.
+
+Base Laya made 208 KEEP and 27 REDACT decisions. It chose KEEP for 103 candidates that overlap a REDACT label, and all 100 previews came back READY, 66 of them with an exposed span. The better scanner barely helped it.
+
+Before the run, the agent proposed a bar for skipping training: at most 27 exposed spans and 24 damaged details. Amir has not adopted it as a study criterion. Neither detector met it. Amir then chose to prepare the fine-tuning data.
 
 ## Training-source check
 

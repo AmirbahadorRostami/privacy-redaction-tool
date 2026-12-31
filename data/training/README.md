@@ -4,6 +4,29 @@ Follow the [active backlog](../../docs/project-backlog.md) and [feasibility deci
 
 Keep source groups disjoint from both benchmark splits. Store local rows, linkage manifests and blind audit packets in ignored `data/training/local/`. Use ignored `checkpoints/` for derived weights and distinct ignored `runs/` directories for pilot, training and evaluation outputs. Keep the original model inventory unchanged. Commit only deliberately reviewed, sanitized documentation and reproducibility metadata. Never use interactive prompts or held-out labels as training data.
 
+## Build the blind audit packet
+
+L01 prepares the 100 decisions that Amir labels for LH01. [`audit-001.json`](audit-001.json) selects them: 60 from 36 documents of the pinned Nemotron training split, and 40 from 27 passages an agent wrote to add KEEP and REVIEW cases. Each category has 20. Source passages stay out of Git, so the file holds only their row numbers, text hashes and candidate IDs.
+
+```sh
+uv run --locked --offline --no-sync python -m redact.audit_packet build \
+  --selection data/training/audit-001.json \
+  --source data/raw/train-00000-of-00001.parquet \
+  --benchmark-inputs data/local/h05/candidate/dev-inputs.jsonl data/local/h05/candidate/test-inputs.jsonl \
+  --output-dir data/training/local/audit-001
+```
+
+The command stops if a document shares a source group, text hash, exact text or near-duplicate passage with either benchmark split. It reads input-only exports and never opens labels. Near-duplicates share at least 80% of the shorter text's four-character sequences, so an excerpt counts too. Paraphrases with different wording can pass.
+
+The output is `packet.json` and `label.html`. Open the page in a browser, label every decision and save `audit-labels.json`. It works offline and holds no proposed actions. Keep the agent proposals closed until the labels are saved, then compare:
+
+```sh
+uv run --locked --offline --no-sync python -m redact.audit_packet compare \
+  --packet data/training/local/audit-001/packet.json \
+  --labels data/training/local/audit-001/audit-labels.json \
+  --proposals data/training/local/audit-001/proposals.json
+```
+
 ## Export trainer examples
 
 L02 turns labeled scanner decisions into Laya trainer rows. Each row holds the exact inference `state` and `questions` plus `expected: {"action": ...}`. Install the `laya` extra and [set up the pinned model](../../docs/instructor-quickstart.md) first, because the export checks every row against the real tokenizer and never truncates.

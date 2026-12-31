@@ -37,3 +37,44 @@ The new output directory holds `examples.jsonl` for the trainer and `manifest.js
 | `TOKEN_LIMIT` | The row exceeds 4,096 tokens, or 192 for the question. |
 
 Duplicate IDs, stale pins or an unavailable tokenizer stop the export and publish nothing. `undecided_candidates` counts scanner candidates in accepted groups that no decision matched. The exporter trusts the group status it is given. L01 must exclude benchmark sources and near-duplicates first.
+
+## Train and reload one checkpoint
+
+L03 wraps the pinned Laya 0.4.31 trainer. [`pilot-decisions.json`](pilot-decisions.json) holds 17 fictional decisions for proving the path. They were written by an agent and are not evidence of label quality. Before GO at LH03, train only on examples like these.
+
+```sh
+uv run --locked --offline --no-sync python -m redact.training_export \
+  --decisions data/training/pilot-decisions.json \
+  --model model-assets/laya-english --assets config/local.laya-assets.json \
+  --output-dir data/training/local/pilot-export
+
+uv run --locked --offline --no-sync python -m redact.laya_training \
+  --export-dir data/training/local/pilot-export \
+  --model model-assets/laya-english --assets config/local.laya-assets.json \
+  --seed 1 --output-dir runs/pilot-s1
+
+uv run --locked --offline --no-sync python -m redact.laya_trained \
+  --run-dir runs/pilot-s1 --inventory-sha256 <printed by the previous command>
+```
+
+Training uses soft cross-entropy, token limits of 4,096 and 192, no calibration items and gradient checkpointing. `--epochs`, `--micro-batch`, `--grad-accum` and `--freeze-encoder` vary the rest. Learning rates stay at the package defaults until L04 freezes a recipe.
+
+A run is published only when all of these hold. Otherwise the output directory is not created.
+
+- The export hash, count and pins match this checkout.
+- The base files match their pins before and after training.
+- Every example was trained on, with none skipped or held out for calibration.
+- The optimizer took the planned number of steps, with all parameters on the requested device. `PYTORCH_ENABLE_MPS_FALLBACK` must be off.
+- Losses and saved weights are finite and the weights differ from the base.
+
+The run directory holds:
+
+| Path | Content |
+| --- | --- |
+| `checkpoint/` | New weights and Laya configuration, plus byte-identical copies of the base tokenizer and encoder configuration |
+| `inventory.json` | Variant `laya-ft-s<seed>`, base revision, example digest and a SHA-256 for each checkpoint file |
+| `run.json` | Recipe, device, package versions, item and update counts, loss, time and peak memory, with no source text |
+
+The last command reloads the checkpoint in a fresh process and runs three fictional prompts through the shared scanner, decision path and preview, including one with no candidates. The inventory hash is required, so a changed file or a run swapped for another seed is rejected. Trained results carry their own detector ID and revision and are never labeled as base Laya. The app and batch commands do not load trained checkpoints. L05 adds batch support.
+
+`peak_device_bytes` is sampled after each optimizer step on MPS, so treat it as a lower bound.

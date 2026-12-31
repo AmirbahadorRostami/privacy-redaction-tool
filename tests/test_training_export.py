@@ -247,3 +247,11 @@ def test_cli_refuses_an_export_with_no_accepted_example(tmp_path, monkeypatch):
     _, output, args = cli(tmp_path, monkeypatch, document)
     assert training_export.main(args) == 2
     assert not output.exists()
+
+
+def test_tracked_pilot_examples_export_completely_and_cover_every_label():
+    source = Path(__file__).parents[1] / "data/training/pilot-decisions.json"
+    _, manifest = export(json.loads(source.read_text(encoding="utf-8")), POLICY, Budget())
+    counts = manifest["counts"]
+    assert (counts["accepted"], counts["rejected"], counts["undecided_candidates"]) == (17, 0, 0)
+    assert all(counts["by_action"].values()) and all(counts["by_category"].values())

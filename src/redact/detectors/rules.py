@@ -8,7 +8,7 @@ from ..contracts import (ACTIONS, CATEGORIES, ContractError, Detection, Detector
 from ..policy import Policy
 from ..scanner import LEXICON_REVISION, MAX_INPUT_CHARS, scan
 
-RULES_REVISION = 'rules-v1'
+RULES_REVISION = 'rules-v2'
 SUPPORTED_POLICY_REVISION = 'eb04171b42caef2f93ad84af061dbec459962ef80998683fdc93bbd7b4da0d80'
 _POLICY_TEXT_HASH = 'a1b2bdd3a07fa905dab312fe5bae27ac8d05213ba008a2b3b51d86506e2a6ef0'
 _CONTEXT_BEFORE = 96

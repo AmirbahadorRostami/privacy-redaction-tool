@@ -2,7 +2,7 @@
 
 ## Privacy-specific Laya delivery
 
-The [proposal](proposal.docx) called privacy fine-tuning a stretch goal. This follow-up will compare base Laya with three independently trained versions of the same English checkpoint. The [high-level design](high-level-design.md#privacy-specific-laya) defines the comparison. The [active backlog](project-backlog.md) tracks assignments and evidence. Start with **L02**, and run the pilot before the label audit.
+The [proposal](proposal.docx) called privacy fine-tuning a stretch goal. This follow-up will compare base Laya with three independently trained versions of the same English checkpoint. The [high-level design](high-level-design.md#privacy-specific-laya) defines the comparison. The [active backlog](project-backlog.md) tracks assignments and evidence. On December 30, 2026 Amir reordered the work: measure the "redact everything found" rule, fix the scanner, and fine-tune only if that rule damages too many needed details. The first two steps are recorded in the [scanner-v2 results](scanner-v2-results.md). Everything below is **on hold** until Amir decides whether to continue. If he does, the pilot runs before the label audit.
 
 The [original decision](stretch-decision-manifest.json) remains NO-GO for the [core freeze](experiment-freeze.md). The November dates have passed. Use the evidence below to decide whether the follow-up is feasible and agree on a new run window. The original six-hour pilot and 30-hour scaling limits are the proposed planning budget for this phase. Record any revised budget before work against it begins.
 
@@ -13,8 +13,8 @@ The [original decision](stretch-decision-manifest.json) remains NO-GO for the [c
 | Core milestone | Reuse and limits |
 | --- | --- |
 | 1–2. Runtime, policy and benchmark | Use arm64 Python 3.11 on the 32 GB M2 Max, the [approved policy](privacy-policy.md), [source audit](nemotron-source-audit.md) and [allocation](benchmark-allocation.md). Keep all 100 development and 200 test prompts out of gradient updates. The four reserved families alone do not establish training coverage. |
-| 3–4. Detection, preview and review | Reuse [scanner-v1](scanner-rules.md), the [base adapter](base-laya-adapter.md), Unicode validation, [rendering](span-rendering.md) and review gates. Keep rules free of model dependencies and Qwen discovery independent. Interactive use retains its three choices. |
-| 5–6. Evaluation and archives | Preserve the [protocol](evaluation-protocol.md), H10 manifests, 600 core quality attempts, 540 scheduled warm timing attempts and [accepted results](study-error-analysis.md). Use a separate run namespace and pair each seed only with base Laya. |
+| 3–4. Detection, preview and review | Use [scanner-v2](scanner-rules.md), the [base adapter](base-laya-adapter.md), Unicode validation, [rendering](span-rendering.md) and review gates. Keep rules free of model dependencies and Qwen discovery independent. Interactive use retains its three choices. |
+| 5–6. Evaluation and archives | Preserve the [protocol](evaluation-protocol.md), H10 manifests, 600 core quality attempts, 540 scheduled warm timing attempts and [accepted results](study-error-analysis.md). Use a separate run namespace and pair each seed only with base Laya. The accepted base predictions used scanner-v1, so rerun base Laya on scanner-v2 in the new namespace before pairing. |
 | 7. Reproduction and handoff | Use the [reproduction guide](reproduction-guide.md) for base evidence. The [H16 instructor demo](https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/74) is a separate workstream. Its delivery does not depend on fine-tuning. |
 
 The [original milestone plan](https://github.com/AmirbahadorRostami/privacy-redaction-tool/blob/dc99420177e023d04731a17dc4885aaf0e12a065/docs/implementation-plan.md) records the initial schedule and checklists. Check the [archived backlog](core-project-backlog.md) for actual outcomes and deviations.

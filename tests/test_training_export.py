@@ -177,7 +177,7 @@ def test_undecided_scanner_candidates_are_counted():
 
 @pytest.mark.parametrize("change", [
     lambda d: d.update(policy_revision="0" * 64),
-    lambda d: d.update(scanner_revision="scanner-v2"),
+    lambda d: d.update(scanner_revision="scanner-v1"),
     lambda d: d.update(schema_version=True),
     lambda d: d.update(labels={}),
     lambda d: d["groups"].pop("g1"),

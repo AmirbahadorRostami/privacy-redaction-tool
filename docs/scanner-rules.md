@@ -27,7 +27,7 @@ Scanner findings are proposals, not labels. The future Laya adapter must call th
 
 ## Revisions and error boundaries
 
-- Scanner: `scanner-v1`; cue/exclusion lexicon: `english-cues-v1`; rules configuration revision: `rules-v1`.
+- Scanner: `scanner-v2`; cue/exclusion lexicon: `english-cues-v2`; rules configuration revision: `rules-v2`; base Laya configuration revision: `laya-base-v2`. The core study used the v1 revisions. Reproduce it from its [frozen checkout](reproduction-guide.md). Archives store their own revisions, so current code still reads them.
 - Each finding origin includes the scanner's pattern ID, rules revision, lexicon revision and decision rule. Candidate records contain no copied source text.
 - This rules table implements approved `privacy-policy-v1.0` only. It checks the exact supported policy file revision and approved instruction-text hash. Changing policy, lexicon, scanner or rules requires an intentional implementation/configuration revision and renewed verification. A structurally loadable policy is not automatically supported by handwritten rules.
 - Stale policy/config pins return ERROR / `CONFIGURATION_MISMATCH`; unsupported settings return `UNSUPPORTED_CONFIGURATION` or `UNSUPPORTED_POLICY`. More than 1,200 original Unicode code points returns `INPUT_TOO_LONG`. Internal contract failures return `INVALID_FINDINGS`. Error detections contain no partial findings.
@@ -39,15 +39,17 @@ Configuration IDs are caller-owned labels; the adapter checks the supported conf
 
 | Category | Bounded proposals |
 | --- | --- |
-| EMAIL | ASCII formatted local parts and domain labels, including plus tags; excludes surrounding punctuation. |
-| PHONE | North American ten-digit forms, optional explicit `+` country code, spaces/dots/hyphens/area-code parentheses and extensions (`ext`, `extension`, `x`, `#`) up to six digits. |
-| HOME_ADDRESS | Numbered street/suffix forms, optional unit, capitalized locality and recognized uppercase Canadian/US region code with Canadian postal or US ZIP form. Capitalized partial streets and unit components are proposed separately when noncontiguous. |
-| DOB | Month-name/day and day/month-name forms with optional year; numeric dates with year, ISO dates, and slash/hyphen day/month pairs without year. Date-shaped candidates are not calendar validation. |
-| PERSON | Two-to-four capitalized name tokens, including common accented Latin letters, apostrophes/hyphens and combining marks; single names after explicit introduction cues. A versioned exclusion lexicon removes common titles and instruction/month words. |
+| EMAIL | Standard addresses, including plus tags and accented local parts. Bracketed forms such as `maya [at] example [dot] com` and spoken forms such as `maya at example dot com`. |
+| PHONE | North American ten-digit forms with an optional country code and extension. International forms starting with `+` or `00`. Ten or eleven single digits written apart, and seven or more digit words. Seven-digit and `0`-prefixed local forms only when a phone word appears in the 60 characters before. |
+| HOME_ADDRESS | Numbered streets with directions, ordinals, a wide suffix list, numbered highways and house-number words. Optional unit before or after, then locality, region name or code, postal code and country. Numbered names without a street word after a home or address cue, or after "at", "to" or "from". PO boxes, partial streets, units, Canadian postal codes, and ZIP codes after a postal cue. |
+| DOB | Numeric, ISO, dotted, month-name, joined (`12-May-1998`), spaced and spelled-out dates, with an optional year. Month and year, a bare year, a bare day, unseparated digits or a named holiday only after a birth cue. Date-shaped candidates are not calendar validation. |
+| PERSON | Two to four capitalized tokens, with initials and particles such as "de la". Single names after a title, relationship, greeting, sign-off, form label, request verb or preposition, or before a possessive or a person verb. Lowercase names only after "my name is". Once a cue marks a name, its other occurrences are proposed too. An exclusion list removes common form, heading and instruction words. |
+
+Matching runs on a copy with full-width ASCII folded and invisible characters dropped. Offsets always index the original text.
 
 Contained duplicates in the same category collapse to the complete span; name-like street/locality tokens contained in an address are suppressed. Adjacent independent spans and repeated strings remain distinct. Cross-category overlap is preserved for later resolution where it is not a contained address/name proposal.
 
-Formats outside these patterns may be missed: obfuscated contacts, many international phone formats, long extensions, single uncued or lowercase names, unlisted street suffixes, lowercase partial streets/localities, nonstandard addresses and relative birthday expressions. Source formats that exceed a bound may be partly recognized or missed. Do not interpret an empty COMPLETE detection as clearance. Coverage must be measured on the human benchmark after predictions are archived.
+Formats outside these patterns may be missed: long extensions, single names with no cue, most lowercase names, lowercase localities, unnumbered or nonstandard addresses and relative birthday expressions. See the [measured coverage](scanner-v2-results.md). Source formats that exceed a bound may be partly recognized or missed. Do not interpret an empty COMPLETE detection as clearance. Coverage must be measured on the human benchmark after predictions are archived.
 
 ## Decision boundaries
 

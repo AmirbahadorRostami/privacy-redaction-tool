@@ -2,7 +2,7 @@
   "schema_version": 1,
   "policy_id": "privacy-policy-v1.0",
   "policy_revision": "eb04171b42caef2f93ad84af061dbec459962ef80998683fdc93bbd7b4da0d80",
-  "scanner_revision": "scanner-v1",
+  "scanner_revision": "scanner-v2",
   "groups": {
     "pilot-01": {
       "status": "accepted"

@@ -10,7 +10,7 @@ from redact.contracts import DetectorConfig
 
 policy = load_policy("config/privacy-policy-v1.0.json",
                      expected_policy_id="privacy-policy-v1.0")
-config = DetectorConfig("rules", "rules-v1", policy.policy_id, policy.revision)
+config = DetectorConfig("rules", "rules-v2", policy.policy_id, policy.revision)
 policy.validate_config(config)
 ```
 

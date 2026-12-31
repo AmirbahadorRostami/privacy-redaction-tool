@@ -26,7 +26,7 @@ Follow [AGENTS.md](../AGENTS.md) for the State column, claims, isolated branches
 | State | ID | Task | Acceptance evidence |
 | --- | --- | --- | --- |
 | DONE | **DEV02** | **Require designated approval for main.** Coordinator | All paths require the selected owner. Only the repository owner may merge through a PR without a second reviewer. Verify the active rule and ownership file. |
-| IN_PROGRESS | **DEV03** | **Streamline the Laya follow-up plan.** Amir | The audit and replay need no second person, the pilot precedes labeling, the scanner limit is documented, and the backlog, design and implementation plan agree. |
+| AGENT_REVIEW | **DEV03** | **Streamline the Laya follow-up plan.** Amir | The audit and replay need no second person, the pilot precedes labeling, the scanner limit is documented, and the backlog, design and implementation plan agree. |
 
 The [archived record](core-project-backlog.md#dev02--main-approvals) ends before the merge. See the [closeout](#dev02--main-approvals) for the verified outcome.
 
@@ -64,6 +64,7 @@ The [archived record](core-project-backlog.md#dev02--main-approvals) ends before
 ### DEV03 — Leaner follow-up plan
 
 - 2026-12-30T20:06:52-05:00 · IN_PROGRESS · Amir chose the leaner plan with the current scanner. Preparation: Claude Code. Branch `chore/dev03-lean-laya-plan`, isolated clone `/home/user/privacy-redaction-tool`, base `7445bbfd4aefec1ad288f536ad86963ff51a98f8`. No open PRs at claim. Depends on L00. Documentation only, so RED does not apply.
+- [Draft PR #80](https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/80). `uv run --locked --no-sync pytest -q -rs` with UI and dataset extras passed 613 tests, zero skips, on Linux. 60 local links and anchors and `git diff --check` passed. State: AGENT_REVIEW, next an independent review.
 - Scanner limit calculated from the local study files with scanner-v1, the H05 development inputs and the jointly accepted H07 development labels. A REDACT span counts as exposed when any of its characters falls outside the union of all candidates. Result 50/135. No held-out labels were opened.
 
 ### H16 — Instructor-ready local demo

@@ -2,7 +2,7 @@
 
 Can training Laya to choose REDACT, KEEP or REVIEW reduce exposure without losing useful details? In the [core study](study-error-analysis.md), base Laya left **254 of 300 sensitive spans** partly or wholly visible and damaged **3 of 473 required details** across its own valid previews. Compare the same English checkpoint before and after training, with the scanner held fixed.
 
-**Start with L01.** Build the disjoint candidate pool and audit tooling first. The independent audit and L02 exporter can proceed from those packets. Only the pilot may train before Amir records GO at LH03. The [design](high-level-design.md#privacy-specific-laya) defines the controls and the [implementation plan](implementation-plan.md#privacy-specific-laya-delivery) orders the work.
+**Start with L02.** Build the exporter, then prove that training, saving and reloading work on the study Mac before anyone spends time on labels. L01 can run in parallel. Only the pilot may train before Amir records GO at LH03. The [design](high-level-design.md#privacy-specific-laya) defines the controls and the [implementation plan](implementation-plan.md#privacy-specific-laya-delivery) orders the work.
 
 ## Core handoff
 
@@ -17,13 +17,16 @@ Can training Laya to choose REDACT, KEEP or REVIEW reduce exposure without losin
 
 Follow [AGENTS.md](../AGENTS.md) for the State column, claims, isolated branches, verification, review, human merge and closeout. The coordinator assigns one implementation agent per L01–L06 task when claimed. Each active PR holds the current row and activity until merge.
 
-**Amir owns all seven human tasks (LH01–LH07)** and provides human acceptance for agent work. He makes the GO or NO-GO decision and arranges the independent label review (LH01) and second-person replay (LH07). Those checks require separate people from the original annotator and run operator respectively. Amir remains the sole task owner. Assignments do not imply acceptance.
+**Amir owns all seven human tasks (LH01–LH07)** and provides human acceptance for agent work. He makes the GO or NO-GO decision. No second person is required. An agent proposes the audit labels and Amir labels the same decisions before seeing them (LH01). A scripted check from a clean checkout replaces the second-person replay (LH07). Assignments do not imply acceptance.
+
+**Scanner held fixed.** On December 30, 2026 Amir chose to train before improving the scanner. Later scanner changes alter the candidates and may require retraining. See the [scanner limit](high-level-design.md#scanner-limit).
 
 ### Core administration
 
 | State | ID | Task | Acceptance evidence |
 | --- | --- | --- | --- |
 | DONE | **DEV02** | **Require designated approval for main.** Coordinator | All paths require the selected owner. Only the repository owner may merge through a PR without a second reviewer. Verify the active rule and ownership file. |
+| HUMAN_REVIEW | **DEV03** | **Streamline the Laya follow-up plan.** Amir | The audit and replay need no second person, the pilot precedes labeling, the scanner limit is documented, and the backlog, design and implementation plan agree. |
 
 The [archived record](core-project-backlog.md#dev02--main-approvals) ends before the merge. See the [closeout](#dev02--main-approvals) for the verified outcome.
 
@@ -32,18 +35,18 @@ The [archived record](core-project-backlog.md#dev02--main-approvals) ends before
 | State | ID | Task and owner | Needs | Acceptance evidence |
 | --- | --- | --- | --- | --- |
 | DONE | **L00** | Plan the follow-up · Codex | Core record through H15 | Archive matches the merged backlog. H16 remains visible. Design, plan, references and task dependencies agree. |
-| TODO | **L01** | Prepare candidate and audit packets · Agent | L00 | Use the [source audit](nemotron-source-audit.md) and [allocation](benchmark-allocation.md). Check source, family, template, exact and near-duplicate exclusions before expansion. Validate offsets, scanner origin, policy and provenance. Produce separate proposed labels and blind packets for 100 decisions spanning all actions and categories. Test overlap rejection and repeated occurrences. |
-| TODO | **L02** | Export trainer examples · Agent | L01 | Match the [inference serializer](base-laya-adapter.md#decisions-offsets-and-limits) exactly. Isolate expected actions. Test Unicode, repeated values with different actions, bad slices, forbidden metadata, token overflow and rejected groups. Reconcile every accepted and rejected row in a manifest. |
+| TODO | **L02** | Export trainer examples · Agent | L00 | Match the [inference serializer](base-laya-adapter.md#decisions-offsets-and-limits) exactly. Isolate expected actions. Test Unicode, repeated values with different actions, bad slices, forbidden metadata, token overflow and rejected groups. Develop on new fictional fixtures. Reconcile every accepted and rejected row in a manifest. |
 | TODO | **L03** | Build the offline pilot and checkpoint loader · Agent | L02 | Verify a distinct local checkpoint inventory without changing base pins. Exercise optimization, save, reload and validated preview. Test changed files, device fallback, invalid choices, empty scans and sanitized failures. Keep model packages optional. |
-| TODO | **LH01** | Audit labels independently · Amir | L01 | A second human labels the 100 decisions blind. Record both passes, coverage, exact agreement before correction, elapsed effort and corrections to every affected row. Require at least 90/100 action matches. |
-| TODO | **LH02** | Measure the pilot · Amir | L03, LH01 passed | Within six person-hours, run corrected training examples on the M2 Max. Record optimizer steps, skips, zero calibration items, device, peak memory, time, hashes and offline reload with valid typed decisions. Estimate three runs and supervision. |
+| TODO | **LH02** | Measure the pilot · Amir | L03 | Within six person-hours, train on a small set of new fictional examples on the study Mac. Label quality is not under test, and the pilot weights are discarded. Record optimizer steps, skips, zero calibration items, device, peak memory, time, hashes and offline reload with valid typed decisions. Estimate three runs and supervision. |
+| TODO | **L01** | Prepare candidate and audit packets · Agent | L00 | Use the [source audit](nemotron-source-audit.md) and [allocation](benchmark-allocation.md). Check source, family, template, exact and near-duplicate exclusions before expansion. Validate offsets, scanner origin, policy and provenance. Propose one labeling rule for candidates that cover only part of an identifier, and get Amir's acceptance before any labeling. Produce agent-proposed labels and a separate blind packet, without the proposals, for 100 decisions spanning all actions and categories. Test overlap rejection and repeated occurrences. |
+| TODO | **LH01** | Label the audit sample blind · Amir | L01, LH02 passed | Amir labels the 100 decisions before opening the agent proposals. Save his labels first, then record coverage, exact agreement before correction, agreement by action, elapsed effort and corrections to every affected row. Require at least 90/100 action matches. Report it as one human against agent proposals. |
 | TODO | **LH03** | Decide whether to scale · Amir | H06, LH01, LH02 or documented blocker | Record a separate dated decision with Amir as owner, audit and pilot evidence, remaining hours and run window. Require all [feasibility conditions](implementation-plan.md#feasibility-decision) for GO. On failure or missing evidence record NO-GO and stop. |
 
 ### Training and integration
 
 | State | ID | Task and owner | Needs | Acceptance evidence |
 | --- | --- | --- | --- | --- |
-| TODO | **LH04** | Accept the training pool · Amir | LH03 GO | Sign off on 1,000–3,000 decisions, all five categories and at least 100 reviewed per action. Recheck cross-split exclusions. Preserve corrections, source and action counts, attribution, hashes and effort. |
+| TODO | **LH04** | Accept the training pool · Amir | LH03 GO | Two agent passes, neither seeing the other's labels, label 1,000–3,000 decisions under the policy. Amir reviews every disagreement, every proposed REVIEW and a random sample of at least 100 agreed decisions, stratified by action and category. If that sample has more than 10 wrong actions, fix the cause and repeat with a new sample. Cover all five categories with at least 100 Amir-reviewed decisions per action, adding to the sample where needed. Recheck cross-split exclusions. Preserve both passes, corrections, source and action counts, attribution, hashes and effort. |
 | TODO | **L04** | Automate three seeded runs · Agent | LH03 GO, L03 | One fixed supervised recipe, three distinct predeclared seeds, independent starts from the same base. Verify identical inputs, tokenizer, limits and zero calibration. Reject overwrites, skipped rows and partial checkpoints. Test failures and repeatable manifest validation. |
 | TODO | **L05** | Connect trained variants to batch previews · Agent | LH03 GO, L03 | Bind seed, configuration and verified artifacts through dispatch, worker and archive. Prove baseline parity except weights and identity. Reject substitutions and duplicates. Regression-test the original core archives, model-free rules, unchanged Qwen and export gates. |
 | TODO | **L06** | Implement paired scoring · Agent | L05 | Test a known-answer base/seed pair, partial exposure, safe damage, REVIEW, failures, zero denominators, mismatched inputs and family resampling. Require complete sealed predictions before any evaluator join. Preserve the core report. |
@@ -54,9 +57,17 @@ The [archived record](core-project-backlog.md#dev02--main-approvals) ends before
 | State | ID | Task and owner | Needs | Acceptance evidence |
 | --- | --- | --- | --- | --- |
 | TODO | **LH06** | Verify and archive predictions · Amir | LH05 complete | Match the H10 input digest and H11 base archive. Confirm 200 unique attempts per seed including errors, 600 new attempts total. Verify the three archives before the custodian joins labels. Stop on mismatched provenance. |
-| TODO | **LH07** | Interpret and reproduce · Amir | LH06 | Report each paired difference, uncertainty, denominators, bounds, coverage, errors, scanner misses and effort. Include regressions and the prior-use limitation. A second person verifies hashes and replays a fixed synthetic subset offline. Record discrepancies and the artifact guide. |
+| TODO | **LH07** | Interpret and reproduce · Amir | LH06 | Report each paired difference, uncertainty, denominators, bounds, coverage, errors, scanner misses and effort. Include regressions and the prior-use limitation. Compute the scanner-only limit on the 200 test prompts and report trained results next to it. From a clean checkout, a script verifies hashes and replays a fixed synthetic subset offline. State that the same operator ran it. Record discrepancies and the artifact guide. |
 
 ## Task activity
+
+### DEV03 — Leaner follow-up plan
+
+- 2026-12-30T20:06:52-05:00 · IN_PROGRESS · Amir chose the leaner plan with the current scanner. Preparation: Claude Code. Branch `chore/dev03-lean-laya-plan`, isolated clone `/home/user/privacy-redaction-tool`, base `7445bbfd4aefec1ad288f536ad86963ff51a98f8`. No open PRs at claim. Depends on L00. Documentation only, so RED does not apply.
+- [Draft PR #80](https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/80). `uv run --locked --no-sync pytest -q -rs` with UI and dataset extras passed 613 tests, zero skips, on Linux. 60 local links and anchors and `git diff --check` passed. State: AGENT_REVIEW, next an independent review.
+- Scanner limit calculated from the local study files with scanner-v1, the H05 development inputs and the jointly accepted H07 development labels. A REDACT span counts as exposed when any of its characters falls outside the union of all candidates. Result 50/135. No held-out labels were opened.
+- 2026-12-30T20:09:10-05:00 · CHANGES_REQUESTED · A fresh Claude Code reviewer agent reviewed `6037e98d706060f00807eff7d687e1d79d66cbd5` (substantive commit `65c1755`) on `review/dev03-6037e98` in `/home/user/privacy-redaction-tool/.worktrees/review-dev03`. It passed 613 tests with zero skips. It asked to restore 100 human-reviewed decisions per action in LH04 with blind passes and a stratified sample, label 50/135 as a development estimate, require Amir's acceptance of the partial-identifier rule, and complete this entry. All four are addressed. State: AGENT_REVIEW, next a recheck. The 50/135 figure was not re-derived by the reviewer.
+- 2026-12-30T20:09:41-05:00 · HUMAN_REVIEW · The same reviewer agent rechecked `69c6815f7a1402e12d76da57bf9dd445b8c782af` on `review/dev03-69c6815` with [no outstanding requests](https://github.com/AmirbahadorRostami/privacy-redaction-tool/pull/80#issuecomment-8240197583). `git diff --check` and 121 local links passed. Next, Amir's review and merge of #80.
 
 ### H16 — Instructor-ready local demo
 

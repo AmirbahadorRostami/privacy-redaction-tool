@@ -98,7 +98,6 @@ def test_stale_or_unexpected_selection_is_refused(changes):
 
 @pytest.mark.parametrize("row", [
     prompt("test", source_group_id="nemotron:uid:1"),
-    prompt("test", source_text_sha256=digest(SOURCE)),
     prompt("test", SOURCE),
     prompt("test", "Summarize\n\n" + SOURCE.upper()),
     prompt("test", SOURCE.replace("Belinda", "Melinda")),
@@ -171,7 +170,8 @@ def test_ninety_of_one_hundred_passes(monkeypatch, matched, passes):
 @pytest.mark.parametrize("change", [
     lambda d: d["rows"].pop(), lambda d: d["rows"].append(d["rows"][0]),
     lambda d: d["rows"][0].update(action="MASK"), lambda d: d.update(packet_sha256="0" * 64),
-    lambda d: d.update(kind="proposals"),
+    lambda d: d.update(kind="proposals"), lambda d: d.update(elapsed_seconds="long"),
+    lambda d: d["rows"][0].update(note=3),
 ])
 def test_incomplete_or_foreign_labels_stop_before_the_proposals_open(tmp_path, capsys, change):
     packet = build()
@@ -181,20 +181,23 @@ def test_incomplete_or_foreign_labels_stop_before_the_proposals_open(tmp_path, c
     (tmp_path / "labels.json").write_text(json.dumps(labels))
     # The proposals do not exist, so an "Invalid benchmark JSON" error would mean they were opened.
     code = audit_packet.main(["compare", "--packet", str(tmp_path / "packet.json"), "--labels",
-                              str(tmp_path / "labels.json"), "--proposals", str(tmp_path / "none")])
+                              str(tmp_path / "labels.json"), "--proposals", str(tmp_path / "none"),
+                              "--proposals-sha256", "0" * 64])
     assert code == 2 and "labels" in capsys.readouterr().err
 
 
 def test_build_command_writes_once(tmp_path, monkeypatch, capsys):
     (tmp_path / "selection.json").write_text(json.dumps(selection()))
     (tmp_path / "inputs.jsonl").write_text("{}")
+    checked = {"prompts": 2}
     monkeypatch.setattr(audit_packet, "iter_nemotron", lambda path, split: iter([record(7, SOURCE)]))
-    monkeypatch.setattr(audit_packet, "_read_input_rows", lambda raw: {r["prompt_id"]: r for r in BENCHMARK})
+    monkeypatch.setattr(audit_packet, "read_benchmark", lambda paths: (BENCHMARK, checked))
     command = ["build", "--selection", str(tmp_path / "selection.json"), "--source", "x",
                "--benchmark-inputs", str(tmp_path / "inputs.jsonl"), "--policy",
                str(ROOT / "config/privacy-policy-v1.0.json"), "--output-dir", str(tmp_path / "out")]
     assert audit_packet.main(command) == 0
     report = json.loads(capsys.readouterr().out)
+    assert report["overlap_checked_against"] == checked
     assert sha256((tmp_path / "out/packet.json").read_bytes()).hexdigest() == report["packet_sha256"]
     assert sorted(p.name for p in (tmp_path / "out").iterdir()) == ["label.html", "packet.json"]
     assert audit_packet.main(command) == 2
@@ -217,3 +220,51 @@ def test_committed_selection_states_the_accepted_rule():
     chosen = json.loads((ROOT / "data/training/audit-001.json").read_text())
     assert "only part of a private detail" in chosen["labeling_rule"]
     assert "partly public and partly private, choose Review" in chosen["labeling_rule"]
+
+
+def test_compare_command_requires_the_recorded_proposals(tmp_path, capsys):
+    packet = build()
+    files = {"packet": packet_bytes(packet), "labels": json.dumps(answers(packet, "labels")).encode(),
+             "proposals": json.dumps(answers(packet, "proposals")).encode()}
+    command = ["compare"]
+    for name, raw in files.items():
+        (tmp_path / name).write_bytes(raw)
+        command += [f"--{name}", str(tmp_path / name)]
+    assert audit_packet.main([*command, "--proposals-sha256", "0" * 64]) == 2
+    assert "proposals SHA-256" in capsys.readouterr().err
+    recorded = sha256(files["proposals"]).hexdigest()
+    assert audit_packet.main([*command, "--proposals-sha256", recorded]) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["proposals_sha256"] == recorded and result["matched"] == 4
+    assert result["labels_sha256"] == sha256(files["labels"]).hexdigest()
+
+
+def test_only_the_published_benchmark_exports_are_read(tmp_path, monkeypatch):
+    prefix = f"{audit_packet.NEMOTRON_REPOSITORY}@{audit_packet.NEMOTRON_REVISION}:uid:"
+    rows = [prompt("dev", source_group_id=prefix + "a"), prompt("test")]
+    paths = []
+    for row in rows:
+        paths.append(tmp_path / row["split"])
+        paths[-1].write_text(json.dumps(row))
+    monkeypatch.setattr(audit_packet, "_read_input_rows",
+                        lambda raw: {(row := json.loads(raw))["prompt_id"]: row})
+    with pytest.raises(ContractError, match="benchmark input SHA-256"):
+        audit_packet.read_benchmark(paths)
+    hashes = {digest(path.read_text()): path.name for path in paths}
+    monkeypatch.setattr(audit_packet, "BENCHMARK_INPUTS", hashes)
+    found, checked = audit_packet.read_benchmark(paths)
+    assert found == rows
+    assert (checked["prompts"], checked["prompts_with_nemotron_source"]) == (2, 1)
+    with pytest.raises(ContractError, match="both benchmark splits"):
+        audit_packet.read_benchmark(paths[:1])
+    paths[0].write_text(json.dumps(prompt("dev")))
+    monkeypatch.setattr(audit_packet, "BENCHMARK_INPUTS",
+                        {digest(path.read_text()): path.name for path in paths})
+    with pytest.raises(ContractError, match="benchmark source groups"):
+        audit_packet.read_benchmark(paths)
+
+
+def test_page_ignores_held_keys_and_double_clicks():
+    page = render_page(build())
+    assert "if(e.repeat||" in page and "if(e.detail<2)choose(action)" in page
+    assert "Date.now()-moved<300" in page

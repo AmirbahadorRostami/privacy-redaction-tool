@@ -10,14 +10,21 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 
 from .batch import _read_input_rows
-from .benchmark import NEMOTRON_LICENSE, NEMOTRON_REVISION, iter_nemotron
-from .benchmark_validation import _fields, _load_json, _normalized, _publish, _version_one
-from .contracts import ACTIONS, CATEGORIES, ContractError, _label, _require
+from .benchmark import (NEMOTRON_LICENSE, NEMOTRON_REPOSITORY, NEMOTRON_REVISION,
+                        iter_nemotron)
+from .benchmark_validation import _fields, _load_json, _normalized, _version_one
+from .contracts import ACTIONS, CATEGORIES, ContractError, _finite_number, _label, _require
 from .policy import load_policy
 from .scanner import SCANNER_REVISION, scan
 
+# The approved H05 input-only exports, as published in docs/benchmark-allocation.md.
+BENCHMARK_INPUTS = {
+    "2d75d687c561c919157408b0f60b97f3d5d52ac11d8ab03d9f0ba0a50662333d": "dev",
+    "a024185c604400a767de0be6919a6a0baaa6dcbe9006be9f28fba14f07703c6d": "test",
+}
 NEAR_DUPLICATE = 0.8
 PASS_MATCHES = 90
 _SHINGLE = 4
@@ -37,18 +44,34 @@ def _similar(left, right):
 def check_overlap(documents, benchmark):
     """Return IDs of documents that share a source, text or near-duplicate with the benchmark."""
     groups = {row["source_group_id"] for row in benchmark}
-    digests = {row["source_text_sha256"] for row in benchmark if "source_text_sha256" in row}
     passages = {_normalized(text) for row in benchmark for text in
                 (row["text"], row["text"].removeprefix(row["task_instruction"] + "\n\n"))}
     shingles = [_shingles(passage) for passage in passages]
     found = []
     for document in documents:
         own = _shingles(document["text"])
-        if (document["group_id"] in groups or _digest(document["text"]) in digests
-                or _normalized(document["text"]) in passages
+        if (document["group_id"] in groups or _normalized(document["text"]) in passages
                 or any(_similar(own, other) for other in shingles)):
             found.append(document["document_id"])
     return found
+
+
+def read_benchmark(paths):
+    """Read exactly the published input-only exports and describe what was checked."""
+    rows, seen = [], set()
+    for path in paths:
+        raw = path.read_bytes()
+        digest = sha256(raw).hexdigest()
+        _require(digest in BENCHMARK_INPUTS and digest not in seen, "benchmark input SHA-256")
+        seen.add(digest)
+        rows += _read_input_rows(raw).values()
+    _require(seen == BENCHMARK_INPUTS.keys(), "both benchmark splits")
+    prefix = f"{NEMOTRON_REPOSITORY}@{NEMOTRON_REVISION}:uid:"
+    sources = sum(row["source_group_id"].startswith(prefix) for row in rows)
+    # Without comparable group IDs, the source check would pass without checking anything.
+    _require(sources > 0, "benchmark source groups")
+    return rows, {"prompts": len(rows), "prompts_with_nemotron_source": sources,
+                  "sha256": sorted(seen)}
 
 
 def _digest(text):
@@ -163,9 +186,12 @@ def _actions(document, kind, packet):
     _version_one(document)
     _require(document["kind"] == kind, f"{kind} kind")
     _require(document["packet_sha256"] == packet_report(packet)["packet_sha256"], f"{kind} packet")
+    elapsed = document.get("elapsed_seconds", 0)
+    _require(_finite_number(elapsed) and elapsed >= 0, f"{kind} elapsed time")
     actions = {}
     for row in document["rows"]:
         _fields(row, ("row_id", "action"), f"{kind} row", ("note",))
+        _require(type(row.get("note", "")) is str, f"{kind} note")
         _require(row["row_id"] not in actions, f"duplicate {kind} row")
         _require(row["action"] in ACTIONS, f"{kind} action")
         actions[row["row_id"]] = row["action"]
@@ -198,6 +224,28 @@ def compare(packet, labels, proposals):
                               for key in rows if human[key] != agent[key]]}
 
 
+def _publish_packet(output, packet):
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix=".audit-packet-", dir=output.parent) as staging:
+        directory = Path(staging) / "packet"
+        directory.mkdir(mode=0o700)
+        (directory / "packet.json").write_bytes(packet_bytes(packet))
+        (directory / "label.html").write_text(render_page(packet), encoding="utf-8", newline="\n")
+        _require(not output.exists(), "output directory: already exists")
+        directory.rename(output)
+
+
+def _compare_files(args):
+    packet = _load_json(args.packet)
+    # Read the labels first. A bad file stops here, before the proposals open.
+    _actions(_load_json(args.labels), "labels", packet)
+    digests = {name: sha256(getattr(args, name).read_bytes()).hexdigest()
+               for name in ("labels", "proposals")}
+    _require(digests["proposals"] == args.proposals_sha256, "proposals SHA-256")
+    result = compare(packet, _load_json(args.labels), _load_json(args.proposals))
+    return {"labels_sha256": digests["labels"], "proposals_sha256": digests["proposals"], **result}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
@@ -211,23 +259,18 @@ def main(argv=None):
     check = commands.add_parser("compare", help="Compare saved labels with the proposals.")
     for name in ("--packet", "--labels", "--proposals"):
         check.add_argument(name, type=Path, required=True)
+    check.add_argument("--proposals-sha256", required=True, help="Hash recorded before labeling.")
     args = parser.parse_args(argv)
     try:
         if args.command == "compare":
-            packet, labels = _load_json(args.packet), _load_json(args.labels)
-            _actions(labels, "labels", packet)
-            result = compare(packet, labels, _load_json(args.proposals))
+            result = _compare_files(args)
         else:
             _require(not args.output_dir.exists(), "output directory: already exists")
-            benchmark = [row for path in args.benchmark_inputs
-                         for row in _read_input_rows(path.read_bytes()).values()]
+            benchmark, checked = read_benchmark(args.benchmark_inputs)
             packet = build_packet(_load_json(args.selection), iter_nemotron(args.source, "train"),
                                   benchmark, load_policy(args.policy))
-            page = render_page(packet)
-            args.output_dir.mkdir(parents=True, mode=0o700)
-            _publish(args.output_dir / "packet.json", packet_bytes(packet).decode("utf-8"))
-            _publish(args.output_dir / "label.html", page)
-            result = packet_report(packet)
+            _publish_packet(args.output_dir, packet)
+            result = {**packet_report(packet), "overlap_checked_against": checked}
     except ContractError as error:
         print(error, file=sys.stderr)
         return 2

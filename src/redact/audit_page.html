@@ -67,14 +67,21 @@ const names={PERSON:"name",EMAIL:"email",PHONE:"phone number",HOME_ADDRESS:"home
 const choices=[["REDACT","Redact","Hide it"],["KEEP","Keep","Leave it visible"],["REVIEW","Review","Can't tell from this"]];
 const key="audit-"+data.packet_sha256;
 let state={at:0,seconds:0,rows:{}};
-try{state=JSON.parse(localStorage.getItem(key))||state}catch(e){}
+function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem(key));
+    if(s&&s.rows)state={at:Math.max(0,Math.min(rows.length-1,Math.trunc(+s.at)||0)),seconds:+s.seconds||0,rows:s.rows};
+  }catch(e){}
+}
+load();
+let moved=0; // when the page last advanced by itself
 let last=Date.now();
 // Offsets count code points, so split the text the same way.
 rows.forEach(r=>{r.chars=Array.from(r.text)});
 for(const [action,title,hint] of choices){
   const b=document.createElement("button"),t=document.createElement("b"),h=document.createElement("span");
   b.className="act";b.dataset.action=action;t.textContent=title;h.textContent=hint;h.className="mute";
-  b.append(t,h);b.addEventListener("click",()=>choose(action));$("actions").append(b);
+  b.append(t,h);b.addEventListener("click",e=>{if(e.detail<2)choose(action)});$("actions").append(b);
 }
 $("rule").textContent=data.labeling_rule;
 function store(){
@@ -102,8 +109,10 @@ function show(){
 }
 function move(to){state.at=Math.max(0,Math.min(rows.length-1,to));store();show()}
 function choose(action){
+  if(Date.now()-moved<300)return; // a held key or double click must not answer the next one
   const id=rows[state.at].row_id;
   state.rows[id]={...state.rows[id],action};
+  moved=Date.now();
   state.at<rows.length-1?move(state.at+1):(store(),show());
 }
 $("back").onclick=()=>move(state.at-1);$("next").onclick=()=>move(state.at+1);
@@ -112,12 +121,17 @@ $("skip").onclick=()=>{
 };
 $("note").addEventListener("input",e=>{const id=rows[state.at].row_id;state.rows[id]={...state.rows[id],note:e.target.value};store()});
 document.addEventListener("keydown",e=>{
-  if(e.target===$("note")||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.repeat||e.target===$("note")||e.metaKey||e.ctrlKey||e.altKey)return;
   const c=choices["123".indexOf(e.key)];
   if(c&&e.key.length===1){e.preventDefault();choose(c[0])}
   else if(e.key==="ArrowLeft")move(state.at-1);else if(e.key==="ArrowRight")move(state.at+1);
 });
-document.addEventListener("visibilitychange",()=>{last=Date.now()});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden)state.seconds+=Math.min(120,(Date.now()-last)/1000);
+  last=Date.now();
+});
+// Another tab saved answers: take them, but stay on this decision.
+window.addEventListener("storage",e=>{if(e.key===key){const at=state.at;load();state.at=at;show()}});
 $("save").onclick=()=>{
   store();
   const out={schema_version:1,kind:"labels",packet_sha256:data.packet_sha256,saved_at:new Date().toISOString(),
